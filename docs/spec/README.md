@@ -32,7 +32,7 @@ IANA タイムゾーン、URL ベースのイベントソース。
 | P1 ✅ | Core: 日付・Duration・イベントモデル・オプション解決・ビュー範囲・ナビゲーション | `date.test.js`/`events.test.js` 相当が緑 |
 | P2 ✅ | dayGridMonth（Core 配置 + Avalonia + WinForms 描画、ツールバー、dayMaxEvents/+more ポップアップ） | サンプルで月表示・前後移動・今日 |
 | P3 ✅ | timeGridWeek/Day（終日スロット、時間軸、重なり列配置、nowIndicator、scrollTime） | サンプルで週/日表示 |
-| P4 | list ビュー | サンプルでリスト表示 |
+| P4 ✅ | list ビュー | サンプルでリスト表示 |
 | P5 | インタラクション（dateClick/eventClick/hover、ドラッグ移動、リサイズ、範囲選択、制約） | `interaction.test.js` 相当が緑、手動受け入れ |
 | P6 | テーマ（ライト/ダーク）、書式・ロケール（ja-JP/en-US）、カスタム描画、ドキュメント整備、NuGet パッケージ化 | v1.0 |
 | 後続 | リソース/タイムライン系ビュー、タイムゾーン、非同期イベントソース拡張 | — |
@@ -53,3 +53,4 @@ IANA タイムゾーン、URL ベースのイベントソース。
 | 2026-12-10 | WinForms の events オプションは `CalendarEvents`（`Component.Events` と衝突するため）。 |
 | 2026-12-10 | 「+N more」ポップアップは両 UI ともビュー内オーバーレイ（ウィンドウ外にはみ出さない参照と同じ挙動）。 |
 | 2026-12-10 | P3 完了: スロット系オプション、`TimeGridLayout`（重なりグループ・終日行・nowIndicator・scrollTime・flexibleSlotTimeLimits）、両 UI の時間グリッド描画。 |
+| 2026-12-10 | P4 完了: list 系オプション、`ListLayout`（日見出し・行・no events・sticky 見出し）、両 UI のリスト描画。 |

@@ -172,12 +172,12 @@ public sealed class EventInput               // 参照 Calendar.EventInput（利
 | highlightedDates | `HighlightedDates` | [] | ○ | P2 | ✓ |
 | icons | `Icons` | {} | ○ | P6 | |
 | lazyFetching | `LazyFetching` | true | ○ | P1 | ✓ |
-| listDayFormat / listDaySideFormat | 同名 | weekday long / y-M-d long | ○ | P4 | |
+| listDayFormat / listDaySideFormat | 同名 | weekday long / y-M-d long | ○ | P4 | ✓ |
 | loading | `Loading` イベント | | ○ | P1 | ✓ |
 | locale | `Culture` (CultureInfo) | CurrentCulture | ○ | P6 | ✓ |
 | monthHeaderFormat | — | （timeline 用） | 後 | | |
 | moreLinkContent | `MoreLinkContent` Func / テンプレート | `+{n} more` | ○ | P2 | ✓ |
-| noEventsClick / noEventsContent | `NoEventsClick` / `NoEventsContent` | 'No events' | ○ | P4 | |
+| noEventsClick / noEventsContent | `NoEventsClick` / `NoEventsContent` | 'No events' | ○ | P4 | ✓ |
 | nowIndicator | `NowIndicator` | false | ○ | P3 | ✓ |
 | pointer | `Pointer` | false | ○ | P5 | |
 | resizeConstraint | `ResizeConstraint` Func | | ○ | P5 | |

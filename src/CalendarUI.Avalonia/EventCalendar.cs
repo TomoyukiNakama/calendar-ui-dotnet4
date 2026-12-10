@@ -49,6 +49,7 @@ public class EventCalendar : TemplatedControl
     private ContentPresenter? _viewHost;
     private DayGridView? _dayGridView;
     private TimeGridView? _timeGridView;
+    private ListView? _listView;
     private INotifyCollectionChanged? _observedEvents;
     private bool _syncingFromEngine;
 
@@ -139,6 +140,7 @@ public class EventCalendar : TemplatedControl
         {
             _dayGridView?.SetTheme(CalendarTheme);
             _timeGridView?.SetTheme(CalendarTheme);
+            _listView?.SetTheme(CalendarTheme);
         }
     }
 
@@ -190,13 +192,9 @@ public class EventCalendar : TemplatedControl
                 _timeGridView.Refresh();
                 break;
             default:
-                // list (P4) is not implemented yet
-                _viewHost.Content = new TextBlock
-                {
-                    Text = $"{Engine.View.Type}: not implemented yet",
-                    HorizontalAlignment = global::Avalonia.Layout.HorizontalAlignment.Center,
-                    VerticalAlignment = global::Avalonia.Layout.VerticalAlignment.Center,
-                };
+                _listView ??= new ListView(Engine, CalendarTheme);
+                if (!ReferenceEquals(_viewHost.Content, _listView)) _viewHost.Content = _listView;
+                _listView.Refresh();
                 break;
         }
     }
