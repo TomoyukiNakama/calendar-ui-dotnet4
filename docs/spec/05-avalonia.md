@@ -49,7 +49,8 @@ EventCalendar (ControlTheme)
   ポップアップ（`DayGridPopup`、`Popup` ではなくビュー内のオーバーレイ。セル中央に置きグリッド内に収める）。Escape で閉じる。
 - `TimeGridView`（P3）: 固定部（`TimeGridHeader`: 曜日行 + 終日行）+ `ScrollViewer` 内の本体（`TimeGridBody`: ラベル・スロット線・列・
   イベント・現在時刻線）。`ScrollOffset` で縦位置を読み書きできる。`DispatcherTimer`（30 秒）で nowIndicator を更新。
-- イベント要素の `ContentControl` 化と `EventTemplate` 等のテンプレートは P6（カスタム描画）で導入する。それまでは時刻＋タイトルを直接描画。
+- カスタム描画は `CustomDrawEvent` イベント（`DrawingContext`, `Bounds`, `Event`, `Title`, `TimeText`, 解決済みブラシ, `IsTimed`, `Handled`）。
+  文字列だけなら Core の `EventContent` Func。イベント要素の `ContentControl` 化と `EventTemplate` 等のテンプレートは後続。
 
 ## 3. テンプレート（Content 系オプションの置き換え）
 
@@ -67,10 +68,12 @@ EventCalendar (ControlTheme)
 
 ## 4. スタイル
 
-- 参照の CSS クラス（`ec-today`, `ec-other-month`, `ec-event` …）は Avalonia の **Classes / 疑似クラス**に対応させる:
-  `:today`, `:other-month`, `:highlight`, `:disabled`, `:sun`…`:sat`, `.ec-event`, `.background` 等。
-- 色・寸法は 07 章のテーマトークンを `ResourceDictionary`（`ThemeVariant` Light/Dark）で提供。キー名は `EcEventBackground` のように統一。
-- イベントの `ClassNames` は `CalendarEventPresenter.Classes` に付与し、利用者スタイルで装飾可能にする。
+- ビュー本体は自前描画のため、参照の CSS クラス（`ec-today` 等）に対応する Classes / 疑似クラスは持たない。
+  スタイルで変えられるのはツールバー（`Button.ec-button`, `.ec-<名前>`, `.active`, `TextBlock.ec-title`）と枠。
+- 色は 07 章の `CalendarTheme`（`EventCalendar.CalendarTheme`、Light/Dark）。ツールバーと枠用に、テーマ色を
+  `EcBackgroundBrush`, `EcTextBrush`, `EcBorderBrush`, `EcButtonBackgroundBrush`, `EcButtonBorderBrush`,
+  `EcButtonActiveBackgroundBrush`, `EcButtonActiveBorderBrush` としてコントロールのリソースに置く（Generic.axaml は DynamicResource で参照）。
+- イベントの `ClassNames` は使わない（装飾は `CustomDrawEvent`）。
 
 ## 5. 入力
 

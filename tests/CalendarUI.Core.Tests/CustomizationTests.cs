@@ -77,4 +77,20 @@ public class CustomizationTests
         engine.SetOption(CalendarOptionKeys.EventContent, null);
         Assert.Equal("A", ListLayout.Build(engine, 700, new ListMetrics()).Events.Single().Title);
     }
+
+    [Fact]
+    public void ReadmeSnippetsCompile()
+    {
+        var engine = Engine(_ => { });
+        engine.SetOption(CalendarOptionKeys.SlotMinTime, System.TimeSpan.FromHours(8));
+        engine.SetOption(CalendarOptionKeys.NowIndicator, true);
+        engine.SetOptions(o =>
+        {
+            o.Editable = true;
+            o.Selectable = true;
+            o.SnapDuration = System.TimeSpan.FromMinutes(15);
+        });
+        Assert.Equal(8 * 3600, engine.GetOption(CalendarOptionKeys.SlotMinTime).Seconds);
+        Assert.Equal(900, engine.Interaction.SnapDuration.Seconds);
+    }
 }

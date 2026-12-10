@@ -131,6 +131,8 @@ public static class InteractionActions
     /// true for the start one, false for the end one, null for none.
     /// </summary>
     /// <param name="bounds">The event box.</param>
+    /// <param name="x">The point, in the coordinates of the box.</param>
+    /// <param name="y">The point, in the coordinates of the box.</param>
     /// <param name="vertical">Time grids resize vertically, grids of days horizontally.</param>
     /// <param name="fromStart">The start resizer exists (eventResizableFromStart).</param>
     public static bool? ResizerAt(LayoutRect bounds, double x, double y, bool vertical, bool fromStart)

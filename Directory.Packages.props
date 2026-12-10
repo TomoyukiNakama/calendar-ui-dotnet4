@@ -6,7 +6,8 @@
   <ItemGroup>
     <PackageVersion Include="PolySharp" Version="1.17.1" />
 
-    <PackageVersion Include="Avalonia" Version="$(AvaloniaVersion)" />
+    <!-- The package dependency is capped below 12 so that consumers do not resolve an unsupported version -->
+    <PackageVersion Include="Avalonia" Version="[$(AvaloniaVersion), 12.0)" />
     <PackageVersion Include="Avalonia.Desktop" Version="$(AvaloniaVersion)" />
     <PackageVersion Include="Avalonia.Themes.Fluent" Version="$(AvaloniaVersion)" />
     <PackageVersion Include="Avalonia.Headless" Version="$(AvaloniaVersion)" />

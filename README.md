@@ -1,0 +1,118 @@
+# CalendarUI for .NET Framework 4.8
+
+**.NET Framework 4.8** で動くイベントカレンダーのコントロールです。**Avalonia UI 11.3** 版と **WinForms** 版があります。
+API と見た目は [EventCalendar](https://github.com/vkurko/calendar)（vkurko/calendar v5.23, MIT）を参考にしています。
+
+| パッケージ | 対象 | 内容 |
+|---|---|---|
+| `CalendarUI.Core` | netstandard2.0 | UI に依存しない部分: 日付計算、オプション、イベントの配置、操作（ドラッグ等）の状態機械 |
+| `CalendarUI.Avalonia` | net48 / Avalonia 11.3.x | `EventCalendar` コントロール |
+| `CalendarUI.WinForms` | net48 | `EventCalendarControl` コントロール（オーナードロー） |
+
+ビュー: `dayGridMonth` / `dayGridWeek` / `dayGridDay`、`timeGridWeek` / `timeGridDay`、`listDay` / `listWeek` / `listMonth` / `listYear`。
+
+## はじめかた
+
+### Avalonia
+
+```xml
+<!-- App.axaml -->
+<Application.Styles>
+  <FluentTheme />
+  <StyleInclude Source="avares://CalendarUI.Avalonia/Themes/Generic.axaml" />
+</Application.Styles>
+
+<!-- MainWindow.axaml (xmlns:cal="clr-namespace:CalendarUI.Avalonia;assembly=CalendarUI.Avalonia") -->
+<cal:EventCalendar x:Name="Calendar" View="timeGridWeek" />
+```
+
+```csharp
+Calendar.HeaderToolbar = new HeaderToolbar("prev,next today", "title", "dayGridMonth,timeGridWeek,listWeek");
+Calendar.Events = new[]
+{
+    new EventInput { Id = "1", Title = "Meeting", Start = new DateTime(2026, 12, 10, 9, 0, 0), End = new DateTime(2026, 12, 10, 10, 0, 0) },
+    new EventInput { Id = "2", Title = "Holiday", Start = new DateTime(2026, 12, 24), AllDay = true },
+};
+Calendar.EventClick += (_, e) => Debug.WriteLine(e.Event.Title);
+```
+
+`Events` に `ObservableCollection<EventInput>` を渡すと、コレクションの変更がそのまま表示に反映されます。
+
+### WinForms
+
+```csharp
+var calendar = new EventCalendarControl { Dock = DockStyle.Fill, View = "dayGridMonth" };
+calendar.HeaderToolbar = new HeaderToolbar("prev,next today", "title", "dayGridMonth,timeGridWeek,listWeek");
+calendar.CalendarEvents = events;          // Control.Events と衝突するため CalendarEvents
+calendar.DateClick += (_, e) => MessageBox.Show(e.Date.ToString());
+form.Controls.Add(calendar);
+```
+
+## オプション
+
+よく使うものはコントロールのプロパティです（`View`, `FirstDay`, `DayMaxEvents`, `WeekNumbers`, `Culture`, `HeaderToolbar`,
+`CalendarTheme`）。それ以外はすべて `Engine` から型付きキーで設定します。
+
+```csharp
+var engine = calendar.Engine;
+engine.SetOption(CalendarOptionKeys.SlotMinTime, TimeSpan.FromHours(8));
+engine.SetOption(CalendarOptionKeys.NowIndicator, true);
+engine.SetOptions(o =>
+{
+    o.Editable = true;
+    o.Selectable = true;
+    o.SnapDuration = TimeSpan.FromMinutes(15);
+});
+```
+
+参照実装のオプションとの対応は [docs/spec/02-api.md](docs/spec/02-api.md) の対応表にあります。
+
+日時は **壁時計時刻**（`DateTime`, `Kind=Unspecified`）として扱います。タイムゾーンの変換はしません。
+
+## 操作（ドラッグ・リサイズ・選択）
+
+| 設定 | 動作 |
+|---|---|
+| `Editable = true` | イベントのドラッグ移動と、終端（timeGrid は下端、dayGrid は右端）のリサイズ。`EventResizableFromStart` で始端も |
+| `Selectable = true` | 日・時間帯をドラッグして範囲選択。確定時に `Select`（WinForms は `DatesSelected`） |
+| `DragConstraint` / `ResizeConstraint` / `SelectConstraint` | 移動中の各位置を許可するか判定する `Func`。false の位置にはプレビューが進まない |
+
+通知: `DateClick`, `EventClick`, `EventDrop`, `EventResize`, `Select` はコントロールに、
+`EventDragStart/Stop`, `EventResizeStart/Stop`, `EventPointerEnter/Leave`, `Unselected` は `Engine` にあります。
+`EventDrop` / `EventResize` の `Revert()` で変更を取り消せます。Esc キーで操作中のドラッグを取り消します。
+
+## 見た目のカスタマイズ
+
+- **テーマ**: `CalendarTheme = CalendarTheme.Dark`。色は `CalendarTheme` のプロパティ（`#RRGGBB`）を `with` で変えられます。
+  Avalonia ではツールバーと枠の色が `EcBackgroundBrush` などのリソースとしても使えます。
+- **文言**: `ButtonText`、`AllDayContent`、`NoEventsContent`、`MoreLinkContent`、`Icons`（前後ボタンの文字）。en と ja を内蔵しています。
+- **書式**: `TitleFormat`、`DayHeaderFormat`、`EventTimeFormat`、`SlotLabelFormat` ほか。`DateFormat` は .NET の書式文字列か `Func<DateTime, string>` です。
+- **ボタンの追加**: `CustomButtons` に登録した名前を `HeaderToolbar` に書きます。
+- **イベントの文字**: `EventContent = info => $"{info.Event.Title} ({info.TimeText})"`。
+- **イベントの描画**: `CustomDrawEvent` で自分で描いて `e.Handled = true`。
+
+```csharp
+calendar.CustomDrawEvent += (_, e) =>
+{
+    if (e.Event.ExtendedProps.ContainsKey("important"))
+    {
+        e.Graphics.FillRectangle(Brushes.Gold, e.Bounds);   // WinForms（Avalonia は e.Context）
+        TextRenderer.DrawText(e.Graphics, "★ " + e.Title, calendar.Font, e.Bounds, Color.Black);
+        e.Handled = true;
+    }
+};
+```
+
+## ビルド
+
+```
+./build.ps1                              # ビルド + 全テスト
+./build.ps1 -Configuration Release -Pack # NuGet パッケージを artifacts/ に作る
+```
+
+サンプル: `samples/CalendarUI.Samples.Avalonia`、`samples/CalendarUI.Samples.WinForms`（同じデモデータで見比べられます）。
+仕様書は [docs/spec/README.md](docs/spec/README.md) から辿れます。
+
+## ライセンス
+
+移植元 EventCalendar の MIT ライセンス表示は [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) にあり、各パッケージにも同梱しています。
