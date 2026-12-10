@@ -97,7 +97,7 @@ namespace CalendarUI.WinForms.Tests
             var cell = layout.Cells.Single(c => c.Date == new DateTime(2026, 12, 16));
             var link = cell.MoreLinkBounds!.Value;
 
-            var body = control.DayGridBodyBounds;
+            var body = control.BodyBounds;
             control.ClickAt(new Point(body.X + (int)link.X + 3, body.Y + (int)(link.Y + link.Height / 2)));
             Assert.Equal(new DateTime(2026, 12, 16), control.PopupDate);
 
@@ -110,7 +110,7 @@ namespace CalendarUI.WinForms.Tests
         {
             using var control = Create(height: 400, setup: c => c.CalendarEvents = BusyDay(12));
             var layout = control.DayGridLayout!;
-            Assert.True(layout.BodyHeight > control.DayGridBodyBounds.Height);
+            Assert.True(layout.BodyHeight > control.BodyBounds.Height);
             var scrollBar = control.Controls.OfType<VScrollBar>().Single();
             Assert.True(scrollBar.Visible);
             Assert.Equal(layout.Width + scrollBar.Width + 2, control.Width);
@@ -136,6 +136,33 @@ namespace CalendarUI.WinForms.Tests
                 }
             }
             Assert.True(found, $"no red pixel for {box.Bounds}");
+        }
+
+        [Fact]
+        public void TimeGridScrollsToScrollTimeAndDrawsTheNowIndicator()
+        {
+            using var control = Create(setup: c =>
+            {
+                c.View = BuiltInViews.TimeGridWeek;
+                c.Engine.SetOption(CalendarOptionKeys.NowIndicator, true);
+                c.Engine.SetOption(CalendarOptionKeys.ScrollTime, CalendarDuration.FromSeconds(8 * 3600));
+            });
+            var layout = control.TimeGridLayout!;
+            Assert.Null(control.DayGridLayout);
+            Assert.Equal(7, layout.DayColumns.Count);
+            Assert.Equal((int)Math.Round(layout.InitialScrollY), control.ScrollOffset);
+
+            // 09:30 is visible: the red line is drawn there
+            var now = layout.NowIndicator!.Value;
+            var body = control.BodyBounds;
+            using var bitmap = new Bitmap(control.Width, control.Height);
+            control.DrawToBitmap(bitmap, new Rectangle(Point.Empty, control.Size));
+            var pixel = bitmap.GetPixel(body.X + (int)(now.X + now.Width / 2), body.Y + (int)Math.Round(now.Y) - control.ScrollOffset);
+            Assert.Equal(ColorTranslator.FromHtml(CalendarTheme.Light.NowIndicator).ToArgb(), pixel.ToArgb());
+
+            control.ClickToolbarItem("next");
+            control.PerformCalendarLayout();
+            Assert.Null(control.TimeGridLayout!.NowIndicator);
         }
     }
 }

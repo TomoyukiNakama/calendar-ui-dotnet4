@@ -47,6 +47,8 @@ EventCalendar (ControlTheme)
   Classes `ec-button ec-<name> [first|middle|last] [active]`、タイトルは `TextBlock.ec-title`。
 - `DayGridView`: 子要素を持たない自前描画（`Render`）。固定ヘッダ（`DayGridHeader`）+ `ScrollViewer` 内の本体（`DayGridBody`）+
   ポップアップ（`DayGridPopup`、`Popup` ではなくビュー内のオーバーレイ。セル中央に置きグリッド内に収める）。Escape で閉じる。
+- `TimeGridView`（P3）: 固定部（`TimeGridHeader`: 曜日行 + 終日行）+ `ScrollViewer` 内の本体（`TimeGridBody`: ラベル・スロット線・列・
+  イベント・現在時刻線）。`ScrollOffset` で縦位置を読み書きできる。`DispatcherTimer`（30 秒）で nowIndicator を更新。
 - イベント要素の `ContentControl` 化と `EventTemplate` 等のテンプレートは P6（カスタム描画）で導入する。それまでは時刻＋タイトルを直接描画。
 
 ## 3. テンプレート（Content 系オプションの置き換え）

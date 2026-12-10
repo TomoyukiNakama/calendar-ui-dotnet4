@@ -44,7 +44,7 @@
 | dayHeaderFormat（月） | weekday short | `Thu` | `木` |
 | dayHeaderFormat（日） | weekday long | `Thursday` | `木曜日` |
 | dayCellFormat | day numeric | `10` | `10日` |
-| eventTimeFormat / slotLabelFormat | h numeric, mm | `10:00 AM` / `10 AM` | `10:00` / `10時` |
+| eventTimeFormat / slotLabelFormat | h numeric, mm | `10:00 AM`（範囲 `9:00 – 10:00 AM`） | `10:00`（範囲 `9:00～10:00`） |
 | listDayFormat / listDaySideFormat | weekday long / y M long d | `Thursday` / `December 10, 2026` | `木曜日` / `2026年12月10日` |
 | dayPopoverFormat | M long d, y | `December 10, 2026` | `2026年12月10日` |
 

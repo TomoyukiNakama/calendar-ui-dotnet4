@@ -1,0 +1,337 @@
+using System;
+using System.Linq;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Media;
+using Avalonia.Threading;
+
+namespace CalendarUI.Avalonia.Views;
+
+/// <summary>
+/// The time grid views (timeGridWeek/Day). Lays out with <see cref="TimeGridLayout"/> and draws it: a fixed header
+/// with the all-day row, and a scrolling body with the time labels, slot lines, events and the now indicator.
+/// </summary>
+public sealed class TimeGridView : Control
+{
+    private readonly CalendarEngine _engine;
+    private readonly TimeGridHeader _header;
+    private readonly ScrollViewer _scroll;
+    private readonly TimeGridBody _body;
+    private readonly DispatcherTimer _nowTimer;
+    private CalendarTheme _theme;
+    private CalendarDrawing? _drawing;
+    private double _laidOutWidth = -1;
+    private string? _scrolledFor;
+
+    internal TimeGridView(CalendarEngine engine, CalendarTheme theme)
+    {
+        _engine = engine;
+        _theme = theme;
+        _header = new TimeGridHeader(this);
+        _body = new TimeGridBody(this);
+        _scroll = new ScrollViewer
+        {
+            Content = _body,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+        };
+        foreach (var child in new Control[] { _header, _scroll })
+        {
+            VisualChildren.Add(child);
+            LogicalChildren.Add(child);
+        }
+        ClipToBounds = true;
+        Focusable = true;
+
+        // The now indicator moves every minute (NowIndicator.svelte follows mainState.now)
+        _nowTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(30) };
+        _nowTimer.Tick += (_, _) =>
+        {
+            if (_engine.GetOption(CalendarOptionKeys.NowIndicator)) Refresh();
+        };
+    }
+
+    /// <summary>The current layout; null before the first measure.</summary>
+    public TimeGridLayout? Layout { get; private set; }
+
+    /// <summary>The vertical scroll offset of the body.</summary>
+    public double ScrollOffset
+    {
+        get => _scroll.Offset.Y;
+        set => _scroll.Offset = new Vector(0, value);
+    }
+
+    internal CalendarDrawing Drawing => _drawing ??= new CalendarDrawing(this, _theme);
+
+    internal void SetTheme(CalendarTheme theme)
+    {
+        _theme = theme;
+        _drawing = null;
+        Refresh();
+    }
+
+    internal void Refresh()
+    {
+        _laidOutWidth = -1;
+        InvalidateMeasure();
+        _header.InvalidateMeasure();
+        _header.InvalidateVisual();
+        _body.InvalidateMeasure();
+        _body.InvalidateVisual();
+    }
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        _nowTimer.Start();
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnDetachedFromVisualTree(e);
+        _nowTimer.Stop();
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property.Name is "FontSize" or "FontFamily" or "FontWeight" or "FontStyle" or "Foreground")
+        {
+            _drawing = null;
+            Refresh();
+        }
+    }
+
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        var width = double.IsInfinity(availableSize.Width) ? 800 : availableSize.Width;
+        var height = double.IsInfinity(availableSize.Height) ? 600 : availableSize.Height;
+        EnsureLayout(width);
+        var fixedHeight = Layout!.FixedHeight;
+        _header.Measure(new Size(width, fixedHeight));
+        _scroll.Measure(new Size(width, Math.Max(0, height - fixedHeight)));
+        return new Size(width, height);
+    }
+
+    protected override Size ArrangeOverride(Size finalSize)
+    {
+        EnsureLayout(finalSize.Width);
+        var fixedHeight = Layout!.FixedHeight;
+        _header.Arrange(new Rect(0, 0, finalSize.Width, fixedHeight));
+        _scroll.Arrange(new Rect(0, fixedHeight, finalSize.Width, Math.Max(0, finalSize.Height - fixedHeight)));
+        ApplyScrollTime();
+        return finalSize;
+    }
+
+    private void EnsureLayout(double width)
+    {
+        if (Layout != null && _laidOutWidth == width) return;
+        _laidOutWidth = width;
+        var d = Drawing;
+        Layout = TimeGridLayout.Build(_engine, width, d.TimeMetrics, t => d.Measure(t, d.FontSize).WidthIncludingTrailingWhitespace);
+        _header.InvalidateVisual();
+        _body.InvalidateMeasure();
+        _body.InvalidateVisual();
+    }
+
+    /// <summary>Scroll to scrollTime when the view or its dates change (View.svelte $effect on scrollTime and viewDates).</summary>
+    private void ApplyScrollTime()
+    {
+        var key = $"{_engine.View.Type}|{_engine.ActiveRange.Start:O}|{_engine.GetOption(CalendarOptionKeys.ScrollTime)}";
+        if (key == _scrolledFor || Layout == null) return;
+        _scrolledFor = key;
+        var target = Layout.InitialScrollY;
+        Dispatcher.UIThread.Post(() => _scroll.Offset = new Vector(0, target), DispatcherPriority.Loaded);
+    }
+}
+
+/// <summary>The weekday header and the all-day row.</summary>
+internal sealed class TimeGridHeader : Control
+{
+    private readonly TimeGridView _view;
+
+    public TimeGridHeader(TimeGridView view)
+    {
+        _view = view;
+        ClipToBounds = true;
+    }
+
+    public override void Render(DrawingContext context)
+    {
+        var layout = _view.Layout;
+        if (layout == null) return;
+        var d = _view.Drawing;
+        var theme = d.Theme;
+        var m = layout.Metrics;
+        context.FillRectangle(d.Brush(theme.Background), new Rect(Bounds.Size));
+
+        // Sidebar
+        context.DrawLine(d.BorderPen, new Point(layout.SidebarWidth - 0.5, 0), new Point(layout.SidebarWidth - 0.5, Bounds.Height));
+        context.DrawLine(d.BorderPen, new Point(0, m.HeaderHeight - 0.5), new Point(Bounds.Width, m.HeaderHeight - 0.5));
+
+        foreach (var cell in layout.HeaderCells)
+        {
+            var r = CalendarDrawing.ToRect(cell.Bounds);
+            var text = d.Text(cell.Text, d.FontSize, r.Width - 6);
+            context.DrawText(text, new Point(r.X + (r.Width - text.Width) / 2, r.Y + (r.Height - 1 - text.Height) / 2));
+            if (cell != layout.HeaderCells[layout.HeaderCells.Count - 1])
+            {
+                context.DrawLine(d.BorderPen, new Point(r.Right - 0.5, r.Y), new Point(r.Right - 0.5, r.Bottom));
+            }
+        }
+
+        if (!layout.HasAllDay) return;
+        var allDay = CalendarDrawing.ToRect(layout.AllDayBounds);
+        foreach (var column in layout.DayColumns)
+        {
+            var r = new Rect(column.Bounds.X, allDay.Y, column.Bounds.Width, Math.Max(0, allDay.Height - 1));
+            TimeGridBody.FillDay(context, d, column, r);
+            if (!column.IsLastColumn) context.DrawLine(d.BorderPen, new Point(r.Right - 0.5, r.Y), new Point(r.Right - 0.5, r.Bottom));
+        }
+        var label = d.Text(layout.AllDayText, d.FontSize, layout.SidebarWidth - 2 * m.SidebarPadding);
+        context.DrawText(label, new Point(layout.SidebarWidth - m.SidebarPadding - 1 - label.Width, allDay.Y + m.EventColumnGap));
+        context.DrawLine(d.BorderPen, new Point(0, allDay.Bottom - 0.5), new Point(Bounds.Width, allDay.Bottom - 0.5));
+
+        foreach (var box in layout.AllDayBackgroundEvents)
+        {
+            using (context.PushOpacity(theme.BackgroundEventOpacity))
+            {
+                context.FillRectangle(d.TryBrush(box.BackgroundColor) ?? d.Brush(theme.BackgroundEvent), CalendarDrawing.ToRect(box.Bounds));
+            }
+        }
+        foreach (var box in layout.AllDayEvents)
+        {
+            DayGridBody.DrawEvent(context, d, CalendarDrawing.ToRect(box.Bounds), box.Event.Title, box.TimeText,
+                box.StartClipped, box.EndClipped, box.BackgroundColor, box.TextColor);
+        }
+    }
+}
+
+/// <summary>Sidebar labels, slot lines, day columns, events and the now indicator; inside the scroll viewer.</summary>
+internal sealed class TimeGridBody : Control
+{
+    private static readonly IDashStyle Dotted = new global::Avalonia.Media.Immutable.ImmutableDashStyle(new double[] { 1, 2 }, 0);
+    private readonly TimeGridView _view;
+
+    public TimeGridBody(TimeGridView view)
+    {
+        _view = view;
+        ClipToBounds = true;
+    }
+
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        var layout = _view.Layout;
+        return layout == null ? default : new Size(layout.Width, layout.BodyHeight);
+    }
+
+    /// <summary>The background of a day: highlight, today, disabled (days.css).</summary>
+    internal static void FillDay(DrawingContext context, CalendarDrawing d, TimeGridColumn column, Rect r)
+    {
+        var theme = d.Theme;
+        var background = column.IsHighlighted ? theme.HighlightBackground : column.IsToday ? theme.TodayBackground : theme.Background;
+        context.FillRectangle(d.Brush(background), r);
+        if (column.IsDisabled)
+        {
+            using (context.PushOpacity(theme.BackgroundEventOpacity))
+            {
+                context.FillRectangle(d.Brush(theme.BackgroundEvent), r);
+            }
+        }
+    }
+
+    public override void Render(DrawingContext context)
+    {
+        var layout = _view.Layout;
+        if (layout == null) return;
+        var d = _view.Drawing;
+        var theme = d.Theme;
+        var m = layout.Metrics;
+        var width = layout.Width;
+        context.FillRectangle(d.Brush(theme.Background), new Rect(0, 0, width, layout.BodyHeight));
+
+        foreach (var column in layout.DayColumns)
+        {
+            var r = CalendarDrawing.ToRect(column.Bounds);
+            FillDay(context, d, column, r);
+            if (!column.IsLastColumn) context.DrawLine(d.BorderPen, new Point(r.Right - 0.5, 0), new Point(r.Right - 0.5, r.Bottom));
+        }
+
+        // Lines: solid at the labels, dotted between (SlotLines.svelte); across the columns only
+        var dottedPen = new Pen(d.BorderPen.Brush, 1, Dotted);
+        foreach (var line in layout.SlotLines)
+        {
+            var y = Math.Round(line.Y) - 0.5;
+            context.DrawLine(line.IsMajor ? d.BorderPen : dottedPen, new Point(layout.SidebarWidth, y), new Point(width, y));
+        }
+
+        // Sidebar
+        context.DrawLine(d.BorderPen, new Point(layout.SidebarWidth - 0.5, 0), new Point(layout.SidebarWidth - 0.5, layout.BodyHeight));
+        foreach (var label in layout.SlotLabels)
+        {
+            var text = d.Text(label.Text, d.FontSize, layout.SidebarWidth - 2 * m.SidebarPadding);
+            context.DrawText(text, new Point(layout.SidebarWidth - m.SidebarPadding - 1 - text.Width, label.Y - text.Height / 2));
+        }
+
+        foreach (var box in layout.BackgroundEvents)
+        {
+            using (context.PushOpacity(theme.BackgroundEventOpacity))
+            {
+                context.FillRectangle(d.TryBrush(box.BackgroundColor) ?? d.Brush(theme.BackgroundEvent), CalendarDrawing.ToRect(box.Bounds));
+            }
+        }
+
+        foreach (var box in layout.Events)
+        {
+            DrawTimedEvent(context, d, CalendarDrawing.ToRect(box.Bounds), box);
+        }
+
+        if (layout.NowIndicator is { } now)
+        {
+            var brush = d.Brush(theme.NowIndicator);
+            context.FillRectangle(brush, new Rect(now.X, now.Y - 1, now.Width, 2));
+            context.DrawEllipse(brush, null, new Point(now.X, now.Y), 6, 6);
+        }
+    }
+
+    /// <summary>A timed event: the time on the first line, the title below (events.css .ec-time-grid).</summary>
+    private static void DrawTimedEvent(DrawingContext context, CalendarDrawing d, Rect r, TimeGridEventBox box)
+    {
+        if (r.Width <= 0 || r.Height <= 0) return;
+        var theme = d.Theme;
+        var background = d.TryBrush(box.BackgroundColor) ?? d.Brush(theme.EventBackground);
+        var foreground = d.TryBrush(box.TextColor) ?? d.Brush(theme.EventText);
+        // Overlapping events are separated by a thin line of the background (box-shadow in events.css)
+        var pen = box.GroupColumns > 1 ? new Pen(d.Brush(theme.Background), 1) : null;
+        context.DrawRectangle(background, pen, new RoundedRect(r, CalendarDrawing.EventCorners(false, false)));
+        using (context.PushClip(r))
+        {
+            var x = r.X + 2;
+            var y = r.Y + 1;
+            var available = r.Width - 4;
+            var lineHeight = d.SmallLineHeight;
+            if (box.TimeText.Length > 0)
+            {
+                var time = d.Text(box.TimeText, d.SmallFontSize, available, foreground);
+                context.DrawText(time, new Point(x, y));
+                if (r.Height < 2 * lineHeight + 2)
+                {
+                    // One line only: the title follows the time
+                    var after = time.WidthIncludingTrailingWhitespace + 4;
+                    if (available - after > 4)
+                    {
+                        context.DrawText(d.Text(box.Event.Title, d.SmallFontSize, available - after, foreground), new Point(x + after, y));
+                    }
+                    return;
+                }
+                y += lineHeight;
+            }
+            if (box.Event.Title.Length > 0)
+            {
+                var title = d.WrappedText(box.Event.Title, d.SmallFontSize, available, r.Bottom - y, foreground);
+                context.DrawText(title, new Point(x, y));
+            }
+        }
+    }
+}

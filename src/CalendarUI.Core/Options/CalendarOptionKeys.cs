@@ -110,6 +110,44 @@ public static class CalendarOptionKeys
     /// <summary>Text of the "+N more" link from the number of hidden events; null means the built-in text.</summary>
     public static readonly CalendarOption<Func<int, string>?> MoreLinkContent = new("moreLinkContent", null);
 
+    // --- Time grid (plugins/time-grid/options.js) -----------------------------------------------------
+
+    /// <summary>Show the all-day row above the time slots.</summary>
+    public static readonly CalendarOption<bool> AllDaySlot = new("allDaySlot", true);
+
+    /// <summary>Label of the all-day row; null means the built-in text ("All-day" / "終日").</summary>
+    public static readonly CalendarOption<string?> AllDayContent = new("allDayContent", null);
+
+    /// <summary>Length of a slot (reference toSeconds: only <see cref="CalendarDuration.Seconds"/> count).</summary>
+    public static readonly CalendarOption<CalendarDuration> SlotDuration =
+        new("slotDuration", CalendarDuration.FromSeconds(1800), d => d.Seconds > 0 ? d : CalendarDuration.FromSeconds(1800));
+
+    /// <summary>Height of a slot in DIP.</summary>
+    public static readonly CalendarOption<double> SlotHeight = new("slotHeight", 24, h => h > 0 ? h : 24);
+
+    /// <summary>Interval of the slot labels; null means every hour for slots under an hour, else every slot.</summary>
+    public static readonly CalendarOption<CalendarDuration?> SlotLabelInterval = new("slotLabelInterval", null);
+
+    public static readonly CalendarOption<DateFormat> SlotLabelFormat = new("slotLabelFormat", DateFormat.Time);
+
+    /// <summary>First time shown in a day.</summary>
+    public static readonly CalendarOption<CalendarDuration> SlotMinTime = new("slotMinTime", CalendarDuration.Zero);
+
+    /// <summary>End of the times shown in a day; may exceed 24 hours to show the next morning.</summary>
+    public static readonly CalendarOption<CalendarDuration> SlotMaxTime = new("slotMaxTime", CalendarDuration.FromSeconds(86400));
+
+    /// <summary>Time the view is scrolled to initially.</summary>
+    public static readonly CalendarOption<CalendarDuration> ScrollTime = new("scrollTime", CalendarDuration.FromSeconds(6 * 3600));
+
+    /// <summary>Widen slotMinTime/slotMaxTime to the timed events shown (within 24 hours).</summary>
+    public static readonly CalendarOption<bool> FlexibleSlotTimeLimits = new("flexibleSlotTimeLimits", false);
+
+    /// <summary>Show a line at the current time in today's column.</summary>
+    public static readonly CalendarOption<bool> NowIndicator = new("nowIndicator", false);
+
+    /// <summary>Overlapping timed events overlap visually (wider) instead of sharing the width.</summary>
+    public static readonly CalendarOption<bool> SlotEventOverlap = new("slotEventOverlap", true);
+
     // --- Event colors -------------------------------------------------------------------------------
 
     /// <summary>Shorthand for <see cref="EventBackgroundColor"/>. Colors are CSS-like strings ("#RRGGBB", "red").</summary>

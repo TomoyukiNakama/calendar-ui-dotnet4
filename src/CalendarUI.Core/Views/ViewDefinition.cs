@@ -79,13 +79,13 @@ public static class BuiltInViews
             o.Set(CalendarOptionKeys.DayHeaderFormat, DateFormat.WeekdayLong);
         });
 
-        // plugins/time-grid/index.js (slotMaxTime > 24h widening is added with the slot options in P3)
-        Add(TimeGridWeek, ViewFamily.TimeGrid, CalendarDuration.FromWeeks(1));
+        // plugins/time-grid/index.js
+        Add(TimeGridWeek, ViewFamily.TimeGrid, CalendarDuration.FromWeeks(1), activeRange: TimeGridActiveRange);
         Add(TimeGridDay, ViewFamily.TimeGrid, CalendarDuration.FromDays(1), o =>
         {
             o.Set(CalendarOptionKeys.DayHeaderFormat, DateFormat.WeekdayLong);
             o.Set(CalendarOptionKeys.TitleFormat, DateFormat.LongDate);
-        });
+        }, TimeGridActiveRange);
 
         // plugins/list/index.js
         Add(ListDay, ViewFamily.List, CalendarDuration.FromDays(1),
@@ -97,6 +97,19 @@ public static class BuiltInViews
             o => o.Set(CalendarOptionKeys.TitleFormat, DateFormat.Year));
 
         return result;
+    }
+
+    /// <summary>
+    /// With slotMaxTime past midnight the last day shows the next morning, so the active range ends later
+    /// (plugins/time-grid/lib.js setExtensions).
+    /// </summary>
+    private static DateRange TimeGridActiveRange(CalendarEngine engine, DateRange range)
+    {
+        var max = engine.GetOption(CalendarOptionKeys.SlotMaxTime);
+        if (max.Days == 0 && max.Seconds <= 86400) return range;
+        var end = DateMath.AddDuration(range.End.AddDays(-1), max);
+        var start2 = end.AddDays(-1);
+        return new DateRange(start2 < range.Start ? start2 : range.Start, end);
     }
 
     /// <summary>The month view shows whole weeks (plugins/day-grid/index.js initMonthViewComponent).</summary>
