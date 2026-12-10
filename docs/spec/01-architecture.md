@@ -84,6 +84,7 @@ CalendarUI.sln
 - 対応 OS: Windows 10/11（.NET Framework 4.8）。
 - 性能目標: 1 か月 2,000 イベントで月ビュー再描画 < 100ms、ドラッグ中 60fps 相当（Core の再計算は対象範囲のみ）。
 - 高 DPI: Avalonia は標準対応。WinForms は PerMonitorV2（`app.config` + `DeviceDpi` によるスケール）。
-- アクセシビリティ: Avalonia は `AutomationProperties.Name` に `dayHeaderAriaLabelFormat` 相当の文言を設定。WinForms は
-  `AccessibleObject` の子要素を v1.0 では日セル・イベント単位で提供（ベストエフォート）。
+- アクセシビリティ: 後続（v1.0 ではビュー内の日セル・イベントを UI オートメーションに公開しない。キーボードは Esc のみ）。
+- パッケージ: `CalendarUI.Core` / `CalendarUI.Avalonia` / `CalendarUI.WinForms` の 3 つ（`./build.ps1 -Configuration Release -Pack`
+  で `artifacts/` に作成）。README と THIRD-PARTY-NOTICES を同梱し、Avalonia 依存は `[11.3.23, 12.0)`。
 - RTL: v1.0 は非対応（LTR のみ）。

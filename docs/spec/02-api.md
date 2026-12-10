@@ -130,16 +130,16 @@ public sealed class EventInput               // 参照 Calendar.EventInput（利
 | allDaySlot | `AllDaySlot` | true | ○ | P3 | ✓ |
 | buttonText | `ButtonText` | today:'Today', 各ビュー名 | ○ | P2 | ✓ |
 | columnWidth | — | | 後 | | |
-| customButtons | `CustomButtons`（Text, Click, Active） | {} | ○ | P6 | |
+| customButtons | `CustomButtons`（`CustomButton(Text, Click, Active)`） | {} | ○ | P6 | ✓ |
 | customScrollbars | — | | × | | |
 | date | `Date` | 今日 | ○ | P1 | ✓ |
 | dateClick | `DateClick` イベント | | ○ | P5 | ✓ |
 | dateIncrement | `DateIncrement` | undefined(=duration) | ○ | P1 | ✓ |
 | datesAboveResources | — | | 後 | | |
 | datesSet | `DatesSet` イベント | | ○ | P1 | ✓ |
-| dayCellContent | `DayCellTemplate` / `DayCellContent` Func | | △ | P6 | |
+| dayCellContent | `DayCellTemplate` / `DayCellContent` Func | | 後 | | |
 | dayCellFormat | `DayCellFormat` | `{day:'numeric'}` → `"%d"` | ○ | P2 | ✓ |
-| dayHeaderAriaLabelFormat | `DayHeaderAccessibleFormat` | dateStyle full | △ | P6 | |
+| dayHeaderAriaLabelFormat | `DayHeaderAccessibleFormat` | dateStyle full | 後 | | |
 | dayHeaderFormat | `DayHeaderFormat` | weekday short + M/d（月は weekday short） | ○ | P2 | ✓ |
 | dayMaxEvents | `DayMaxEvents` (bool) | false | ○ | P2 | ✓ |
 | dayPopoverFormat | `DayPopoverFormat` | long month, day, year | ○ | P2 | ✓ |
@@ -150,8 +150,8 @@ public sealed class EventInput               // 参照 Calendar.EventInput（利
 | editable | `Editable` | false | ○ | P5 | ✓ |
 | events | `Events` | [] | ○ | P1 | ✓ |
 | eventBackgroundColor / eventColor | `EventBackgroundColor` / `EventColor` | | ○ | P2 | ✓ |
-| eventClassNames | `EventClassNames` (string[] or Func) | | ○ | P6 | |
-| eventContent | `EventTemplate` / `EventContent` Func | | △ | P6 | |
+| eventClassNames | —（自前描画のため。装飾は `CustomDrawEvent`） | | × | | |
+| eventContent | `EventContent` Func（文字列）+ 各 UI の `CustomDrawEvent` | | △ | P6 | ✓ |
 | eventDragMinDistance | `EventDragMinDistance` | 5 | ○ | P5 | ✓ |
 | eventDurationEditable / eventStartEditable | 同名（`bool?`） | 未設定（editable に従う） | ○ | P5 | ✓ |
 | eventFilter | `EventFilter` Func | | ○ | P1 | ✓ |
@@ -170,7 +170,7 @@ public sealed class EventInput               // 参照 Calendar.EventInput（利
 | height | `Height` → UI 標準の Height を使用 | | × | | |
 | hiddenDays | `HiddenDays` | [] | ○ | P2 | ✓ |
 | highlightedDates | `HighlightedDates` | [] | ○ | P2 | ✓ |
-| icons | `Icons` | {} | ○ | P6 | |
+| icons | `Icons`（prev/next の文字） | {} | ○ | P6 | ✓ |
 | lazyFetching | `LazyFetching` | true | ○ | P1 | ✓ |
 | listDayFormat / listDaySideFormat | 同名 | weekday long / y-M-d long | ○ | P4 | ✓ |
 | loading | `Loading` イベント | | ○ | P1 | ✓ |
@@ -191,7 +191,7 @@ public sealed class EventInput               // 参照 Calendar.EventInput（利
 | slotMinTime / slotMaxTime | 同名 | 00:00 / 24:00 | ○ | P3 | ✓ |
 | slotWidth | — | （timeline 用） | 後 | | |
 | snapDuration | `SnapDuration` | slotDuration | ○ | P5 | ✓ |
-| theme | `Theme`（07 章のトークン） | | △ | P6 | |
+| theme | 各 UI の `CalendarTheme`（07 章のトークン、Light/Dark） | | △ | P6 | ✓ |
 | timeZone | `TimeZone` | 'local' | 後 | | |
 | titleFormat | `TitleFormat` | ビュー別 | ○ | P2 | ✓ |
 | unselectAuto / unselectCancel | `UnselectAuto`（unselectCancel は後続） | true / '' | △ | P5 | ✓ |

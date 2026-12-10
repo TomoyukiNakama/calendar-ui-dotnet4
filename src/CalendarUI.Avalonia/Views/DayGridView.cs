@@ -50,7 +50,10 @@ public sealed class DayGridView : Control
 
     internal ScrollViewer Scroll => _scroll;
 
-    internal CalendarDrawing Drawing => _drawing ??= new CalendarDrawing(this, _theme);
+    internal CalendarDrawing Drawing => _drawing ??= new CalendarDrawing(this, _theme) { CustomDraw = CustomDraw };
+
+    /// <summary>Set by the EventCalendar: its DrawEvent handlers.</summary>
+    internal Func<EventDrawingEventArgs, bool>? CustomDraw { get; set; }
 
     internal CalendarEngine Engine => _engine;
 
@@ -273,7 +276,7 @@ internal sealed class DayGridBody : InteractiveSurface
             if (box.IsHidden) continue;
             using (context.PushOpacity(box.IsGhost ? GhostOpacity : box.IsPreview ? PreviewOpacity : 1))
             {
-                DrawEvent(context, d, CalendarDrawing.ToRect(box.Bounds), box.Event.Title, box.TimeText,
+                DrawEvent(context, d, CalendarDrawing.ToRect(box.Bounds), box.Event, box.Title, box.TimeText,
                     box.StartClipped, box.EndClipped, box.BackgroundColor, box.TextColor);
             }
         }
@@ -303,12 +306,13 @@ internal sealed class DayGridBody : InteractiveSurface
     }
 
     /// <summary>An event bar: rounded background, then the time and the title on one line.</summary>
-    internal static void DrawEvent(DrawingContext context, CalendarDrawing d, Rect r, string title, string timeText,
+    internal static void DrawEvent(DrawingContext context, CalendarDrawing d, Rect r, CalendarEvent ev, string title, string timeText,
         bool startClipped, bool endClipped, string? backgroundColor, string? textColor)
     {
         if (r.Width <= 0) return;
         var background = d.TryBrush(backgroundColor) ?? d.Brush(d.Theme.EventBackground);
         var foreground = d.TryBrush(textColor) ?? d.Brush(d.Theme.EventText);
+        if (d.CustomDraw?.Invoke(new EventDrawingEventArgs(context, r, ev, title, timeText, background, foreground, false)) == true) return;
         context.DrawRectangle(background, null, new RoundedRect(r, CalendarDrawing.EventCorners(startClipped, endClipped)));
         using (context.PushClip(r))
         {
@@ -406,7 +410,7 @@ internal sealed class DayGridPopup : Control
             foreach (var e in layout.GetPopupEvents(cell))
             {
                 var bar = new Rect(Padding, y, Math.Max(0, r.Width - 2 * Padding), layout.Metrics.EventHeight);
-                DayGridBody.DrawEvent(context, d, bar, e.Event.Title, e.TimeText, e.StartClipped, e.EndClipped,
+                DayGridBody.DrawEvent(context, d, bar, e.Event, e.Title, e.TimeText, e.StartClipped, e.EndClipped,
                     e.BackgroundColor, e.TextColor);
                 y += layout.Metrics.EventHeight + 1;
             }

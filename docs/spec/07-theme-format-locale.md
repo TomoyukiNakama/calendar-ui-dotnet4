@@ -21,6 +21,9 @@
 | OtherMonthOpacity | days.css（他月の日付） | 0.3 | 0.3 |
 | PopupBackground | --ec-popup-bg-color | = Background | = Background |
 
+適用: Avalonia は `EventCalendar.CalendarTheme`、WinForms は `EventCalendarControl.CalendarTheme`。どちらもビュー・ツールバー・ポップアップ
+すべてに反映される（v1.0 で確認）。独自テーマは `CalendarTheme.Light with { EventBackground = "#..." }` のように作る。
+
 寸法トークン: `EventHeight`(dayGrid の 1 イベント行), `EventCornerRadius`, `EventColumnGap`(=.375rem → 6), `SlotHeight` 既定 24,
 `ToolbarHeight`, `DayHeaderHeight`, `TimeAxisWidth`, `MinTimedEventHeight`。
 

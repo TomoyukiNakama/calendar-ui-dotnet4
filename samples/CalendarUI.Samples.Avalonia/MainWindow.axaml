@@ -3,12 +3,13 @@
         xmlns:cal="clr-namespace:CalendarUI.Avalonia;assembly=CalendarUI.Avalonia"
         x:Class="CalendarUI.Samples.Avalonia.MainWindow"
         Title="CalendarUI Sample (Avalonia)" Width="1100" Height="780">
-  <DockPanel Margin="16">
+  <DockPanel x:Name="Root" Margin="16">
     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="16" Margin="0,12,0,0">
       <CheckBox x:Name="DayMaxEventsBox" Content="dayMaxEvents" IsCheckedChanged="OnOptionChanged" />
       <CheckBox x:Name="WeekNumbersBox" Content="weekNumbers" IsCheckedChanged="OnOptionChanged" />
       <CheckBox x:Name="MondayBox" Content="firstDay = Monday" IsCheckedChanged="OnOptionChanged" />
       <CheckBox x:Name="JapaneseBox" Content="ja-JP" IsCheckedChanged="OnOptionChanged" />
+      <CheckBox x:Name="DarkBox" Content="dark" IsCheckedChanged="OnOptionChanged" />
       <TextBlock x:Name="DatesText" VerticalAlignment="Center" Opacity="0.6" />
     </StackPanel>
     <cal:EventCalendar x:Name="Calendar" />

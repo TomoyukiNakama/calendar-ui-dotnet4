@@ -105,6 +105,12 @@ public sealed record DayGridEventBox(
 {
     public bool IsBackground => Event.Display == EventDisplay.Background;
 
+    /// <summary>The text of the eventContent option, shown instead of the time and the title.</summary>
+    public string? Content { get; init; }
+
+    /// <summary>The text to show as the title: the eventContent text, else the event title.</summary>
+    public string Title => Content ?? Event.Title;
+
     /// <summary>Hidden by dayMaxEvents (shown in the "+N more" popup instead).</summary>
     public bool IsHidden { get; init; }
 
@@ -124,7 +130,14 @@ public sealed record DayGridPopupEvent(
     bool StartClipped,
     bool EndClipped,
     string? BackgroundColor,
-    string? TextColor);
+    string? TextColor)
+{
+    /// <summary>The text of the eventContent option, shown instead of the time and the title.</summary>
+    public string? Content { get; init; }
+
+    /// <summary>The text to show as the title: the eventContent text, else the event title.</summary>
+    public string Title => Content ?? Event.Title;
+}
 
 /// <summary>
 /// The complete layout of a day grid view (dayGridMonth/Week/Day): header, cells, event bars and
@@ -398,8 +411,8 @@ public sealed class DayGridLayout
                 var start = c.Event.Start > dayStart ? c.Event.Start : dayStart;
                 var end = c.Event.End < dayEnd ? c.Event.End : dayEnd;
                 var (startClipped, endClipped) = Clipping(c.Event, start, end);
-                return new DayGridPopupEvent(c.Event, start, end, Engine.FormatEventTime(c.Event, start, end),
-                    startClipped, endClipped, c.BackgroundColor, c.TextColor);
+                return new DayGridPopupEvent(c.Event, start, end, Engine.EventTimeText(c.Event, start, end),
+                    startClipped, endClipped, c.BackgroundColor, c.TextColor) { Content = Engine.EventContentText(c.Event, start, end) };
             })
             .ToArray();
     }
@@ -423,8 +436,11 @@ public sealed class DayGridLayout
     {
         var (startClipped, endClipped) = Clipping(c.Event, c.Start, c.End);
         return new DayGridEventBox(c.Event, c.Start, c.End, c.Row, c.Column, c.Span, bounds,
-            Engine.FormatEventTime(c.Event, c.Start, c.End), startClipped, endClipped,
-            BackgroundColorOf(c.Event), TextColorOf(c.Event)) { IsHidden = c.Hidden, IsGhost = Engine.IsGhost(c.Event) };
+            Engine.EventTimeText(c.Event, c.Start, c.End), startClipped, endClipped,
+            BackgroundColorOf(c.Event), TextColorOf(c.Event))
+        {
+            IsHidden = c.Hidden, IsGhost = Engine.IsGhost(c.Event), Content = Engine.EventContentText(c.Event, c.Start, c.End),
+        };
     }
 
     private string? BackgroundColorOf(CalendarEvent ev) => AllDayChunks.BackgroundColorOf(Engine, ev);

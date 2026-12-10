@@ -84,6 +84,9 @@ public sealed class CalendarOptions : OptionSet
     public DateFormat EventTimeFormat { get => Get(CalendarOptionKeys.EventTimeFormat); set => Set(CalendarOptionKeys.EventTimeFormat, value); }
     public HeaderToolbar HeaderToolbar { get => Get(CalendarOptionKeys.HeaderToolbar); set => Set(CalendarOptionKeys.HeaderToolbar, value); }
     public IReadOnlyDictionary<string, string> ButtonText { get => Get(CalendarOptionKeys.ButtonText); set => Set(CalendarOptionKeys.ButtonText, value); }
+    public IReadOnlyDictionary<string, CustomButton> CustomButtons { get => Get(CalendarOptionKeys.CustomButtons); set => Set(CalendarOptionKeys.CustomButtons, value); }
+    public IReadOnlyDictionary<string, string> Icons { get => Get(CalendarOptionKeys.Icons); set => Set(CalendarOptionKeys.Icons, value); }
+    public Func<EventContentInfo, string?>? EventContent { get => Get(CalendarOptionKeys.EventContent); set => Set(CalendarOptionKeys.EventContent, value); }
     public bool DayMaxEvents { get => Get(CalendarOptionKeys.DayMaxEvents); set => Set(CalendarOptionKeys.DayMaxEvents, value); }
     public double EventGap { get => Get(CalendarOptionKeys.EventGap); set => Set(CalendarOptionKeys.EventGap, value); }
     public bool WeekNumbers { get => Get(CalendarOptionKeys.WeekNumbers); set => Set(CalendarOptionKeys.WeekNumbers, value); }

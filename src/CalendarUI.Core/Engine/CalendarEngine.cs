@@ -457,6 +457,9 @@ public sealed partial class CalendarEngine
             case ToolbarItemKind.Next: Next(); break;
             case ToolbarItemKind.Today: GotoToday(); break;
             case ToolbarItemKind.View: SetOption(CalendarOptionKeys.View, item.Name); break;
+            case ToolbarItemKind.Custom:
+                if (GetOption(CalendarOptionKeys.CustomButtons).TryGetValue(item.Name, out var custom)) custom.Click?.Invoke();
+                break;
         }
     }
 
@@ -476,10 +479,10 @@ public sealed partial class CalendarEngine
                 case "title":
                     return new ToolbarItem(name, ToolbarItemKind.Title, View.Title, null, true, false);
                 case CalendarTexts.Prev:
-                    return new ToolbarItem(name, ToolbarItemKind.Prev, "‹", GetButtonText(name), !validRange.Start.HasValue ||
+                    return new ToolbarItem(name, ToolbarItemKind.Prev, IconOf(name, "‹"), GetButtonText(name), !validRange.Start.HasValue ||
                         !AllOutside(DateMath.PrevDate(Date, Increment, hiddenDays)), false);
                 case CalendarTexts.Next:
-                    return new ToolbarItem(name, ToolbarItemKind.Next, "›", GetButtonText(name), !validRange.End.HasValue ||
+                    return new ToolbarItem(name, ToolbarItemKind.Next, IconOf(name, "›"), GetButtonText(name), !validRange.End.HasValue ||
                         !AllOutside(DateMath.NextDate(Date, Increment, hiddenDays)), false);
                 case CalendarTexts.Today:
                 {
@@ -492,7 +495,11 @@ public sealed partial class CalendarEngine
                     return new ToolbarItem(name, ToolbarItemKind.Today, GetButtonText(name), null, enabled, false);
                 }
                 default:
-                    // A view button; unknown names are skipped (custom buttons come in P6)
+                    // A custom button (customButtons wins over a view of the same name, as in Buttons.svelte), a view, or skipped
+                    if (GetOption(CalendarOptionKeys.CustomButtons).TryGetValue(name, out var custom))
+                    {
+                        return new ToolbarItem(name, ToolbarItemKind.Custom, custom.Text, null, true, custom.Active);
+                    }
                     return IsKnownView(name)
                         ? new ToolbarItem(name, ToolbarItemKind.View, GetButtonText(name), null, true, name == _viewName)
                         : null;
@@ -507,6 +514,9 @@ public sealed partial class CalendarEngine
 
         return new ToolbarModel(Section(toolbar.Start), Section(toolbar.Center), Section(toolbar.End));
     }
+
+    private string IconOf(string name, string fallback) =>
+        GetOption(CalendarOptionKeys.Icons).TryGetValue(name, out var icon) && icon != null ? icon : fallback;
 
     private bool IsKnownView(string name) =>
         BuiltInViews.TryGet(name, out _) || (Options.Views.TryGet(name, out var v) && v.Type != null);
@@ -530,6 +540,17 @@ public sealed partial class CalendarEngine
             ? format.FormatRange(chunkStart, chunkEnd, Culture)
             : format.Format(chunkStart, Culture);
     }
+
+    /// <summary>The text of the eventContent option for an event part, null when the option is not set or gives null.</summary>
+    public string? EventContentText(CalendarEvent @event, DateTime chunkStart, DateTime chunkEnd)
+    {
+        var content = GetOption(CalendarOptionKeys.EventContent);
+        return content?.Invoke(new EventContentInfo(@event, FormatEventTime(@event, chunkStart, chunkEnd), View));
+    }
+
+    /// <summary>The time text shown with the title: empty when eventContent replaces both.</summary>
+    internal string EventTimeText(CalendarEvent @event, DateTime chunkStart, DateTime chunkEnd) =>
+        EventContentText(@event, chunkStart, chunkEnd) != null ? "" : FormatEventTime(@event, chunkStart, chunkEnd);
 
     // ---------------------------------------------------------------------------------------------
     // Event loading (storage/effects.js loadEvents)

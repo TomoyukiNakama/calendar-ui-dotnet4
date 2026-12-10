@@ -62,6 +62,7 @@ public class EventCalendar : TemplatedControl
     public EventCalendar(CalendarEngine engine)
     {
         Engine = engine ?? throw new ArgumentNullException(nameof(engine));
+        ApplyThemeResources();
         Engine.StateChanged += (_, _) => OnEngineStateChanged();
         Engine.DatesSet += (_, e) => DatesSet?.Invoke(this, e);
         Engine.DateClick += (_, e) => DateClick?.Invoke(this, e);
@@ -82,6 +83,19 @@ public class EventCalendar : TemplatedControl
 
     /// <summary>A day or time was clicked (reference dateClick). The other notifications are on <see cref="Engine"/>.</summary>
     public event EventHandler<DateClickEventArgs>? DateClick;
+
+    /// <summary>
+    /// Raised before an event is drawn; draw it yourself and set <see cref="EventDrawingEventArgs.Handled"/> to replace
+    /// the built-in drawing (custom drawing, docs/spec/05). Call InvalidateVisual on the views after changing what it draws.
+    /// </summary>
+    public event EventHandler<EventDrawingEventArgs>? CustomDrawEvent;
+
+    private bool RaiseDrawEvent(EventDrawingEventArgs e)
+    {
+        if (CustomDrawEvent == null) return false;
+        CustomDrawEvent(this, e);
+        return e.Handled;
+    }
 
     /// <summary>An event was clicked (eventClick).</summary>
     public event EventHandler<CalendarEventEventArgs>? EventClick;
@@ -158,10 +172,31 @@ public class EventCalendar : TemplatedControl
         else if (p == HeaderToolbarProperty) Engine.SetOption(CalendarOptionKeys.HeaderToolbar, HeaderToolbar);
         else if (p == CalendarThemeProperty)
         {
+            ApplyThemeResources();
             _dayGridView?.SetTheme(CalendarTheme);
             _timeGridView?.SetTheme(CalendarTheme);
             _listView?.SetTheme(CalendarTheme);
         }
+    }
+
+    /// <summary>
+    /// The theme colors as brushes in the control's resources (EcBackgroundBrush, EcTextBrush, EcBorderBrush, EcButton…Brush),
+    /// used by the toolbar and frame styles of Generic.axaml; app styles can use them too.
+    /// </summary>
+    private void ApplyThemeResources()
+    {
+        var theme = CalendarTheme;
+        void Set(string key, string color)
+        {
+            if (global::Avalonia.Media.Color.TryParse(color, out var c)) Resources[key] = new global::Avalonia.Media.Immutable.ImmutableSolidColorBrush(c);
+        }
+        Set("EcBackgroundBrush", theme.Background);
+        Set("EcTextBrush", theme.Text);
+        Set("EcBorderBrush", theme.Border);
+        Set("EcButtonBackgroundBrush", theme.ButtonBackground);
+        Set("EcButtonBorderBrush", theme.ButtonBorder);
+        Set("EcButtonActiveBackgroundBrush", theme.ButtonActiveBackground);
+        Set("EcButtonActiveBorderBrush", theme.ButtonActiveBorder);
     }
 
     private void SetEvents(IEnumerable<EventInput>? events)
@@ -202,17 +237,17 @@ public class EventCalendar : TemplatedControl
         switch (Engine.ViewDefinition.Family)
         {
             case ViewFamily.DayGrid:
-                _dayGridView ??= new DayGridView(Engine, CalendarTheme);
+                _dayGridView ??= new DayGridView(Engine, CalendarTheme) { CustomDraw = RaiseDrawEvent };
                 if (!ReferenceEquals(_viewHost.Content, _dayGridView)) _viewHost.Content = _dayGridView;
                 _dayGridView.Refresh();
                 break;
             case ViewFamily.TimeGrid:
-                _timeGridView ??= new TimeGridView(Engine, CalendarTheme);
+                _timeGridView ??= new TimeGridView(Engine, CalendarTheme) { CustomDraw = RaiseDrawEvent };
                 if (!ReferenceEquals(_viewHost.Content, _timeGridView)) _viewHost.Content = _timeGridView;
                 _timeGridView.Refresh();
                 break;
             default:
-                _listView ??= new ListView(Engine, CalendarTheme);
+                _listView ??= new ListView(Engine, CalendarTheme) { CustomDraw = RaiseDrawEvent };
                 if (!ReferenceEquals(_viewHost.Content, _listView)) _viewHost.Content = _listView;
                 _listView.Refresh();
                 break;

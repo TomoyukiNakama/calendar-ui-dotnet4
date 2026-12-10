@@ -76,7 +76,10 @@ public sealed class TimeGridView : Control
         set => _scroll.Offset = new Vector(0, value);
     }
 
-    internal CalendarDrawing Drawing => _drawing ??= new CalendarDrawing(this, _theme);
+    internal CalendarDrawing Drawing => _drawing ??= new CalendarDrawing(this, _theme) { CustomDraw = CustomDraw };
+
+    /// <summary>Set by the EventCalendar: its DrawEvent handlers.</summary>
+    internal Func<EventDrawingEventArgs, bool>? CustomDraw { get; set; }
 
     internal void SetTheme(CalendarTheme theme)
     {
@@ -233,7 +236,7 @@ internal sealed class TimeGridHeader : InteractiveSurface
         {
             using (context.PushOpacity(box.IsGhost ? DayGridBody.GhostOpacity : box.IsPreview ? DayGridBody.PreviewOpacity : 1))
             {
-                DayGridBody.DrawEvent(context, d, CalendarDrawing.ToRect(box.Bounds), box.Event.Title, box.TimeText,
+                DayGridBody.DrawEvent(context, d, CalendarDrawing.ToRect(box.Bounds), box.Event, box.Title, box.TimeText,
                     box.StartClipped, box.EndClipped, box.BackgroundColor, box.TextColor);
             }
         }
@@ -350,6 +353,10 @@ internal sealed class TimeGridBody : InteractiveSurface
         var theme = d.Theme;
         var background = d.TryBrush(box.BackgroundColor) ?? d.Brush(theme.EventBackground);
         var foreground = d.TryBrush(box.TextColor) ?? d.Brush(theme.EventText);
+        if (d.CustomDraw?.Invoke(new EventDrawingEventArgs(context, r, box.Event, box.Title, box.TimeText, background, foreground, true)) == true)
+        {
+            return;
+        }
         // Overlapping events are separated by a thin line of the background (box-shadow in events.css)
         var pen = box.GroupColumns > 1 ? new Pen(d.Brush(theme.Background), 1) : null;
         context.DrawRectangle(background, pen, new RoundedRect(r, CalendarDrawing.EventCorners(false, false)));
@@ -369,15 +376,15 @@ internal sealed class TimeGridBody : InteractiveSurface
                     var after = time.WidthIncludingTrailingWhitespace + 4;
                     if (available - after > 4)
                     {
-                        context.DrawText(d.Text(box.Event.Title, d.SmallFontSize, available - after, foreground), new Point(x + after, y));
+                        context.DrawText(d.Text(box.Title, d.SmallFontSize, available - after, foreground), new Point(x + after, y));
                     }
                     return;
                 }
                 y += lineHeight;
             }
-            if (box.Event.Title.Length > 0)
+            if (box.Title.Length > 0)
             {
-                var title = d.WrappedText(box.Event.Title, d.SmallFontSize, available, r.Bottom - y, foreground);
+                var title = d.WrappedText(box.Title, d.SmallFontSize, available, r.Bottom - y, foreground);
                 context.DrawText(title, new Point(x, y));
             }
         }

@@ -44,13 +44,16 @@ cal.EventClick += (s, e) => MessageBox.Show(e.Event.Title);
 
 | 参照 | WinForms |
 |---|---|
-| eventContent | `DrawEvent` イベント（`Graphics`, `Bounds`, `Event`, `TimeText`, `State`, `DrawDefault()`）。`EventContent` Func で文字列だけ差し替えも可 |
-| dayCellContent | `DrawDayCell` イベント / `DayCellContent` Func |
+| eventContent | `CustomDrawEvent` イベント（`Graphics`, `Bounds`, `Event`, `Title`, `TimeText`, `Background`, `Foreground`, `IsTimed`, `Handled`）。文字列だけなら Core の `EventContent` Func |
+| dayCellContent | 後続 |
 | moreLinkContent | `MoreLinkContent` Func（文字列） |
 | allDayContent / noEventsContent | 文字列オプション |
 | customButtons | `CustomButtons`（Text, Click, Active）— ツールバー上にオーナードローボタンとして描画 |
 
-`DrawEvent` で `e.Handled=true` にすると既定描画を抑止する。
+`CustomDrawEvent` で `e.Handled=true` にすると既定描画を抑止する（dayGrid のバー、ポップアップ、終日行、timeGrid のイベント。list の行は対象外）。
+ゴースト・プレビューの色は背景色と合成済みの値が `Background` / `Foreground` に入る。
+
+テーマ: `CalendarTheme` を直接参照して描く。`VScrollBar` はネイティブコントロールのためダークテーマでも OS の配色のまま（既知の制限）。
 
 ## 4. DPI・フォント
 

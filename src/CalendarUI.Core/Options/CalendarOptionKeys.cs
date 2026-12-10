@@ -94,6 +94,22 @@ public static class CalendarOptionKeys
     public static readonly CalendarOption<IReadOnlyDictionary<string, string>> ButtonText =
         new("buttonText", EmptyTexts, t => t ?? EmptyTexts);
 
+    private static readonly IReadOnlyDictionary<string, CustomButton> EmptyButtons = new Dictionary<string, CustomButton>();
+
+    /// <summary>Buttons the headerToolbar can name besides the built-in ones (customButtons).</summary>
+    public static readonly CalendarOption<IReadOnlyDictionary<string, CustomButton>> CustomButtons =
+        new("customButtons", EmptyButtons, b => b ?? EmptyButtons);
+
+    /// <summary>The texts of the prev and next buttons ("‹" and "›" by default; reference icons).</summary>
+    public static readonly CalendarOption<IReadOnlyDictionary<string, string>> Icons =
+        new("icons", EmptyTexts, t => t ?? EmptyTexts);
+
+    /// <summary>
+    /// The text of an event (eventContent): replaces its time and title where it is not null. Custom drawing goes
+    /// through the UI controls (DrawEvent).
+    /// </summary>
+    public static readonly CalendarOption<Func<EventContentInfo, string?>?> EventContent = new("eventContent", null);
+
     // --- Day grid -----------------------------------------------------------------------------------
 
     /// <summary>Limit the events of a day to those that fit into the cell; the rest go under "+N more".</summary>

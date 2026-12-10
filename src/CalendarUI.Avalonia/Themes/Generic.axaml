@@ -4,10 +4,10 @@
 
   <!-- EventCalendar: toolbar on top, the view inside a border (index.css .ec-main) -->
   <Style Selector="cal|EventCalendar">
-    <Setter Property="BorderBrush" Value="#D4D4D4" />
+    <Setter Property="BorderBrush" Value="{DynamicResource EcBorderBrush}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="Background" Value="#FFFFFF" />
-    <Setter Property="Foreground" Value="#171717" />
+    <Setter Property="Background" Value="{DynamicResource EcBackgroundBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource EcTextBrush}" />
     <Setter Property="Focusable" Value="True" />
     <Setter Property="Template">
       <ControlTemplate>
@@ -25,14 +25,15 @@
 
   <!-- Toolbar (toolbar.css) -->
   <Style Selector="cal|CalendarToolbar TextBlock.ec-title">
+    <Setter Property="Foreground" Value="{DynamicResource EcTextBrush}" />
     <Setter Property="FontSize" Value="22" />
     <Setter Property="FontWeight" Value="SemiBold" />
   </Style>
   <Style Selector="cal|CalendarToolbar Button.ec-button">
-    <Setter Property="Background" Value="#FFFFFF" />
-    <Setter Property="BorderBrush" Value="#D4D4D4" />
+    <Setter Property="Background" Value="{DynamicResource EcButtonBackgroundBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource EcButtonBorderBrush}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="Foreground" Value="#171717" />
+    <Setter Property="Foreground" Value="{DynamicResource EcTextBrush}" />
     <Setter Property="Padding" Value="12,6" />
     <Setter Property="CornerRadius" Value="4" />
     <Setter Property="MinWidth" Value="0" />
@@ -43,16 +44,16 @@
   </Style>
   <Style Selector="cal|CalendarToolbar Button.ec-button:pointerover /template/ ContentPresenter#PART_ContentPresenter,
                    cal|CalendarToolbar Button.ec-button.active /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="#E5E5E5" />
-    <Setter Property="BorderBrush" Value="#A1A1A1" />
-    <Setter Property="Foreground" Value="#171717" />
+    <Setter Property="Background" Value="{DynamicResource EcButtonActiveBackgroundBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource EcButtonActiveBorderBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource EcTextBrush}" />
   </Style>
   <Style Selector="cal|CalendarToolbar Button.ec-button.active">
     <Setter Property="ZIndex" Value="1" />
   </Style>
   <Style Selector="cal|CalendarToolbar Button.ec-button:disabled /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="#FFFFFF" />
-    <Setter Property="BorderBrush" Value="#D4D4D4" />
+    <Setter Property="Background" Value="{DynamicResource EcButtonBackgroundBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource EcButtonBorderBrush}" />
     <Setter Property="Opacity" Value="0.5" />
   </Style>
   <Style Selector="cal|CalendarToolbar Button.ec-button.first">

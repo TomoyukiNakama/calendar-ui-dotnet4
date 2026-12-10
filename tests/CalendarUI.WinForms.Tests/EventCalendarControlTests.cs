@@ -283,5 +283,38 @@ namespace CalendarUI.WinForms.Tests
             control.ClickAt(control.Body(row.X + 20, row.Y + row.Height / 2));
             Assert.Equal("a", click!.Event.Id);
         }
+
+        [Fact]
+        public void CustomDrawingAndCustomButtons()
+        {
+            var drawn = new System.Collections.Generic.List<string>();
+            var clicks = 0;
+            using var control = Create(setup: c =>
+            {
+                c.CalendarEvents = new[]
+                {
+                    new EventInput { Id = "a", Title = "A", Start = new DateTime(2026, 12, 10, 9, 0, 0), End = new DateTime(2026, 12, 10, 10, 0, 0) },
+                };
+                c.Engine.SetOption(CalendarOptionKeys.CustomButtons,
+                    new System.Collections.Generic.Dictionary<string, CustomButton> { ["add"] = new("Add", () => clicks++) });
+                c.HeaderToolbar = new HeaderToolbar("prev,next add", "title", "");
+                c.CustomDrawEvent += (_, e) =>
+                {
+                    drawn.Add(e.Event.Id);
+                    e.Graphics.FillRectangle(Brushes.Black, e.Bounds);
+                    e.Handled = true;
+                };
+                c.CalendarTheme = CalendarTheme.Dark;
+            });
+            using (var bitmap = new Bitmap(control.Width, control.Height))
+            {
+                control.DrawToBitmap(bitmap, new Rectangle(Point.Empty, control.Size));
+                // The dark background is painted
+                Assert.Equal(ColorTranslator.FromHtml("#171717").ToArgb(), bitmap.GetPixel(control.BodyBounds.X + 20, control.BodyBounds.Bottom - 5).ToArgb());
+            }
+            Assert.Contains("a", drawn);
+            Assert.True(control.ClickToolbarItem("add"));
+            Assert.Equal(1, clicks);
+        }
     }
 }
