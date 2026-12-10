@@ -5,6 +5,7 @@
     <Description>WinForms calendar control (owner-drawn).</Description>
   </PropertyGroup>
   <ItemGroup>
+    <Reference Include="System.Design" />
     <Reference Include="System.Drawing" />
     <Reference Include="System.Windows.Forms" />
   </ItemGroup>

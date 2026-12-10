@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
 
 namespace CalendarUI;
@@ -7,14 +8,32 @@ namespace CalendarUI;
 /// <summary>
 /// The headerToolbar option: three sections of items separated by spaces; items joined by commas form a
 /// button group. Items: "title", "prev", "next", "today" and view names.
+/// The text form (designers, XAML) is "start | center | end", e.g. <c>"title | | today prev,next"</c>.
 /// </summary>
+[TypeConverter(typeof(HeaderToolbarConverter))]
 public sealed record HeaderToolbar(string Start, string Center, string End)
 {
     public static HeaderToolbar Default { get; } = new("title", "", "today prev,next");
 
     public static HeaderToolbar None { get; } = new("", "", "");
 
-    internal static IReadOnlyList<IReadOnlyList<string>> Parse(string? section) =>
+    /// <summary>Parse the text form "start | center | end"; missing sections are empty.</summary>
+    public static HeaderToolbar Parse(string text)
+    {
+        if (text is null) throw new ArgumentNullException(nameof(text));
+        var parts = text.Split('|');
+        if (parts.Length > 3) throw new FormatException($"Invalid headerToolbar '{text}', expected \"start | center | end\".");
+        string Part(int i) => i < parts.Length ? Normalize(parts[i]) : "";
+        return new HeaderToolbar(Part(0), Part(1), Part(2));
+    }
+
+    /// <summary>The text form "start | center | end" (<see cref="Parse"/> reads it back).</summary>
+    public string ToText() =>
+        string.Join(" ", new[] { Normalize(Start), "|", Normalize(Center), "|", Normalize(End) }.Where(p => p.Length > 0));
+
+    private static string Normalize(string? section) => string.Join(" ", ParseSection(section).Select(g => string.Join(",", g)));
+
+    internal static IReadOnlyList<IReadOnlyList<string>> ParseSection(string? section) =>
         (section ?? "").Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries)
             .Select(group => (IReadOnlyList<string>)group.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries))
             .Where(group => group.Count > 0)

@@ -28,7 +28,7 @@ namespace CalendarUI.Samples.WinForms
             _calendar = new EventCalendarControl { Dock = DockStyle.Fill };
             _calendar.HeaderToolbar = new HeaderToolbar("prev,next today", "title", "dayGridMonth,timeGridWeek,timeGridDay,listWeek");
             _calendar.CalendarEvents = DemoData.Events(DateTime.Today);
-            _calendar.Engine.SetOption(CalendarOptionKeys.NowIndicator, true);
+            _calendar.NowIndicator = true;
             _calendar.Engine.SetOption(CalendarOptionKeys.ButtonText, new System.Collections.Generic.Dictionary<string, string> { ["listWeek"] = "List" });
             _calendar.DatesSet += (_, e) => _datesText.Text = $"datesSet: {e.StartStr} – {e.EndStr}";
             DemoInteraction.Configure(_calendar.Engine);

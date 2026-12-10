@@ -11,7 +11,7 @@ cal.EventClick += (s, e) => MessageBox.Show(e.Event.Title);
 
 - `EventCalendarControl : Control`（`UserControl` ではなく軽量な Control）。`DoubleBuffered=true`、
   `SetStyle(AllPaintingInWmPaint | OptimizedDoubleBuffer | ResizeRedraw | UserPaint | Selectable)`。
-- デザイナ対応: 主要オプションに `[Category("Calendar")]`, `[DefaultValue]` を付与。`Events` はデザイナ非シリアライズ。
+- デザイナ対応: 主要オプションをカテゴリ別にプロパティ グリッドへ出し、専用デザイナー（スマートタグ・デザイン時のツールバー操作）を持つ。詳細は 09 章。`CalendarEvents` はデザイナ非シリアライズ。
 - オプション・メソッド・イベントは 02 章に準拠（.NET の `event EventHandler<T>`）。
 
 - **events オプションは `CalendarEvents` プロパティ**（`Component.Events` が既にあるため）。`INotifyCollectionChanged` なら変更を追従。

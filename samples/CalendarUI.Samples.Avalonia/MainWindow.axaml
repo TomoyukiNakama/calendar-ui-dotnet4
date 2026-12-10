@@ -12,6 +12,9 @@
       <CheckBox x:Name="DarkBox" Content="dark" IsCheckedChanged="OnOptionChanged" />
       <TextBlock x:Name="DatesText" VerticalAlignment="Center" Opacity="0.6" />
     </StackPanel>
-    <cal:EventCalendar x:Name="Calendar" />
+    <!-- Options can be set as XAML attributes (docs/spec/09-designer.md §3); the rest are set in code. -->
+    <cal:EventCalendar x:Name="Calendar"
+                       HeaderToolbar="prev,next today | title | dayGridMonth,timeGridWeek,timeGridDay,listWeek"
+                       NowIndicator="True" />
   </DockPanel>
 </Window>

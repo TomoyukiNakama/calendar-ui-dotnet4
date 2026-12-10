@@ -10,9 +10,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        Calendar.HeaderToolbar = new HeaderToolbar("prev,next today", "title", "dayGridMonth,timeGridWeek,timeGridDay,listWeek");
         Calendar.Events = DemoData.Events(DateTime.Today);
-        Calendar.Engine.SetOption(CalendarOptionKeys.NowIndicator, true);
         Calendar.Engine.SetOption(CalendarOptionKeys.ButtonText, new System.Collections.Generic.Dictionary<string, string> { ["listWeek"] = "List" });
         Calendar.DatesSet += (_, e) => DatesText.Text = $"datesSet: {e.StartStr} – {e.EndStr}";
         DemoInteraction.Configure(Calendar.Engine);

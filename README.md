@@ -50,8 +50,9 @@ form.Controls.Add(calendar);
 
 ## オプション
 
-よく使うものはコントロールのプロパティです（`View`, `FirstDay`, `DayMaxEvents`, `WeekNumbers`, `Culture`, `HeaderToolbar`,
-`CalendarTheme`）。それ以外はすべて `Engine` から型付きキーで設定します。
+よく使うものはコントロールのプロパティです（`View`, `FirstDay`, `Culture`, `HeaderToolbar`, `CalendarTheme`,
+`SlotMinTime`, `Editable`, `Selectable`, `EventColor` など。一覧は [docs/spec/09-designer.md](docs/spec/09-designer.md)）。
+それ以外はすべて `Engine` から型付きキーで設定します。
 
 ```csharp
 var engine = calendar.Engine;
@@ -64,6 +65,21 @@ engine.SetOptions(o =>
     o.SnapDuration = TimeSpan.FromMinutes(15);
 });
 ```
+
+### UI デザイナー
+
+- **WinForms**: ツールボックスから `EventCalendarControl` をフォームに置くと、プロパティ グリッドの「Calendar …」カテゴリで
+  オプションを設定できます。スマートタグ（右上の ▸）からはビュー・テーマなどの設定と前後移動ができます。デザイン画面上の
+  ツールバーのビュー ボタンを押すと `View` が変わり、その値が保存されます。
+- **Avalonia**: オプションを XAML 属性で書けます。プレビューアにもその設定で表示されます。
+
+```xml
+<cal:EventCalendar View="timeGridWeek" FirstDay="Monday" CalendarTheme="Dark" Culture="ja-JP"
+                   HeaderToolbar="prev,next today | title | dayGridMonth,timeGridWeek,listWeek"
+                   SlotMinTime="08:00:00" SlotMaxTime="20:00:00" Editable="True" Selectable="True" />
+```
+
+`HeaderToolbar` の文字列は「左 | 中央 | 右」の形で書きます。
 
 参照実装のオプションとの対応は [docs/spec/02-api.md](docs/spec/02-api.md) の対応表にあります。
 
