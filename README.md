@@ -115,4 +115,6 @@ calendar.CustomDrawEvent += (_, e) =>
 
 ## ライセンス
 
+本プロジェクトは [MIT License](LICENSE) です。
+
 移植元 EventCalendar の MIT ライセンス表示は [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) にあり、各パッケージにも同梱しています。

@@ -15,6 +15,7 @@
 
 - EventCalendar v5.23.0（`refs/calendar`, MIT License, © 2021 vkurko）。FullCalendar 互換に近いオプション体系を持つ。
 - 本プロジェクトはそのロジックを C# に移植するため、成果物に MIT のライセンス表記を `THIRD-PARTY-NOTICES.md` として同梱する。
+- 本プロジェクト自体も MIT License（ルートの `LICENSE`、パッケージには `PackageLicenseExpression=MIT`）。
 
 ## スコープ（初期リリース v1.0）
 

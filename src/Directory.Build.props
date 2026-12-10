@@ -6,6 +6,8 @@
     <PackageId>$(MSBuildProjectName)</PackageId>
     <PackageTags>calendar;scheduler;event-calendar;avalonia;winforms;netframework</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <Copyright>Copyright (c) 2026 calendar-ui-dotnet4 contributors</Copyright>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <!-- Public members are documented where it helps; do not fail the build on the rest -->
     <NoWarn>$(NoWarn);CS1591</NoWarn>
