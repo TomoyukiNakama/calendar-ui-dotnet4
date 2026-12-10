@@ -30,7 +30,7 @@ IANA タイムゾーン、URL ベースのイベントソース。
 |---|---|---|
 | P0 ✅ | ソリューション雛形、CI 相当のビルド/テストスクリプト、サンプルアプリ 2 種の空ウィンドウ | `dotnet build`/`dotnet test` が通る |
 | P1 ✅ | Core: 日付・Duration・イベントモデル・オプション解決・ビュー範囲・ナビゲーション | `date.test.js`/`events.test.js` 相当が緑 |
-| P2 | dayGridMonth（Core 配置 + Avalonia + WinForms 描画、ツールバー、dayMaxEvents/+more ポップアップ） | サンプルで月表示・前後移動・今日 |
+| P2 ✅ | dayGridMonth（Core 配置 + Avalonia + WinForms 描画、ツールバー、dayMaxEvents/+more ポップアップ） | サンプルで月表示・前後移動・今日 |
 | P3 | timeGridWeek/Day（終日スロット、時間軸、重なり列配置、nowIndicator、scrollTime） | サンプルで週/日表示 |
 | P4 | list ビュー | サンプルでリスト表示 |
 | P5 | インタラクション（dateClick/eventClick/hover、ドラッグ移動、リサイズ、範囲選択、制約） | `interaction.test.js` 相当が緑、手動受け入れ |
@@ -48,3 +48,7 @@ IANA タイムゾーン、URL ベースのイベントソース。
 | 2026-12-10 | `EventInput.AllDay` 省略時は false（JS `Date` 入力と同じ）。日付のみ文字列からの推定は `EventInput.FromIso`。 |
 | 2026-12-10 | オフセット付き ISO 文字列はローカル壁時計に変換（参照の既定 timeZone 'local' と同じ）。タイムゾーン指定は後続。 |
 | 2026-12-10 | P1 完了: 日付計算・Duration・イベント正規化・4 層オプション解決・範囲/ナビゲーション・イベントソース（Core テスト 73 件）。 |
+| 2026-12-10 | P2 完了: 書式（en/ja の Intl 既定再現）、ツールバーモデル、dayGrid 配置（段積み・dayMaxEvents・ポップアップ）、Avalonia/WinForms 描画、サンプル 2 種。 |
+| 2026-12-10 | UI のビューは子コントロールを持たない自前描画。配置（DIP 矩形）はすべて Core の `DayGridLayout` が計算する。 |
+| 2026-12-10 | WinForms の events オプションは `CalendarEvents`（`Component.Events` と衝突するため）。 |
+| 2026-12-10 | 「+N more」ポップアップは両 UI ともビュー内オーバーレイ（ウィンドウ外にはみ出さない参照と同じ挙動）。 |

@@ -1,20 +1,67 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:cal="clr-namespace:CalendarUI.Avalonia">
+
+  <!-- EventCalendar: toolbar on top, the view inside a border (index.css .ec-main) -->
   <Style Selector="cal|EventCalendar">
     <Setter Property="BorderBrush" Value="#D4D4D4" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="Background" Value="#FFFFFF" />
+    <Setter Property="Foreground" Value="#171717" />
+    <Setter Property="Focusable" Value="True" />
     <Setter Property="Template">
       <ControlTemplate>
-        <Border Background="{TemplateBinding Background}"
-                BorderBrush="{TemplateBinding BorderBrush}"
-                BorderThickness="{TemplateBinding BorderThickness}">
-          <TextBlock x:Name="PART_Placeholder"
-                     Text="EventCalendar (Avalonia)"
-                     HorizontalAlignment="Center" VerticalAlignment="Center" />
-        </Border>
+        <DockPanel>
+          <cal:CalendarToolbar x:Name="PART_Toolbar" DockPanel.Dock="Top" Margin="0,0,0,16" />
+          <Border Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}">
+            <ContentPresenter x:Name="PART_ViewHost" />
+          </Border>
+        </DockPanel>
       </ControlTemplate>
     </Setter>
+  </Style>
+
+  <!-- Toolbar (toolbar.css) -->
+  <Style Selector="cal|CalendarToolbar TextBlock.ec-title">
+    <Setter Property="FontSize" Value="22" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="cal|CalendarToolbar Button.ec-button">
+    <Setter Property="Background" Value="#FFFFFF" />
+    <Setter Property="BorderBrush" Value="#D4D4D4" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Foreground" Value="#171717" />
+    <Setter Property="Padding" Value="12,6" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="MinWidth" Value="0" />
+  </Style>
+  <Style Selector="cal|CalendarToolbar Button.ec-prev, cal|CalendarToolbar Button.ec-next">
+    <Setter Property="FontSize" Value="18" />
+    <Setter Property="Padding" Value="12,2,12,4" />
+  </Style>
+  <Style Selector="cal|CalendarToolbar Button.ec-button:pointerover /template/ ContentPresenter#PART_ContentPresenter,
+                   cal|CalendarToolbar Button.ec-button.active /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="#E5E5E5" />
+    <Setter Property="BorderBrush" Value="#A1A1A1" />
+    <Setter Property="Foreground" Value="#171717" />
+  </Style>
+  <Style Selector="cal|CalendarToolbar Button.ec-button.active">
+    <Setter Property="ZIndex" Value="1" />
+  </Style>
+  <Style Selector="cal|CalendarToolbar Button.ec-button:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="#FFFFFF" />
+    <Setter Property="BorderBrush" Value="#D4D4D4" />
+    <Setter Property="Opacity" Value="0.5" />
+  </Style>
+  <Style Selector="cal|CalendarToolbar Button.ec-button.first">
+    <Setter Property="CornerRadius" Value="4,0,0,4" />
+  </Style>
+  <Style Selector="cal|CalendarToolbar Button.ec-button.middle">
+    <Setter Property="CornerRadius" Value="0" />
+  </Style>
+  <Style Selector="cal|CalendarToolbar Button.ec-button.last">
+    <Setter Property="CornerRadius" Value="0,4,4,0" />
   </Style>
 </Styles>

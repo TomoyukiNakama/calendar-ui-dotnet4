@@ -5,7 +5,7 @@
 ```csharp
 var cal = new EventCalendarControl { Dock = DockStyle.Fill };
 cal.View = "dayGridMonth";
-cal.Events.Add(new EventInput { Title = "会議", Start = new DateTime(2026, 12, 10, 10, 0, 0), End = ... });
+cal.CalendarEvents = new[] { new EventInput { Title = "会議", Start = new DateTime(2026, 12, 10, 10, 0, 0), End = ... } };
 cal.EventClick += (s, e) => MessageBox.Show(e.Event.Title);
 ```
 
@@ -13,6 +13,15 @@ cal.EventClick += (s, e) => MessageBox.Show(e.Event.Title);
   `SetStyle(AllPaintingInWmPaint | OptimizedDoubleBuffer | ResizeRedraw | UserPaint | Selectable)`。
 - デザイナ対応: 主要オプションに `[Category("Calendar")]`, `[DefaultValue]` を付与。`Events` はデザイナ非シリアライズ。
 - オプション・メソッド・イベントは 02 章に準拠（.NET の `event EventHandler<T>`）。
+
+- **events オプションは `CalendarEvents` プロパティ**（`Component.Events` が既にあるため）。`INotifyCollectionChanged` なら変更を追従。
+
+### 1.1 P2 時点の実装
+- プロパティ `CalendarEvents`, `View`, `FirstDay`, `DayMaxEvents`, `WeekNumbers`, `Culture`, `HeaderToolbar`, `CalendarTheme`、
+  読み取り専用 `DayGridLayout`, `DayGridBodyBounds`, `DayGridScrollOffset`, `PopupDate`。
+- メソッド `OpenPopup(date)`, `ClosePopup()`, `ClickToolbarItem(name)`, `PerformCalendarLayout()`。通知 `DatesSet`。
+- 「+N more」ポップアップは `ToolStripDropDown` ではなくコントロール内にオーナードロー（Avalonia と同じ配置規則。
+  外側クリック / × / Escape で閉じる）。dayGrid でも行が収まらなければ `VScrollBar` を表示。
 
 ## 2. 描画方式
 
@@ -22,6 +31,7 @@ cal.EventClick += (s, e) => MessageBox.Show(e.Event.Title);
 - 内部に「ビジュアルツリー」相当の矩形リスト（`RenderItem { Kind, Bounds, Chunk/Day/Button }`）を
   レイアウトパスで作り、Paint・ヒットテスト・ツールチップ・アクセシビリティで共用する。
 - 文字は `TextRenderer.DrawText`（GDI、ClearType）。省略記号は `TextFormatFlags.EndEllipsis`。
+  `Graphics.TranslateTransform`/クリップを効かせるため常に `PreserveGraphicsTranslateTransform | PreserveGraphicsClipping` を付ける。
 - 角丸・半透明（背景イベント、選択範囲、ドラッグ中ゴースト）は `Graphics` + `GraphicsPath` + アルファ付き `SolidBrush`。
 - 無効化範囲: ドラッグ中は変化したチャンクの矩形のみ `Invalidate(Rectangle)`。
 
@@ -41,7 +51,7 @@ cal.EventClick += (s, e) => MessageBox.Show(e.Event.Title);
 
 - サンプルの `app.config` で `<System.Windows.Forms.ApplicationConfigurationSection><add key="DpiAwareness" value="PerMonitorV2"/>`。
 - テーマ寸法は DIP で保持し、`DeviceDpi / 96f` を掛けて px 化。`DpiChangedAfterParent` で再レイアウト。
-- フォントは `Control.Font` を基準に、タイトルは 1.25 倍・太字など 07 章の比率で派生。
+- フォントは `Control.Font` を基準に派生（イベント・週番号 0.85 倍、タイトル 1.57 倍太字、‹ › 1.3 倍）。
 
 ## 5. 入力
 

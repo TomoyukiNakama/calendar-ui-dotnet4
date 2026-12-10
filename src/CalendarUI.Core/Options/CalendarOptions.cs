@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Globalization;
 
 namespace CalendarUI;
 
@@ -75,4 +76,20 @@ public sealed class CalendarOptions : OptionSet
     public bool LazyFetching { get => Get(CalendarOptionKeys.LazyFetching); set => Set(CalendarOptionKeys.LazyFetching, value); }
     public Func<EventFilterInfo, bool>? EventFilter { get => Get(CalendarOptionKeys.EventFilter); set => Set(CalendarOptionKeys.EventFilter, value); }
     public Comparison<CalendarEvent>? EventOrder { get => Get(CalendarOptionKeys.EventOrder); set => Set(CalendarOptionKeys.EventOrder, value); }
+    public CultureInfo? Culture { get => Get(CalendarOptionKeys.Culture); set => Set(CalendarOptionKeys.Culture, value); }
+    public DateFormat TitleFormat { get => Get(CalendarOptionKeys.TitleFormat); set => Set(CalendarOptionKeys.TitleFormat, value); }
+    public DateFormat DayHeaderFormat { get => Get(CalendarOptionKeys.DayHeaderFormat); set => Set(CalendarOptionKeys.DayHeaderFormat, value); }
+    public DateFormat DayCellFormat { get => Get(CalendarOptionKeys.DayCellFormat); set => Set(CalendarOptionKeys.DayCellFormat, value); }
+    public DateFormat DayPopoverFormat { get => Get(CalendarOptionKeys.DayPopoverFormat); set => Set(CalendarOptionKeys.DayPopoverFormat, value); }
+    public DateFormat EventTimeFormat { get => Get(CalendarOptionKeys.EventTimeFormat); set => Set(CalendarOptionKeys.EventTimeFormat, value); }
+    public HeaderToolbar HeaderToolbar { get => Get(CalendarOptionKeys.HeaderToolbar); set => Set(CalendarOptionKeys.HeaderToolbar, value); }
+    public IReadOnlyDictionary<string, string> ButtonText { get => Get(CalendarOptionKeys.ButtonText); set => Set(CalendarOptionKeys.ButtonText, value); }
+    public bool DayMaxEvents { get => Get(CalendarOptionKeys.DayMaxEvents); set => Set(CalendarOptionKeys.DayMaxEvents, value); }
+    public double EventGap { get => Get(CalendarOptionKeys.EventGap); set => Set(CalendarOptionKeys.EventGap, value); }
+    public bool WeekNumbers { get => Get(CalendarOptionKeys.WeekNumbers); set => Set(CalendarOptionKeys.WeekNumbers, value); }
+    public Func<int, DateTime, string>? WeekNumberContent { get => Get(CalendarOptionKeys.WeekNumberContent); set => Set(CalendarOptionKeys.WeekNumberContent, value); }
+    public Func<int, string>? MoreLinkContent { get => Get(CalendarOptionKeys.MoreLinkContent); set => Set(CalendarOptionKeys.MoreLinkContent, value); }
+    public string? EventColor { get => Get(CalendarOptionKeys.EventColor); set => Set(CalendarOptionKeys.EventColor, value); }
+    public string? EventBackgroundColor { get => Get(CalendarOptionKeys.EventBackgroundColor); set => Set(CalendarOptionKeys.EventBackgroundColor, value); }
+    public string? EventTextColor { get => Get(CalendarOptionKeys.EventTextColor); set => Set(CalendarOptionKeys.EventTextColor, value); }
 }

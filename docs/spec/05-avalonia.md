@@ -39,6 +39,16 @@ EventCalendar (ControlTheme)
 - dayGrid の段積みは「Measure で各イベント高さを取得 → Core の reposition に高さ関数として渡す → Arrange」の 2 段階。
 - 「+N more」ポップアップは `Popup` / `Flyout`。
 
+### 2.1 P2 時点の実装
+- `EventCalendar`: 公開プロパティ `Events`, `View`, `FirstDay`, `DayMaxEvents`, `WeekNumbers`, `Culture`, `HeaderToolbar`, `CalendarTheme`、
+  通知 `DatesSet`（CLR イベント。RoutedEvent 化はインタラクション導入の P5 で行う）、`OpenPopup(date)` / `ClosePopup()` / `PopupDate`。
+  `new EventCalendar(engine)` でテスト用クロック付きエンジンを渡せる。
+- `CalendarToolbar : Grid`: `Engine.Toolbar`（`ToolbarModel`）から Button / TextBlock を生成。Button は `Name="ec-<name>"`、
+  Classes `ec-button ec-<name> [first|middle|last] [active]`、タイトルは `TextBlock.ec-title`。
+- `DayGridView`: 子要素を持たない自前描画（`Render`）。固定ヘッダ（`DayGridHeader`）+ `ScrollViewer` 内の本体（`DayGridBody`）+
+  ポップアップ（`DayGridPopup`、`Popup` ではなくビュー内のオーバーレイ。セル中央に置きグリッド内に収める）。Escape で閉じる。
+- イベント要素の `ContentControl` 化と `EventTemplate` 等のテンプレートは P6（カスタム描画）で導入する。それまでは時刻＋タイトルを直接描画。
+
 ## 3. テンプレート（Content 系オプションの置き換え）
 
 | 参照 | Avalonia |

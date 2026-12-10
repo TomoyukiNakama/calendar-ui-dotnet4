@@ -1,12 +1,193 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Collections.Specialized;
+using System.Globalization;
+using System.Linq;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Presenters;
+using CalendarUI.Avalonia.Views;
 
-namespace CalendarUI.Avalonia
+namespace CalendarUI.Avalonia;
+
+/// <summary>
+/// The calendar control for Avalonia. The options are in <see cref="Engine"/>; the most used ones are also
+/// styled properties here. Include <c>avares://CalendarUI.Avalonia/Themes/Generic.axaml</c> in the app styles.
+/// </summary>
+[TemplatePart("PART_Toolbar", typeof(CalendarToolbar))]
+[TemplatePart("PART_ViewHost", typeof(ContentPresenter))]
+public class EventCalendar : TemplatedControl
 {
-    /// <summary>
-    /// Calendar control for Avalonia. P0 placeholder: renders only a frame and a caption.
-    /// Include <c>avares://CalendarUI.Avalonia/Themes/Generic.axaml</c> in the application styles.
-    /// </summary>
-    public class EventCalendar : TemplatedControl
+    public static readonly StyledProperty<IEnumerable<EventInput>?> EventsProperty =
+        AvaloniaProperty.Register<EventCalendar, IEnumerable<EventInput>?>(nameof(Events));
+
+    public static readonly StyledProperty<string> ViewProperty =
+        AvaloniaProperty.Register<EventCalendar, string>(nameof(View), CalendarOptionKeys.View.DefaultValue);
+
+    public static readonly StyledProperty<DayOfWeek> FirstDayProperty =
+        AvaloniaProperty.Register<EventCalendar, DayOfWeek>(nameof(FirstDay));
+
+    public static readonly StyledProperty<bool> DayMaxEventsProperty =
+        AvaloniaProperty.Register<EventCalendar, bool>(nameof(DayMaxEvents));
+
+    public static readonly StyledProperty<bool> WeekNumbersProperty =
+        AvaloniaProperty.Register<EventCalendar, bool>(nameof(WeekNumbers));
+
+    public static readonly StyledProperty<CultureInfo?> CultureProperty =
+        AvaloniaProperty.Register<EventCalendar, CultureInfo?>(nameof(Culture));
+
+    public static readonly StyledProperty<HeaderToolbar> HeaderToolbarProperty =
+        AvaloniaProperty.Register<EventCalendar, HeaderToolbar>(nameof(HeaderToolbar), HeaderToolbar.Default);
+
+    public static readonly StyledProperty<CalendarTheme> CalendarThemeProperty =
+        AvaloniaProperty.Register<EventCalendar, CalendarTheme>(nameof(CalendarTheme), CalendarTheme.Light);
+
+    private CalendarToolbar? _toolbar;
+    private ContentPresenter? _viewHost;
+    private DayGridView? _dayGridView;
+    private INotifyCollectionChanged? _observedEvents;
+    private bool _syncingFromEngine;
+
+    public EventCalendar()
+        : this(new CalendarEngine())
     {
+    }
+
+    /// <summary>Create the control around an existing engine (e.g. one with a test clock).</summary>
+    public EventCalendar(CalendarEngine engine)
+    {
+        Engine = engine ?? throw new ArgumentNullException(nameof(engine));
+        Engine.StateChanged += (_, _) => OnEngineStateChanged();
+        Engine.DatesSet += (_, e) => DatesSet?.Invoke(this, e);
+        SyncFromEngine();
+    }
+
+    /// <summary>The engine with all options, events and navigation.</summary>
+    public CalendarEngine Engine { get; }
+
+    public CalendarOptions Options => Engine.Options;
+
+    /// <summary>Raised when the visible range changes (reference datesSet).</summary>
+    public event EventHandler<DatesSetEventArgs>? DatesSet;
+
+    public IEnumerable<EventInput>? Events { get => GetValue(EventsProperty); set => SetValue(EventsProperty, value); }
+    public string View { get => GetValue(ViewProperty); set => SetValue(ViewProperty, value); }
+    public DayOfWeek FirstDay { get => GetValue(FirstDayProperty); set => SetValue(FirstDayProperty, value); }
+    public bool DayMaxEvents { get => GetValue(DayMaxEventsProperty); set => SetValue(DayMaxEventsProperty, value); }
+    public bool WeekNumbers { get => GetValue(WeekNumbersProperty); set => SetValue(WeekNumbersProperty, value); }
+    public CultureInfo? Culture { get => GetValue(CultureProperty); set => SetValue(CultureProperty, value); }
+    public HeaderToolbar HeaderToolbar { get => GetValue(HeaderToolbarProperty); set => SetValue(HeaderToolbarProperty, value); }
+    public CalendarTheme CalendarTheme { get => GetValue(CalendarThemeProperty); set => SetValue(CalendarThemeProperty, value); }
+
+    // --- methods (docs/spec/02-api.md §4)
+
+    public void Next() => Engine.Next();
+    public void Prev() => Engine.Prev();
+    public void GotoDate(DateTime? date = null) => Engine.GotoDate(date);
+    public void GotoToday() => Engine.GotoToday();
+    public CalendarEvent? AddEvent(EventInput input) => Engine.AddEvent(input);
+    public CalendarEvent? UpdateEvent(EventInput input) => Engine.UpdateEvent(input);
+    public CalendarEvent? GetEventById(string id) => Engine.GetEventById(id);
+    public IReadOnlyList<CalendarEvent> GetEvents() => Engine.GetEvents();
+    public void RemoveEventById(string id) => Engine.RemoveEventById(id);
+
+    /// <summary>The day whose "+N more" popup is open.</summary>
+    public DateTime? PopupDate => _dayGridView?.PopupDate;
+
+    /// <summary>Open the "+N more" popup of a day (as clicking its link does); ignored when the day is not shown.</summary>
+    public void OpenPopup(DateTime date)
+    {
+        UpdateLayout();
+        var cell = _dayGridView?.Layout?.Cells.FirstOrDefault(c => c.Date == date.Date);
+        if (cell != null) _dayGridView!.OpenPopup(cell);
+    }
+
+    public void ClosePopup() => _dayGridView?.ClosePopup();
+
+    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+    {
+        base.OnApplyTemplate(e);
+        _toolbar = e.NameScope.Find<CalendarToolbar>("PART_Toolbar");
+        _viewHost = e.NameScope.Find<ContentPresenter>("PART_ViewHost");
+        if (_toolbar != null) _toolbar.Engine = Engine;
+        UpdateView();
+    }
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        Engine.Initialize();
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (_syncingFromEngine) return;
+        var p = change.Property;
+        if (p == EventsProperty) SetEvents(change.GetNewValue<IEnumerable<EventInput>?>());
+        else if (p == ViewProperty) Engine.SetOption(CalendarOptionKeys.View, View);
+        else if (p == FirstDayProperty) Engine.SetOption(CalendarOptionKeys.FirstDay, FirstDay);
+        else if (p == DayMaxEventsProperty) Engine.SetOption(CalendarOptionKeys.DayMaxEvents, DayMaxEvents);
+        else if (p == WeekNumbersProperty) Engine.SetOption(CalendarOptionKeys.WeekNumbers, WeekNumbers);
+        else if (p == CultureProperty) Engine.SetOption(CalendarOptionKeys.Culture, Culture);
+        else if (p == HeaderToolbarProperty) Engine.SetOption(CalendarOptionKeys.HeaderToolbar, HeaderToolbar);
+        else if (p == CalendarThemeProperty) _dayGridView?.SetTheme(CalendarTheme);
+    }
+
+    private void SetEvents(IEnumerable<EventInput>? events)
+    {
+        if (_observedEvents != null) _observedEvents.CollectionChanged -= OnEventsCollectionChanged;
+        _observedEvents = events as INotifyCollectionChanged;
+        if (_observedEvents != null) _observedEvents.CollectionChanged += OnEventsCollectionChanged;
+        Engine.SetOption(CalendarOptionKeys.Events, events?.ToArray() ?? Array.Empty<EventInput>());
+    }
+
+    private void OnEventsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) =>
+        Engine.SetOption(CalendarOptionKeys.Events, ((IEnumerable)sender!).Cast<EventInput>().ToArray());
+
+    private void OnEngineStateChanged()
+    {
+        SyncFromEngine();
+        UpdateView();
+    }
+
+    /// <summary>Reflect options changed by the engine itself (e.g. the view buttons) in the properties.</summary>
+    private void SyncFromEngine()
+    {
+        _syncingFromEngine = true;
+        try
+        {
+            SetCurrentValue(ViewProperty, Engine.Options.View);
+        }
+        finally
+        {
+            _syncingFromEngine = false;
+        }
+    }
+
+    private void UpdateView()
+    {
+        _toolbar?.Refresh();
+        if (_viewHost == null) return;
+        switch (Engine.ViewDefinition.Family)
+        {
+            case ViewFamily.DayGrid:
+                _dayGridView ??= new DayGridView(Engine, CalendarTheme);
+                if (!ReferenceEquals(_viewHost.Content, _dayGridView)) _viewHost.Content = _dayGridView;
+                _dayGridView.Refresh();
+                break;
+            default:
+                // timeGrid (P3) and list (P4) are not implemented yet
+                _viewHost.Content = new TextBlock
+                {
+                    Text = $"{Engine.View.Type}: not implemented yet",
+                    HorizontalAlignment = global::Avalonia.Layout.HorizontalAlignment.Center,
+                    VerticalAlignment = global::Avalonia.Layout.VerticalAlignment.Center,
+                };
+                break;
+        }
     }
 }
