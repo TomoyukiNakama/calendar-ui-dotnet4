@@ -1,0 +1,7 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:cal="clr-namespace:CalendarUI.Avalonia;assembly=CalendarUI.Avalonia"
+        x:Class="CalendarUI.Samples.Avalonia.MainWindow"
+        Title="CalendarUI Sample (Avalonia)" Width="1000" Height="720">
+  <cal:EventCalendar Margin="12" />
+</Window>

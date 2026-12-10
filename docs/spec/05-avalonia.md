@@ -1,0 +1,71 @@
+# 05. Avalonia UI 実装仕様
+
+前提: Avalonia **11.3.x**（net48 上で Win32 バックエンド）。Avalonia.Themes.Fluent と共存できること。
+
+## 1. 公開コントロール
+
+```xml
+<cal:EventCalendar View="timeGridWeek" FirstDay="Monday"
+                   Events="{Binding Events}"
+                   EventClick="OnEventClick">
+  <cal:EventCalendar.EventTemplate>
+    <DataTemplate x:DataType="cal:EventContentContext">
+      <TextBlock Text="{Binding Event.Title}" />
+    </DataTemplate>
+  </cal:EventCalendar.EventTemplate>
+</cal:EventCalendar>
+```
+
+- `EventCalendar : TemplatedControl`。主要オプションは `StyledProperty` として公開し、変更を `Engine.SetOption` に流す。
+  - `Events` は `IEnumerable<EventInput>` を受け、`INotifyCollectionChanged` なら差分を追従する。
+- 公開メソッドは 02 章 §4 に準拠（`Next()`, `Prev()`, `GotoDate()`, `AddEvent()` …）。
+- 通知は `RoutedEvent`（バブリング）で提供（`EventClickEvent` 等）、引数は Core の EventArgs をラップ。
+
+## 2. テンプレート構造（PART）
+
+```
+EventCalendar (ControlTheme)
+└─ DockPanel
+   ├─ PART_Toolbar    : CalendarToolbar         (headerToolbar の解析結果を描画)
+   └─ PART_ViewHost   : ContentControl          (現在ビューのコントロールを差し替え)
+        ├─ DayGridView    : Grid(ヘッダ) + DayGridPanel
+        ├─ TimeGridView   : ヘッダ + 終日 DayGridPanel + ScrollViewer[TimeAxis + TimeGridPanel]
+        └─ ListView       : ScrollViewer + ItemsControl
+```
+
+- `DayGridPanel` / `TimeGridPanel` は独自 `Panel`。子要素の添付プロパティ（`GridColumn`, `Top秒`, `Height秒`, `GroupColumn/Count`）
+  を読んで Arrange する。配置値は Core が計算し、Panel は px 変換のみ行う。
+- イベント要素は `CalendarEventPresenter : ContentControl`（`EventTemplate` を適用、既定テンプレートは時刻＋タイトル）。
+- dayGrid の段積みは「Measure で各イベント高さを取得 → Core の reposition に高さ関数として渡す → Arrange」の 2 段階。
+- 「+N more」ポップアップは `Popup` / `Flyout`。
+
+## 3. テンプレート（Content 系オプションの置き換え）
+
+| 参照 | Avalonia |
+|---|---|
+| eventContent | `EventTemplate`（DataContext=`EventContentContext { Event, TimeText, View }`） |
+| dayCellContent | `DayCellTemplate`（`DayCellContext { Date, IsToday, AllDay, Text }`） |
+| allDayContent | `AllDayTemplate` |
+| moreLinkContent | `MoreLinkTemplate`（`MoreLinkContext { Count, Text }`） |
+| noEventsContent | `NoEventsTemplate` |
+| weekNumberContent | `WeekNumberTemplate` |
+| customButtons | `CustomButtons`（Text/Command/IsActive）または `CustomToolbarItems`（任意 Control） |
+
+テンプレート未指定時は文字列オプション（`AllDayContent` 等）を TextBlock で表示。
+
+## 4. スタイル
+
+- 参照の CSS クラス（`ec-today`, `ec-other-month`, `ec-event` …）は Avalonia の **Classes / 疑似クラス**に対応させる:
+  `:today`, `:other-month`, `:highlight`, `:disabled`, `:sun`…`:sat`, `.ec-event`, `.background` 等。
+- 色・寸法は 07 章のテーマトークンを `ResourceDictionary`（`ThemeVariant` Light/Dark）で提供。キー名は `EcEventBackground` のように統一。
+- イベントの `ClassNames` は `CalendarEventPresenter.Classes` に付与し、利用者スタイルで装飾可能にする。
+
+## 5. 入力
+
+- `PointerPressed/Moved/Released/CaptureLost` と `KeyDown(Escape)` を Core の `InteractionController` へ。ドラッグ中はポインタキャプチャ。
+- `IHitTester` は各ビューコントロールが実装（Panel 座標 → 日付・スナップ時刻）。
+- 自動スクロールは `DispatcherTimer`（16ms）で `ScrollViewer.Offset` を更新。
+
+## 6. テスト
+
+`Avalonia.Headless` の `HeadlessUnitTestSession`（テスト側ヘルパー `Headless.Run`）で、ビュー生成・ナビゲーション・要素配置（Bounds）・ポインタ操作のシミュレーションを検証（08 章）。

@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <RootNamespace>CalendarUI</RootNamespace>
+    <Description>UI-independent core of the calendar component: date math, options, event layout and interaction state.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="CalendarUI.Core.Tests" />
+  </ItemGroup>
+</Project>

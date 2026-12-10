@@ -1,0 +1,89 @@
+# 01. アーキテクチャ
+
+## 1. 目的
+
+- Web 版 EventCalendar と同等の操作感・オプション体系を持つデスクトップ用カレンダーコンポーネントを提供する。
+- 同じ業務ロジック（イベント配置・ドラッグ判定など）を Avalonia 版と WinForms 版で**共有**し、見た目と挙動を揃える。
+- 利用者は参照元ドキュメントのオプション名からほぼ機械的に C# の API を推測できること（命名は PascalCase 化）。
+
+## 2. ソリューション構成
+
+```
+CalendarUI.sln
+├─ src/
+│  ├─ CalendarUI.Core/            netstandard2.0  UI 非依存のモデル・計算・状態機械
+│  ├─ CalendarUI.Avalonia/        net48           Avalonia 11.3 コントロール (EventCalendar)
+│  └─ CalendarUI.WinForms/        net48           WinForms コントロール (EventCalendarControl)
+├─ samples/
+│  ├─ CalendarUI.Samples.Avalonia/  net48 WinExe
+│  └─ CalendarUI.Samples.WinForms/  net48 WinExe
+├─ tests/
+│  ├─ CalendarUI.Core.Tests/        net48  xUnit 2.x
+│  ├─ CalendarUI.Avalonia.Tests/    net48  xUnit 2.x + Avalonia.Headless 11.3（HeadlessUnitTestSession）
+│  └─ CalendarUI.WinForms.Tests/    net48  xUnit 2.x（Bitmap への描画・ヒットテスト検証）
+├─ Directory.Build.props          共通設定（LangVersion, Nullable, PolySharp, 警告=エラー）
+├─ Directory.Packages.props       中央パッケージ管理（Avalonia 11.3.x を固定）
+└─ docs/spec/                     本仕様書
+```
+
+名前空間: `CalendarUI`（Core）, `CalendarUI.Avalonia`, `CalendarUI.WinForms`。
+
+## 3. レイヤ責務
+
+```
+          ┌──────────── 利用者アプリ ────────────┐
+          │                                      │
+ ┌────────▼─────────┐                ┌───────────▼──────────┐
+ │ CalendarUI.Avalonia│              │ CalendarUI.WinForms   │
+ │ ・XAML/ControlTheme│              │ ・オーナードロー(GDI+) │
+ │ ・DataTemplate    │                │ ・DPI スケーリング      │
+ │ ・入力→Core       │                │ ・入力→Core           │
+ └────────┬─────────┘                └───────────┬──────────┘
+          │      IHitTester / IMeasure (UI 実装)  │
+          └───────────────┬──────────────────────┘
+                 ┌────────▼─────────┐
+                 │ CalendarUI.Core  │
+                 │ ・CalendarEngine (状態・メソッド・通知)
+                 │ ・Options 解決 (既定<ビュー既定<利用者<利用者ビュー)
+                 │ ・DateMath / Duration / Range
+                 │ ・Layout: DayGrid / TimeGrid / List
+                 │ ・Interaction 状態機械 (drag/resize/select)
+                 │ ・Formatting (CultureInfo ベース)
+                 └──────────────────┘
+```
+
+### 3.1 Core
+
+- `CalendarEngine`: 参照実装の `mainState` + `Calendar` メソッドに相当。オプション、イベント集合、現在日付、ビューを保持し、
+  変更時に `Invalidated`（再レイアウト要求）と各種通知イベントを発行する。スレッドは UI スレッド前提（非スレッドセーフ）。
+- レイアウトは**ピクセルではなく論理単位**（列番号・行番号・秒・段番号）で出力し、UI 層が px に変換する。
+  dayGrid の段積みのように実寸が必要な処理は、UI 層から高さ提供関数（`Func<EventChunk,double>`）を受け取る。
+- 参照実装の Svelte リアクティブ（`$derived`）は、C# では「オプション/イベント変更 → `Recompute()` で派生状態を一括再計算」
+  とする。差分最適化は計測で必要になってから行う。
+
+### 3.2 UI 層（共通の約束）
+
+- `EventCalendar`（Avalonia）/ `EventCalendarControl`（WinForms）は内部に `CalendarEngine` を 1 つ持ち、
+  `Engine` プロパティで公開する。よく使うオプション・メソッド・イベントはコントロールに直接委譲プロパティを持つ。
+- UI 層は `IHitTester`（座標 → 日付/終日フラグ/セル）を実装し、Core の操作状態機械に渡す。
+- 描画結果は両 UI で一致させる（色・寸法は `07-theme-format-locale.md` のテーマトークンを共有）。
+
+## 4. 技術選定
+
+| 項目 | 採用 | 理由 |
+|---|---|---|
+| Avalonia | 11.3.x（固定） | netstandard2.0 を含む最後の系列。12.x は net8.0/net10.0 のみ |
+| Avalonia テーマ | Avalonia.Themes.Fluent | 標準。カレンダー自体のスタイルは独自 ControlTheme |
+| WinForms 描画 | GDI+（System.Drawing）＋ ダブルバッファ | 追加依存なし。文字描画は `TextRenderer` を基本とする |
+| テスト | xUnit 2.x, Avalonia.Headless 11.3（`HeadlessUnitTestSession` を直接使用） | Avalonia.Headless.XUnit は net48 で `[AvaloniaFact]` が検出されないため不採用（08 章） |
+| 言語機能補完 | PolySharp | `init`/`record`/nullable 属性などを netstandard2.0/net48 で使うため |
+| タイムゾーン（後続） | TimeZoneConverter | net48 の `TimeZoneInfo` は Windows ID のみのため IANA 変換に必要 |
+
+## 5. 非機能要件
+
+- 対応 OS: Windows 10/11（.NET Framework 4.8）。
+- 性能目標: 1 か月 2,000 イベントで月ビュー再描画 < 100ms、ドラッグ中 60fps 相当（Core の再計算は対象範囲のみ）。
+- 高 DPI: Avalonia は標準対応。WinForms は PerMonitorV2（`app.config` + `DeviceDpi` によるスケール）。
+- アクセシビリティ: Avalonia は `AutomationProperties.Name` に `dayHeaderAriaLabelFormat` 相当の文言を設定。WinForms は
+  `AccessibleObject` の子要素を v1.0 では日セル・イベント単位で提供（ベストエフォート）。
+- RTL: v1.0 は非対応（LTR のみ）。

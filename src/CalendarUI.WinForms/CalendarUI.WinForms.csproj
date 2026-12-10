@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <RootNamespace>CalendarUI.WinForms</RootNamespace>
+    <Description>WinForms calendar control (owner-drawn).</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Windows.Forms" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\CalendarUI.Core\CalendarUI.Core.csproj" />
+  </ItemGroup>
+</Project>

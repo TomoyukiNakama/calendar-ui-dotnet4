@@ -1,0 +1,41 @@
+---
+name: build-test
+description: Build, test and run the samples of this .NET Framework 4.8 calendar solution (Core, Avalonia 11.3, WinForms) and diagnose common net48 / Avalonia build errors. Use after any code change, before reporting work as done, or when asked to build, test or launch the sample apps.
+---
+
+# ビルド・テスト・サンプル起動
+
+環境: .NET SDK 8+（SDK スタイル csproj で net48 をビルド）、.NET Framework 4.8 Targeting Pack（インストール済み）。
+シェルは PowerShell が既定。リポジトリルートで実行する。
+
+## ビルド / テスト
+
+```powershell
+./build.ps1                      # build + 全テスト（CI 相当）
+dotnet build CalendarUI.sln -c Debug
+dotnet test  CalendarUI.sln -c Debug --no-build
+# 一部だけ
+dotnet test tests/CalendarUI.Core.Tests --filter "FullyQualifiedName~DateMath"
+```
+
+## サンプル起動
+
+```powershell
+dotnet run --project samples/CalendarUI.Samples.Avalonia
+dotnet run --project samples/CalendarUI.Samples.WinForms
+```
+GUI を起動した場合は、確認後にウィンドウを閉じるようユーザーへ伝える（バックグラウンドで放置しない）。
+
+## よくあるエラー
+
+| 症状 | 対処 |
+|---|---|
+| `NU1202` Avalonia が net48 と互換性なし | Avalonia が 12.x に上がっている。`Directory.Packages.props` で 11.3.x に戻す |
+| `CS8400`/`init` や `record` が使えない | PolySharp 参照漏れ。`Directory.Build.props` を確認 |
+| `IsExternalInit` 重複 | PolySharp と手書き polyfill の重複。手書き側を削除 |
+| Avalonia XAML が反映されない | `AvaloniaResource` / `x:CompileBindings` 設定、`Avalonia.Build.Tasks` を確認 |
+| Avalonia テストが「使用できるテストはありません」/ 0 件検出 | `[AvaloniaFact]` を使っていないか確認。net48 では検出されない。`[Fact]` + `Headless.Run(...)` に書き換える |
+| WinForms デザイナで例外 | `DesignMode`/`LicenseManager.UsageMode` 中のタイマー・Engine 初期化を抑止 |
+
+## 報告
+失敗したテストは名前と出力を添えて正直に報告する。スキップしたテストや未実施の手動確認も明記する。

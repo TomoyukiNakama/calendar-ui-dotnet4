@@ -1,0 +1,47 @@
+# カレンダー UI コンポーネント仕様書（.NET Framework 4.8 / Avalonia + WinForms）
+
+| 章 | 内容 |
+|---|---|
+| [01-architecture.md](01-architecture.md) | 目的・スコープ・ソリューション構成・レイヤ責務・技術選定 |
+| [02-api.md](02-api.md) | 公開 API（オプション・メソッド・イベント・データモデル）と参照実装との対応表 |
+| [03-views-layout.md](03-views-layout.md) | 基本 4 ビューの範囲計算・グリッド構成・イベント配置アルゴリズム |
+| [04-interaction.md](04-interaction.md) | クリック・ホバー・ドラッグ&ドロップ・リサイズ・範囲選択 |
+| [05-avalonia.md](05-avalonia.md) | Avalonia UI 実装仕様（コントロール構成・テンプレート・スタイル） |
+| [06-winforms.md](06-winforms.md) | WinForms 実装仕様（オーナードロー・DPI・カスタム描画） |
+| [07-theme-format-locale.md](07-theme-format-locale.md) | テーマ（色・寸法）、日付書式、ロケール |
+| [08-testing.md](08-testing.md) | テスト方針・参照テストの移植・受け入れ基準 |
+
+## 参照元
+
+- EventCalendar v5.23.0（`refs/calendar`, MIT License, © 2021 vkurko）。FullCalendar 互換に近いオプション体系を持つ。
+- 本プロジェクトはそのロジックを C# に移植するため、成果物に MIT のライセンス表記を `THIRD-PARTY-NOTICES.md` として同梱する。
+
+## スコープ（初期リリース v1.0）
+
+対象ビュー: **dayGridMonth / timeGridWeek / timeGridDay / list（listDay/listWeek/listMonth/listYear）**
+（dayGridWeek / dayGridDay は dayGrid の duration 違いで追加コストがほぼ無いため同梱する）
+
+対象外（後続フェーズ）: resourceTimeGrid / timeline / resourceTimeline、リソース関連オプション、
+IANA タイムゾーン、URL ベースのイベントソース。
+
+## ロードマップ
+
+| フェーズ | 内容 | 完了条件 |
+|---|---|---|
+| P0 ✅ | ソリューション雛形、CI 相当のビルド/テストスクリプト、サンプルアプリ 2 種の空ウィンドウ | `dotnet build`/`dotnet test` が通る |
+| P1 | Core: 日付・Duration・イベントモデル・オプション解決・ビュー範囲・ナビゲーション | `date.test.js`/`events.test.js` 相当が緑 |
+| P2 | dayGridMonth（Core 配置 + Avalonia + WinForms 描画、ツールバー、dayMaxEvents/+more ポップアップ） | サンプルで月表示・前後移動・今日 |
+| P3 | timeGridWeek/Day（終日スロット、時間軸、重なり列配置、nowIndicator、scrollTime） | サンプルで週/日表示 |
+| P4 | list ビュー | サンプルでリスト表示 |
+| P5 | インタラクション（dateClick/eventClick/hover、ドラッグ移動、リサイズ、範囲選択、制約） | `interaction.test.js` 相当が緑、手動受け入れ |
+| P6 | テーマ（ライト/ダーク）、書式・ロケール（ja-JP/en-US）、カスタム描画、ドキュメント整備、NuGet パッケージ化 | v1.0 |
+| 後続 | リソース/タイムライン系ビュー、タイムゾーン、非同期イベントソース拡張 | — |
+
+## 決定事項ログ
+
+| 日付 | 決定 |
+|---|---|
+| 2026-12-10 | UI は Avalonia UI と WinForms の 2 系統。初期リリースは基本 4 ビュー。 |
+| 2026-12-10 | Avalonia は 11.3.x 固定（12.x は .NET Framework 非対応）。 |
+| 2026-12-10 | Avalonia の UI テストは Avalonia.Headless.XUnit ではなく `HeadlessUnitTestSession` を直接使う（net48 で検出されないため）。 |
+| 2026-12-10 | P0 完了: ソリューション雛形、`build.ps1`、サンプル 2 種、各テストプロジェクトのスモークテスト。 |
