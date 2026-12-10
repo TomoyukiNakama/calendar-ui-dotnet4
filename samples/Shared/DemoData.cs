@@ -47,3 +47,34 @@ internal static class DemoData
         Id = id, Title = title, Start = start, End = start.AddMinutes(minutes), Color = color, TextColor = textColor,
     };
 }
+
+/// <summary>The interaction settings of the samples and a demonstration selection for screenshots (--select).</summary>
+internal static class DemoInteraction
+{
+    public static void Configure(CalendarUI.CalendarEngine engine)
+    {
+        engine.SetOption(CalendarUI.CalendarOptionKeys.Editable, true);
+        engine.SetOption(CalendarUI.CalendarOptionKeys.Selectable, true);
+        engine.SetOption(CalendarUI.CalendarOptionKeys.EventResizableFromStart, true);
+    }
+
+    /// <summary>A text line for each interaction notification.</summary>
+    public static void Log(CalendarUI.CalendarEngine engine, System.Action<string> write)
+    {
+        engine.DateClick += (_, e) => write($"dateClick: {e.Date:yyyy-MM-dd HH:mm}{(e.AllDay ? " (all day)" : "")}");
+        engine.EventClick += (_, e) => write($"eventClick: {e.Event.Title}");
+        engine.EventDrop += (_, e) => write($"eventDrop: {e.Event.Title} → {e.Event.Start:yyyy-MM-dd HH:mm}");
+        engine.EventResize += (_, e) => write($"eventResize: {e.Event.Title} → {e.Event.Start:HH:mm}–{e.Event.End:HH:mm}");
+        engine.Select += (_, e) => write($"select: {e.Start:yyyy-MM-dd HH:mm} – {e.End:yyyy-MM-dd HH:mm}");
+    }
+
+    /// <summary>Select three days of the next week as a mouse drag would.</summary>
+    public static void SelectDemo(CalendarUI.CalendarEngine engine)
+    {
+        var day = System.DateTime.Today.AddDays(7);
+        var ia = engine.Interaction;
+        ia.PointerDownOnDate(new CalendarUI.DateHit(day, true), new CalendarUI.PointerPoint(0, 0));
+        ia.PointerMove(new CalendarUI.PointerPoint(100, 0), new CalendarUI.DateHit(day.AddDays(2), true));
+        ia.PointerUp(new CalendarUI.PointerPoint(100, 0), new CalendarUI.DateHit(day.AddDays(2), true));
+    }
+}

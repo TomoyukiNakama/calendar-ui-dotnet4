@@ -15,6 +15,8 @@ public partial class MainWindow : Window
         Calendar.Engine.SetOption(CalendarOptionKeys.NowIndicator, true);
         Calendar.Engine.SetOption(CalendarOptionKeys.ButtonText, new System.Collections.Generic.Dictionary<string, string> { ["listWeek"] = "List" });
         Calendar.DatesSet += (_, e) => DatesText.Text = $"datesSet: {e.StartStr} – {e.EndStr}";
+        DemoInteraction.Configure(Calendar.Engine);
+        DemoInteraction.Log(Calendar.Engine, text => DatesText.Text = text);
 
         // Command line switches preset the check boxes: --dayMaxEvents --weekNumbers --monday --ja --view=<name>
         var args = Environment.GetCommandLineArgs();
@@ -27,6 +29,7 @@ public partial class MainWindow : Window
             if (arg.StartsWith("--view=", StringComparison.Ordinal)) Calendar.View = arg.Substring(7);
         }
         ApplyOptions();
+        if (Array.IndexOf(args, "--select") >= 0) DemoInteraction.SelectDemo(Calendar.Engine);
         if (Array.IndexOf(args, "--popup") >= 0)
         {
             Opened += (_, _) => global::Avalonia.Threading.Dispatcher.UIThread.Post(

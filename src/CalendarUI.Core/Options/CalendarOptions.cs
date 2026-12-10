@@ -108,4 +108,19 @@ public sealed class CalendarOptions : OptionSet
     public DateFormat ListDaySideFormat { get => Get(CalendarOptionKeys.ListDaySideFormat); set => Set(CalendarOptionKeys.ListDaySideFormat, value); }
     public string? NoEventsContent { get => Get(CalendarOptionKeys.NoEventsContent); set => Set(CalendarOptionKeys.NoEventsContent, value); }
     public Action<CalendarView>? NoEventsClick { get => Get(CalendarOptionKeys.NoEventsClick); set => Set(CalendarOptionKeys.NoEventsClick, value); }
+    public bool Editable { get => Get(CalendarOptionKeys.Editable); set => Set(CalendarOptionKeys.Editable, value); }
+    public bool? EventStartEditable { get => Get(CalendarOptionKeys.EventStartEditable); set => Set(CalendarOptionKeys.EventStartEditable, value); }
+    public bool? EventDurationEditable { get => Get(CalendarOptionKeys.EventDurationEditable); set => Set(CalendarOptionKeys.EventDurationEditable, value); }
+    public bool EventResizableFromStart { get => Get(CalendarOptionKeys.EventResizableFromStart); set => Set(CalendarOptionKeys.EventResizableFromStart, value); }
+    public double EventDragMinDistance { get => Get(CalendarOptionKeys.EventDragMinDistance); set => Set(CalendarOptionKeys.EventDragMinDistance, value); }
+    public bool Selectable { get => Get(CalendarOptionKeys.Selectable); set => Set(CalendarOptionKeys.Selectable, value); }
+    public double SelectMinDistance { get => Get(CalendarOptionKeys.SelectMinDistance); set => Set(CalendarOptionKeys.SelectMinDistance, value); }
+    public string? SelectBackgroundColor { get => Get(CalendarOptionKeys.SelectBackgroundColor); set => Set(CalendarOptionKeys.SelectBackgroundColor, value); }
+    public CalendarDuration? SnapDuration { get => Get(CalendarOptionKeys.SnapDuration); set => Set(CalendarOptionKeys.SnapDuration, value); }
+    public Func<EventChangeEventArgs, bool>? DragConstraint { get => Get(CalendarOptionKeys.DragConstraint); set => Set(CalendarOptionKeys.DragConstraint, value); }
+    public Func<EventChangeEventArgs, bool>? ResizeConstraint { get => Get(CalendarOptionKeys.ResizeConstraint); set => Set(CalendarOptionKeys.ResizeConstraint, value); }
+    public Func<SelectEventArgs, bool>? SelectConstraint { get => Get(CalendarOptionKeys.SelectConstraint); set => Set(CalendarOptionKeys.SelectConstraint, value); }
+    public bool UnselectAuto { get => Get(CalendarOptionKeys.UnselectAuto); set => Set(CalendarOptionKeys.UnselectAuto, value); }
+    public bool DragScroll { get => Get(CalendarOptionKeys.DragScroll); set => Set(CalendarOptionKeys.DragScroll, value); }
+    public bool Pointer { get => Get(CalendarOptionKeys.Pointer); set => Set(CalendarOptionKeys.Pointer, value); }
 }

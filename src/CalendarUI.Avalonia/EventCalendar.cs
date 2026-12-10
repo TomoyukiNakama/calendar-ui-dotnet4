@@ -64,6 +64,11 @@ public class EventCalendar : TemplatedControl
         Engine = engine ?? throw new ArgumentNullException(nameof(engine));
         Engine.StateChanged += (_, _) => OnEngineStateChanged();
         Engine.DatesSet += (_, e) => DatesSet?.Invoke(this, e);
+        Engine.DateClick += (_, e) => DateClick?.Invoke(this, e);
+        Engine.EventClick += (_, e) => EventClick?.Invoke(this, e);
+        Engine.EventDrop += (_, e) => EventDrop?.Invoke(this, e);
+        Engine.EventResize += (_, e) => EventResize?.Invoke(this, e);
+        Engine.Select += (_, e) => Select?.Invoke(this, e);
         SyncFromEngine();
     }
 
@@ -74,6 +79,21 @@ public class EventCalendar : TemplatedControl
 
     /// <summary>Raised when the visible range changes (reference datesSet).</summary>
     public event EventHandler<DatesSetEventArgs>? DatesSet;
+
+    /// <summary>A day or time was clicked (reference dateClick). The other notifications are on <see cref="Engine"/>.</summary>
+    public event EventHandler<DateClickEventArgs>? DateClick;
+
+    /// <summary>An event was clicked (eventClick).</summary>
+    public event EventHandler<CalendarEventEventArgs>? EventClick;
+
+    /// <summary>An event was dragged to a new place (eventDrop).</summary>
+    public event EventHandler<EventChangeEventArgs>? EventDrop;
+
+    /// <summary>An event was resized (eventResize).</summary>
+    public event EventHandler<EventChangeEventArgs>? EventResize;
+
+    /// <summary>A range of days or times was selected (select).</summary>
+    public event EventHandler<SelectEventArgs>? Select;
 
     public IEnumerable<EventInput>? Events { get => GetValue(EventsProperty); set => SetValue(EventsProperty, value); }
     public string View { get => GetValue(ViewProperty); set => SetValue(ViewProperty, value); }

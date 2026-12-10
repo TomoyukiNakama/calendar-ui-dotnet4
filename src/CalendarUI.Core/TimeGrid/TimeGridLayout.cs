@@ -70,6 +70,15 @@ public sealed record TimeGridEventBox(
     int GroupColumns)
 {
     public bool IsBackground => Event.Display == EventDisplay.Background;
+
+    /// <summary>The event being dragged or resized, drawn faded at its old place.</summary>
+    public bool IsGhost { get; init; }
+
+    /// <summary>The preview of a drag or resize, drawn on top.</summary>
+    public bool IsPreview { get; init; }
+
+    /// <summary>The "pointer" event at the time under the pointer (option pointer).</summary>
+    public bool IsPointer => Event.Display == EventDisplay.Pointer;
 }
 
 /// <summary>
@@ -127,6 +136,14 @@ public sealed class TimeGridLayout
 
     /// <summary>Background events (timed and all-day) over the whole time range of their columns.</summary>
     public IReadOnlyList<TimeGridEventBox> BackgroundEvents { get; private set; } = Array.Empty<TimeGridEventBox>();
+
+    /// <summary>The current timed selection in the body, one rectangle per day.</summary>
+    public IReadOnlyList<LayoutRect> Selection { get; private set; } = Array.Empty<LayoutRect>();
+
+    /// <summary>The current all-day selection in the all-day row (relative to the top of the view).</summary>
+    public IReadOnlyList<LayoutRect> AllDaySelection { get; private set; } = Array.Empty<LayoutRect>();
+
+    public string? SelectionColor { get; private set; }
 
     /// <summary>The now indicator line (Y and column bounds), null when hidden or not today.</summary>
     public LayoutRect? NowIndicator { get; private set; }
@@ -310,6 +327,64 @@ public sealed class TimeGridLayout
             })
             .ToArray();
 
+        // --- interaction: preview and pointer events (not grouped, full width, on top), selection
+        var extraTimed = new List<TimeGridEventBox>();
+        var extraAllDay = new List<DayGridEventBox>();
+        foreach (var ev in new[] { e.PointerEvent, e.InteractionPreview })
+        {
+            if (ev == null) continue;
+            if (ev.AllDay)
+            {
+                if (!HasAllDay) continue;
+                var chunk = AllDayChunks.Create(ev, dates, 0, validRange);
+                if (chunk == null) continue;
+                var ghost = allDay.FirstOrDefault(c => e.IsGhost(c.Event));
+                chunk.Top = ghost?.Top ?? 1;
+                chunk.Height = m.EventHeight;
+                extraAllDay.Add(ToBox(chunk, new LayoutRect(X(chunk.Column), AllDayBounds.Y + chunk.Top,
+                    Math.Max(0, chunk.Span * colWidth - m.EventColumnGap), chunk.Height)) with { IsPreview = ev.Display == EventDisplay.Preview });
+                continue;
+            }
+            foreach (var column in columns)
+            {
+                if (column.IsDisabled || !ev.Intersects(column.Start, column.End) && !(ev.Start == ev.End && ev.Start >= column.Start && ev.Start < column.End)) continue;
+                var start = ev.Start > column.Start ? ev.Start : column.Start;
+                var end = ev.End < column.End ? ev.End : column.End;
+                var height = Px((end - start).TotalSeconds);
+                if (height <= 0) height = slotHeight;
+                height = Math.Min(height, Px((column.End - start).TotalSeconds));
+                var c = new TimedChunk { Event = ev, Column = column.Column, Start = start, End = end };
+                extraTimed.Add(ToBox(c, new LayoutRect(X(column.Column), Px((start - column.Start).TotalSeconds), maxWidth, height), 1)
+                    with { IsPreview = ev.Display == EventDisplay.Preview });
+            }
+        }
+        if (extraTimed.Count > 0) Events = Events.Concat(extraTimed).ToArray();
+        if (extraAllDay.Count > 0) AllDayEvents = AllDayEvents.Concat(extraAllDay).ToArray();
+        if (e.Selection is { } selection)
+        {
+            SelectionColor = selection.BackgroundColor;
+            if (selection.AllDay)
+            {
+                var chunk = AllDayChunks.Create(selection, dates, 0, validRange);
+                if (chunk != null && HasAllDay)
+                {
+                    AllDaySelection = new[] { new LayoutRect(X(chunk.Column), AllDayBounds.Y, chunk.Span * colWidth, Math.Max(0, allDayHeight - 1)) };
+                }
+            }
+            else
+            {
+                Selection = columns
+                    .Where(c => !c.IsDisabled && selection.Intersects(c.Start, c.End))
+                    .Select(c =>
+                    {
+                        var start = selection.Start > c.Start ? selection.Start : c.Start;
+                        var end = selection.End < c.End ? selection.End : c.End;
+                        return new LayoutRect(X(c.Column), Px((start - c.Start).TotalSeconds), colWidth, Px((end - start).TotalSeconds));
+                    })
+                    .ToArray();
+            }
+        }
+
         // --- now indicator (NowIndicator.svelte: today's column only)
         if (e.GetOption(CalendarOptionKeys.NowIndicator))
         {
@@ -416,7 +491,7 @@ public sealed class TimeGridLayout
         var (startClipped, endClipped) = AllDayChunks.Clipping(c.Event, c.Start, c.End);
         return new TimeGridEventBox(c.Event, c.Start, c.End, c.Column, bounds, Engine.FormatEventTime(c.Event, c.Start, c.End),
             startClipped, endClipped, AllDayChunks.BackgroundColorOf(Engine, c.Event), AllDayChunks.TextColorOf(Engine, c.Event),
-            c.GroupColumn, groupColumns);
+            c.GroupColumn, groupColumns) { IsGhost = Engine.IsGhost(c.Event) };
     }
 
     private DayGridEventBox ToBox(AllDayChunk c, LayoutRect bounds)
@@ -424,7 +499,7 @@ public sealed class TimeGridLayout
         var (startClipped, endClipped) = AllDayChunks.Clipping(c.Event, c.Start, c.End);
         return new DayGridEventBox(c.Event, c.Start, c.End, 0, c.Column, c.Span, bounds,
             Engine.FormatEventTime(c.Event, c.Start, c.End), startClipped, endClipped,
-            AllDayChunks.BackgroundColorOf(Engine, c.Event), AllDayChunks.TextColorOf(Engine, c.Event));
+            AllDayChunks.BackgroundColorOf(Engine, c.Event), AllDayChunks.TextColorOf(Engine, c.Event)) { IsGhost = Engine.IsGhost(c.Event) };
     }
 
     // --- hit testing (used by the interactions in P5)
@@ -432,19 +507,45 @@ public sealed class TimeGridLayout
     /// <summary>The day column at a point of the body, null over the sidebar.</summary>
     public TimeGridColumn? ColumnAt(double x) => DayColumns.FirstOrDefault(c => x >= c.Bounds.X && x < c.Bounds.Right);
 
-    /// <summary>The time of the slot at a point of the body (Day.svelte dateFromPoint with the slot duration).</summary>
-    public DateTime? TimeAt(double x, double y)
+    /// <summary>
+    /// The snapped time under a point of the body (Day.svelte dateFromPoint with snapDuration ?? slotDuration);
+    /// with <paramref name="clamp"/> the point is first moved into the columns.
+    /// </summary>
+    public DateHit? HitAt(double x, double y, bool clamp = false)
     {
+        if (DayColumns.Count == 0) return null;
+        if (clamp)
+        {
+            x = Math.Max(SidebarWidth, Math.Min(Width - 0.01, x));
+            y = Math.Max(0, Math.Min(BodyHeight - 0.01, y));
+        }
         var column = ColumnAt(x);
         if (column == null || y < 0 || y >= BodyHeight) return null;
         var slotHeight = Engine.GetOption(CalendarOptionKeys.SlotHeight);
-        var step = Engine.GetOption(CalendarOptionKeys.SlotDuration).Seconds;
-        return column.Start.AddSeconds(Math.Floor(y / slotHeight) * step);
+        var slot = Engine.GetOption(CalendarOptionKeys.SlotDuration).Seconds;
+        var snap = Engine.Interaction.SnapDuration;
+        var ratio = (double)snap.Seconds / slot;
+        var steps = Math.Floor(y / (slotHeight * ratio));
+        return new DateHit(DateMath.AddDuration(column.Start, snap, (int)steps), false, column.IsDisabled);
     }
 
+    /// <summary>The day under a point of the all-day row (only its X matters).</summary>
+    public DateHit? AllDayHitAt(double x, bool clamp = false)
+    {
+        if (!HasAllDay || DayColumns.Count == 0) return null;
+        if (clamp) x = Math.Max(SidebarWidth, Math.Min(Width - 0.01, x));
+        var column = ColumnAt(x);
+        return column == null ? null : new DateHit(column.Date, true, column.IsDisabled);
+    }
+
+    /// <summary>The time of the slot at a point of the body.</summary>
+    public DateTime? TimeAt(double x, double y) => HitAt(x, y)?.Date;
+
     /// <summary>The topmost timed event at a point of the body.</summary>
-    public TimeGridEventBox? EventAt(double x, double y) => Events.LastOrDefault(b => b.Bounds.Contains(x, y));
+    public TimeGridEventBox? EventAt(double x, double y) =>
+        Events.LastOrDefault(b => !b.IsPreview && !b.IsGhost && !b.IsPointer && b.Bounds.Contains(x, y));
 
     /// <summary>The topmost all-day event at a point of the fixed part.</summary>
-    public DayGridEventBox? AllDayEventAt(double x, double y) => AllDayEvents.LastOrDefault(b => b.Bounds.Contains(x, y));
+    public DayGridEventBox? AllDayEventAt(double x, double y) =>
+        AllDayEvents.LastOrDefault(b => !b.IsPreview && !b.IsGhost && b.Bounds.Contains(x, y));
 }

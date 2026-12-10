@@ -30,6 +30,8 @@ namespace CalendarUI.Samples.WinForms
             _calendar.Engine.SetOption(CalendarOptionKeys.NowIndicator, true);
             _calendar.Engine.SetOption(CalendarOptionKeys.ButtonText, new System.Collections.Generic.Dictionary<string, string> { ["listWeek"] = "List" });
             _calendar.DatesSet += (_, e) => _datesText.Text = $"datesSet: {e.StartStr} – {e.EndStr}";
+            DemoInteraction.Configure(_calendar.Engine);
+            DemoInteraction.Log(_calendar.Engine, text => _datesText.Text = text);
 
             var options = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, Padding = new Padding(0, 12, 0, 0) };
             options.Controls.AddRange(new Control[] { _dayMaxEvents, _weekNumbers, _monday, _japanese, _datesText });
@@ -51,6 +53,7 @@ namespace CalendarUI.Samples.WinForms
                 box.CheckedChanged += (_, _) => ApplyOptions();
             }
             ApplyOptions();
+            if (Array.IndexOf(args, "--select") >= 0) DemoInteraction.SelectDemo(_calendar.Engine);
             if (Array.IndexOf(args, "--popup") >= 0) Shown += (_, _) => _calendar.OpenPopup(DateTime.Today.AddDays(7));
         }
 

@@ -41,7 +41,7 @@ EventCalendar (ControlTheme)
 
 ### 2.1 P2 時点の実装
 - `EventCalendar`: 公開プロパティ `Events`, `View`, `FirstDay`, `DayMaxEvents`, `WeekNumbers`, `Culture`, `HeaderToolbar`, `CalendarTheme`、
-  通知 `DatesSet`（CLR イベント。RoutedEvent 化はインタラクション導入の P5 で行う）、`OpenPopup(date)` / `ClosePopup()` / `PopupDate`。
+  通知 `DatesSet` / `DateClick` / `EventClick` / `EventDrop` / `EventResize` / `Select`（CLR イベント。その他はエンジンの通知を使う。RoutedEvent 化は見送り）、`OpenPopup(date)` / `ClosePopup()` / `PopupDate`。
   `new EventCalendar(engine)` でテスト用クロック付きエンジンを渡せる。
 - `CalendarToolbar : Grid`: `Engine.Toolbar`（`ToolbarModel`）から Button / TextBlock を生成。Button は `Name="ec-<name>"`、
   Classes `ec-button ec-<name> [first|middle|last] [active]`、タイトルは `TextBlock.ec-title`。

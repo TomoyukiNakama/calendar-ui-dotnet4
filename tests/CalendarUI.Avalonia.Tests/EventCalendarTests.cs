@@ -199,5 +199,78 @@ namespace CalendarUI.Avalonia.Tests
             Assert.Equal(BuiltInViews.ListWeek, clicked?.Type);
             window.Close();
         });
+
+        [Fact]
+        public void DragAnEventInTheTimeGrid() => Headless.Run(() =>
+        {
+            EventChangeEventArgs? drop = null;
+            var (window, calendar) = Show(c =>
+            {
+                c.View = BuiltInViews.TimeGridWeek;
+                c.Engine.SetOption(CalendarOptionKeys.Editable, true);
+                c.Events = new[]
+                {
+                    new EventInput { Id = "a", Title = "A", Start = new DateTime(2026, 12, 10, 9, 0, 0), End = new DateTime(2026, 12, 10, 10, 0, 0) },
+                };
+            });
+            calendar.EventDrop += (_, e) => drop = e;
+            var view = calendar.GetVisualDescendants().OfType<TimeGridView>().Single();
+            var body = (Visual)view.GetVisualDescendants().OfType<ScrollViewer>().Single().Content!;
+            var box = view.Layout!.Events.Single();
+            var slot = calendar.Engine.GetOption(CalendarOptionKeys.SlotHeight);
+            var from = new Point(box.Bounds.X + 5, box.Bounds.Y + 5);
+            Point W(Point p) => body.TranslatePoint(p, window)!.Value;
+
+            window.MouseDown(W(from), MouseButton.Left);
+            // One day to the right and two slots (an hour) down
+            var to = new Point(from.X + view.Layout.DayColumns[0].Bounds.Width, from.Y + 2 * slot);
+            window.MouseMove(W(new Point(from.X + 10, from.Y)));
+            window.MouseMove(W(to));
+            Dispatcher();
+            Assert.Equal("a", calendar.Engine.GhostEventId);
+            Assert.Contains(view.Layout!.Events, b => b.IsPreview);
+            window.MouseUp(W(to), MouseButton.Left);
+            Dispatcher();
+
+            Assert.NotNull(drop);
+            Assert.Equal(new DateTime(2026, 12, 11, 10, 0, 0), calendar.Engine.GetEventById("a")!.Start);
+            Assert.DoesNotContain(view.Layout!.Events, b => b.IsPreview || b.IsGhost);
+            window.Close();
+        });
+
+        [Fact]
+        public void SelectAndClickDaysInTheMonth() => Headless.Run(() =>
+        {
+            SelectEventArgs? select = null;
+            DateClickEventArgs? click = null;
+            var (window, calendar) = Show(c => c.Engine.SetOption(CalendarOptionKeys.Selectable, true));
+            calendar.Select += (_, e) => select = e;
+            calendar.DateClick += (_, e) => click = e;
+            var view = View(calendar);
+            var body = (Visual)view.GetVisualDescendants().OfType<ScrollViewer>().Single().Content!;
+            Point Center(DateTime date)
+            {
+                var b = view.Layout!.Cells.Single(c => c.Date == date).Bounds;
+                return body.TranslatePoint(new Point(b.X + b.Width / 2, b.Y + b.Height / 2), window)!.Value;
+            }
+
+            window.MouseDown(Center(new DateTime(2026, 12, 14)), MouseButton.Left);
+            window.MouseMove(Center(new DateTime(2026, 12, 15)));
+            window.MouseMove(Center(new DateTime(2026, 12, 16)));
+            Dispatcher();
+            Assert.Single(view.Layout!.Selection);
+            window.MouseUp(Center(new DateTime(2026, 12, 16)), MouseButton.Left);
+            Assert.Equal((new DateTime(2026, 12, 14), new DateTime(2026, 12, 17), true), (select!.Start, select.End, select.AllDay));
+            Assert.Null(click);
+
+            // A click: dateClick, and the selection goes away
+            window.MouseDown(Center(new DateTime(2026, 12, 22)), MouseButton.Left);
+            window.MouseUp(Center(new DateTime(2026, 12, 22)), MouseButton.Left);
+            Dispatcher();
+            Assert.Equal(new DateTime(2026, 12, 22), click!.Date);
+            Assert.Null(calendar.Engine.Selection);
+            Assert.Empty(view.Layout!.Selection);
+            window.Close();
+        });
     }
 }

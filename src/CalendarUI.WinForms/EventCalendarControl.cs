@@ -52,10 +52,16 @@ public partial class EventCalendarControl : Control
         SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw |
                  ControlStyles.UserPaint | ControlStyles.Selectable, true);
         _scrollBar = new VScrollBar { Visible = false, TabStop = false };
+        _dragScrollTimer.Tick += DragScrollTick;
         _scrollBar.ValueChanged += (_, _) => Invalidate();
         Controls.Add(_scrollBar);
         Engine.StateChanged += (_, _) => OnEngineStateChanged();
         Engine.DatesSet += (_, e) => DatesSet?.Invoke(this, e);
+        Engine.DateClick += (_, e) => DateClick?.Invoke(this, e);
+        Engine.EventClick += (_, e) => EventClick?.Invoke(this, e);
+        Engine.EventDrop += (_, e) => EventDrop?.Invoke(this, e);
+        Engine.EventResize += (_, e) => EventResize?.Invoke(this, e);
+        Engine.Select += (_, e) => DatesSelected?.Invoke(this, e);
     }
 
     /// <summary>The engine with all options, events and navigation.</summary>
@@ -72,6 +78,21 @@ public partial class EventCalendarControl : Control
     /// <summary>Raised when the visible range changes (reference datesSet).</summary>
     [Category("Calendar")]
     public event EventHandler<DatesSetEventArgs>? DatesSet;
+
+    /// <summary>A day or time was clicked (dateClick). The other notifications are on <see cref="Engine"/>.</summary>
+    public event EventHandler<DateClickEventArgs>? DateClick;
+
+    /// <summary>An event was clicked (eventClick).</summary>
+    public event EventHandler<CalendarEventEventArgs>? EventClick;
+
+    /// <summary>An event was dragged to a new place (eventDrop).</summary>
+    public event EventHandler<EventChangeEventArgs>? EventDrop;
+
+    /// <summary>An event was resized (eventResize).</summary>
+    public event EventHandler<EventChangeEventArgs>? EventResize;
+
+    /// <summary>A range of days or times was selected (select).</summary>
+    public event EventHandler<SelectEventArgs>? DatesSelected;
 
     /// <summary>The events (option "events"; named so because <c>Component.Events</c> exists). An <see cref="INotifyCollectionChanged"/> collection is followed.</summary>
     [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
@@ -488,11 +509,12 @@ public partial class EventCalendarControl : Control
             g.FillRectangle(brush, GdiDrawing.ToRectangle(box.Bounds));
         }
 
+        PaintSelection(g, d, layout.Selection, layout.SelectionColor);
         foreach (var box in layout.Events)
         {
             if (box.IsHidden) continue;
             DrawEvent(g, d, GdiDrawing.ToRectangle(box.Bounds), box.Event.Title, box.TimeText, box.StartClipped,
-                box.EndClipped, box.BackgroundColor, box.TextColor);
+                box.EndClipped, box.BackgroundColor, box.TextColor, OpacityOf(box.IsGhost, box.IsPreview));
         }
 
         foreach (var cell in layout.Cells)
@@ -505,11 +527,11 @@ public partial class EventCalendarControl : Control
 
     /// <summary>An event bar: rounded background, then the time and the title on one line (BaseEvent.svelte).</summary>
     private static void DrawEvent(Graphics g, GdiDrawing d, Rectangle r, string title, string timeText,
-        bool startClipped, bool endClipped, string? backgroundColor, string? textColor)
+        bool startClipped, bool endClipped, string? backgroundColor, string? textColor, double opacity = 1)
     {
         if (r.Width <= 0 || r.Height <= 0) return;
-        var fill = d.TryColor(backgroundColor) ?? d.ColorOf(d.Theme.EventBackground);
-        var color = d.TryColor(textColor) ?? d.ColorOf(d.Theme.EventText);
+        var fill = Faded(d, d.TryColor(backgroundColor) ?? d.ColorOf(d.Theme.EventBackground), opacity);
+        var color = Faded(d, d.TryColor(textColor) ?? d.ColorOf(d.Theme.EventText), opacity);
         var radius = 3 * d.Scale;
         using (var path = GdiDrawing.RoundedRect(new RectangleF(r.X, r.Y, r.Width, r.Height),
                    startClipped ? 0 : radius, endClipped ? 0 : radius, endClipped ? 0 : radius, startClipped ? 0 : radius))
@@ -556,6 +578,7 @@ public partial class EventCalendarControl : Control
         x = Math.Max(grid.X, Math.Min(x, grid.Right - width));
         y = Math.Max(grid.Y, Math.Min(y, grid.Bottom - height));
         _popupBounds = new Rectangle(x, y, width, height);
+        _popupRowsTop = y + titleHeight;
         var closeSize = GdiDrawing.MeasureText("×", d.ArrowFont);
         _popupCloseBounds = new Rectangle(_popupBounds.Right - pad - closeSize.Width - 4, _popupBounds.Y, closeSize.Width + 8, titleHeight);
     }
@@ -628,6 +651,8 @@ public partial class EventCalendarControl : Control
     {
         base.OnMouseMove(e);
         if (!_layoutValid) PerformCalendarLayout();
+        if (InteractionMouseMove(e.Location)) return;
+        var hoverCursor = _popupBounds.Contains(e.Location) ? null : InteractionHover(e.Location);
         var hit = _popupBounds.Contains(e.Location) ? null : ToolbarHitAt(e.Location);
         if (hit != _hoverItem)
         {
@@ -637,12 +662,18 @@ public partial class EventCalendarControl : Control
         }
         var clickable = (hit != null && hit.Item.IsEnabled) || (!_popupBounds.Contains(e.Location) && MoreLinkAt(e.Location) != null) ||
                         _popupCloseBounds.Contains(e.Location) && !_popupBounds.IsEmpty;
-        Cursor = clickable ? Cursors.Hand : Cursors.Default;
+        clickable |= PopupEventAt(e.Location) != null;
+        Cursor = hoverCursor ?? (clickable ? Cursors.Hand : Cursors.Default);
     }
 
     protected override void OnMouseLeave(EventArgs e)
     {
         base.OnMouseLeave(e);
+        if (_pressedSurface == Surface.None)
+        {
+            Interaction.HoverEvent(null);
+            Interaction.Hover(null);
+        }
         if (_hoverItem != null)
         {
             _hoverItem = null;
@@ -658,23 +689,32 @@ public partial class EventCalendarControl : Control
         if (!_layoutValid) PerformCalendarLayout();
         if (!_popupBounds.IsEmpty)
         {
-            if (_popupCloseBounds.Contains(e.Location) || !_popupBounds.Contains(e.Location)) ClosePopup();
+            if (_popupBounds.Contains(e.Location) && !_popupCloseBounds.Contains(e.Location))
+            {
+                if (PopupEventAt(e.Location) is { } popupEvent) Interaction.ClickEvent(popupEvent);
+                return;
+            }
+            ClosePopup();
             if (_popupBounds.Contains(e.Location)) return;
         }
         _pressedItem = ToolbarHitAt(e.Location);
-        if (_pressedItem == null && ListLayout is { } list && _bodyViewport.Contains(e.Location))
-        {
-            list.ClickNoEvents(e.X - _bodyViewport.X, e.Y - _bodyViewport.Y + ScrollY);
-        }
-        if (_pressedItem == null && MoreLinkAt(e.Location) is { } cell)
+        if (_pressedItem != null) return;
+        if (MoreLinkAt(e.Location) is { } cell)
         {
             OpenPopup(cell.Date);
+            return;
+        }
+        if (InteractionMouseDown(e.Location)) return;
+        if (ListLayout is { } list && _bodyViewport.Contains(e.Location))
+        {
+            list.ClickNoEvents(e.X - _bodyViewport.X, e.Y - _bodyViewport.Y + ScrollY);
         }
     }
 
     protected override void OnMouseUp(MouseEventArgs e)
     {
         base.OnMouseUp(e);
+        if (InteractionMouseUp(e.Location)) return;
         var pressed = _pressedItem;
         _pressedItem = null;
         if (pressed != null && ToolbarHitAt(e.Location) == pressed)
@@ -698,7 +738,13 @@ public partial class EventCalendarControl : Control
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
-        if (e.KeyCode == Keys.Escape && _popupDate != null)
+        if (e.KeyCode != Keys.Escape) return;
+        if (Interaction.Kind != InteractionKind.None)
+        {
+            CancelInteraction();
+            e.Handled = true;
+        }
+        else if (_popupDate != null)
         {
             ClosePopup();
             e.Handled = true;
@@ -721,6 +767,7 @@ public partial class EventCalendarControl : Control
         {
             _toolTip.Dispose();
             _nowTimer.Dispose();
+            _dragScrollTimer.Dispose();
             if (_observedEvents != null) _observedEvents.CollectionChanged -= OnEventsCollectionChanged;
         }
         base.Dispose(disposing);

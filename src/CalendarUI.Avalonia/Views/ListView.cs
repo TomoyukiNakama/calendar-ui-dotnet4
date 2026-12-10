@@ -205,8 +205,33 @@ internal sealed class ListBody : Control
         var layout = _view.Layout;
         if (layout == null || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) return;
         var p = e.GetPosition(this);
-        if (layout.ClickNoEvents(p.X, p.Y)) e.Handled = true;
+        if (layout.EventAt(p.X, p.Y) is { } row)
+        {
+            _view.Engine.Interaction.ClickEvent(row.Event);
+            e.Handled = true;
+        }
+        else if (layout.ClickNoEvents(p.X, p.Y))
+        {
+            e.Handled = true;
+        }
     }
+
+    protected override void OnPointerMoved(PointerEventArgs e)
+    {
+        base.OnPointerMoved(e);
+        var p = e.GetPosition(this);
+        var row = _view.Layout?.EventAt(p.X, p.Y);
+        _view.Engine.Interaction.HoverEvent(row?.Event);
+        Cursor = row != null ? HandCursor : Cursor.Default;
+    }
+
+    protected override void OnPointerExited(PointerEventArgs e)
+    {
+        base.OnPointerExited(e);
+        _view.Engine.Interaction.HoverEvent(null);
+    }
+
+    private static readonly Cursor HandCursor = new(StandardCursorType.Hand);
 }
 
 internal static class ListExtensions

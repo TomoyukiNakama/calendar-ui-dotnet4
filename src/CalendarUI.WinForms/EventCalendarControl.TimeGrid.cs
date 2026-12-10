@@ -109,10 +109,11 @@ public partial class EventCalendarControl
                 using var brush = new SolidBrush(Color.FromArgb((int)(theme.BackgroundEventOpacity * 255), color));
                 g.FillRectangle(brush, GdiDrawing.ToRectangle(box.Bounds));
             }
+            PaintSelection(g, d, layout.AllDaySelection, layout.SelectionColor);
             foreach (var box in layout.AllDayEvents)
             {
                 DrawEvent(g, d, GdiDrawing.ToRectangle(box.Bounds), box.Event.Title, box.TimeText, box.StartClipped,
-                    box.EndClipped, box.BackgroundColor, box.TextColor);
+                    box.EndClipped, box.BackgroundColor, box.TextColor, OpacityOf(box.IsGhost, box.IsPreview));
             }
         }
         g.Restore(state);
@@ -148,9 +149,10 @@ public partial class EventCalendarControl
             using var brush = new SolidBrush(Color.FromArgb((int)(theme.BackgroundEventOpacity * 255), color));
             g.FillRectangle(brush, GdiDrawing.ToRectangle(box.Bounds));
         }
+        PaintSelection(g, d, layout.Selection, layout.SelectionColor);
         foreach (var box in layout.Events)
         {
-            DrawTimedEvent(g, d, GdiDrawing.ToRectangle(box.Bounds), box);
+            DrawTimedEvent(g, d, GdiDrawing.ToRectangle(box.Bounds), box, OpacityOf(box.IsGhost, box.IsPreview, box.IsPointer));
         }
         if (layout.NowIndicator is { } now)
         {
@@ -173,12 +175,12 @@ public partial class EventCalendarControl
     }
 
     /// <summary>A timed event: the time on the first line, the title below (events.css .ec-time-grid).</summary>
-    private static void DrawTimedEvent(Graphics g, GdiDrawing d, Rectangle r, TimeGridEventBox box)
+    private static void DrawTimedEvent(Graphics g, GdiDrawing d, Rectangle r, TimeGridEventBox box, double opacity = 1)
     {
         if (r.Width <= 0 || r.Height <= 0) return;
         var theme = d.Theme;
-        var fill = d.TryColor(box.BackgroundColor) ?? d.ColorOf(theme.EventBackground);
-        var color = d.TryColor(box.TextColor) ?? d.ColorOf(theme.EventText);
+        var fill = Faded(d, d.TryColor(box.BackgroundColor) ?? d.ColorOf(theme.EventBackground), opacity);
+        var color = Faded(d, d.TryColor(box.TextColor) ?? d.ColorOf(theme.EventText), opacity);
         var radius = 3 * d.Scale;
         using (var path = GdiDrawing.RoundedRect(new RectangleF(r.X, r.Y, r.Width, r.Height), radius, radius, radius, radius))
         using (var brush = new SolidBrush(fill))
