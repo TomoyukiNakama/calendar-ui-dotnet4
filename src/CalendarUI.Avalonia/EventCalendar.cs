@@ -19,7 +19,7 @@ namespace CalendarUI.Avalonia;
 /// </summary>
 [TemplatePart("PART_Toolbar", typeof(CalendarToolbar))]
 [TemplatePart("PART_ViewHost", typeof(ContentPresenter))]
-public class EventCalendar : TemplatedControl
+public partial class EventCalendar : TemplatedControl
 {
     public static readonly StyledProperty<IEnumerable<EventInput>?> EventsProperty =
         AvaloniaProperty.Register<EventCalendar, IEnumerable<EventInput>?>(nameof(Events));
@@ -169,7 +169,8 @@ public class EventCalendar : TemplatedControl
         else if (p == DayMaxEventsProperty) Engine.SetOption(CalendarOptionKeys.DayMaxEvents, DayMaxEvents);
         else if (p == WeekNumbersProperty) Engine.SetOption(CalendarOptionKeys.WeekNumbers, WeekNumbers);
         else if (p == CultureProperty) Engine.SetOption(CalendarOptionKeys.Culture, Culture);
-        else if (p == HeaderToolbarProperty) Engine.SetOption(CalendarOptionKeys.HeaderToolbar, HeaderToolbar);
+        else if (p == HeaderToolbarProperty) Engine.SetOption(CalendarOptionKeys.HeaderToolbar, HeaderToolbar ?? HeaderToolbar.None);
+        else if (OptionSetters.TryGetValue(p, out var setOption)) setOption(this);
         else if (p == CalendarThemeProperty)
         {
             ApplyThemeResources();

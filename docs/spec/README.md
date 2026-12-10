@@ -10,6 +10,7 @@
 | [06-winforms.md](06-winforms.md) | WinForms 実装仕様（オーナードロー・DPI・カスタム描画） |
 | [07-theme-format-locale.md](07-theme-format-locale.md) | テーマ（色・寸法）、日付書式、ロケール |
 | [08-testing.md](08-testing.md) | テスト方針・参照テストの移植・受け入れ基準 |
+| [09-designer.md](09-designer.md) | UI デザイナー対応（WinForms デザイナー、Avalonia XAML / プレビューア） |
 
 ## 参照元
 
@@ -36,6 +37,7 @@ IANA タイムゾーン、URL ベースのイベントソース。
 | P4 ✅ | list ビュー | サンプルでリスト表示 |
 | P5 ✅ | インタラクション（dateClick/eventClick/hover、ドラッグ移動、リサイズ、範囲選択、制約） | `interaction.test.js` 相当が緑、手動受け入れ |
 | P6 ✅ | テーマ（ライト/ダーク）、書式・ロケール（ja-JP/en-US）、カスタム描画、ドキュメント整備、NuGet パッケージ化 | v1.0 |
+| P7 ✅ | UI デザイナー対応（WinForms のプロパティ グリッド・スマートタグ・デザイン時のツールバー操作、Avalonia の XAML 属性） | v1.1 |
 | 後続 | リソース/タイムライン系ビュー、タイムゾーン、非同期イベントソース拡張 | — |
 
 ## 決定事項ログ
@@ -57,3 +59,5 @@ IANA タイムゾーン、URL ベースのイベントソース。
 | 2026-12-10 | P4 完了: list 系オプション、`ListLayout`（日見出し・行・no events・sticky 見出し）、両 UI のリスト描画。 |
 | 2026-12-10 | P5 完了: `InteractionController`（Action.svelte の状態機械）、ドラッグ・リサイズ・選択・クリック・ホバー・自動スクロール、両 UI の入力橋渡し。WinForms の選択通知名は `DatesSelected`。 |
 | 2026-12-11 | P6 完了（v1.0）: ダークテーマの全面適用、customButtons / icons / eventContent、両 UI の `CustomDrawEvent`、利用者向け README、NuGet パッケージ 3 種。dayCellContent・アクセシビリティ・テンプレートは後続。 |
+| 2026-12-11 | 本プロジェクトのライセンスは MIT。GitHub（public）で公開。 |
+| 2026-12-11 | P7 完了（v1.1）: 主要オプションをデザイナー/XAML で設定可能に。`HeaderToolbar` の文字列形式は `"start \| center \| end"`、テーマは Light / Dark の名前で指定。WinForms デザイナーではツールバーの view ボタンで `View` を変更・保存できる。 |

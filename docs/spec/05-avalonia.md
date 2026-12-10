@@ -16,7 +16,8 @@
 </cal:EventCalendar>
 ```
 
-- `EventCalendar : TemplatedControl`。主要オプションは `StyledProperty` として公開し、変更を `Engine.SetOption` に流す。
+- `EventCalendar : TemplatedControl`。主要オプションは `StyledProperty` として公開し、変更を `Engine.SetOption` に流す
+  （XAML 属性で書けるオプションの一覧と文字列形式は 09 章）。
   - `Events` は `IEnumerable<EventInput>` を受け、`INotifyCollectionChanged` なら差分を追従する。
 - 公開メソッドは 02 章 §4 に準拠（`Next()`, `Prev()`, `GotoDate()`, `AddEvent()` …）。
 - 通知は `RoutedEvent`（バブリング）で提供（`EventClickEvent` 等）、引数は Core の EventArgs をラップ。

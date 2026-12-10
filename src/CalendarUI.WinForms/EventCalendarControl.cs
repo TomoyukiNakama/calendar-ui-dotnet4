@@ -17,6 +17,8 @@ namespace CalendarUI.WinForms;
 /// </summary>
 [ToolboxItem(true)]
 [DesignerCategory("Code")]
+[Designer(typeof(Design.EventCalendarControlDesigner))]
+[ToolboxBitmap(typeof(MonthCalendar))]
 [DefaultEvent(nameof(DatesSet))]
 public partial class EventCalendarControl : Control
 {
@@ -122,28 +124,29 @@ public partial class EventCalendarControl : Control
         }
     }
 
-    [Category("Calendar"), DefaultValue("dayGridMonth")]
+    [Category("Calendar"), DefaultValue("dayGridMonth"), TypeConverter(typeof(ViewNameConverter))]
+    [Description("The view shown (option view): dayGridMonth, timeGridWeek, listWeek, …")]
     public string View
     {
         get => Engine.Options.View;
         set => Engine.SetOption(CalendarOptionKeys.View, value);
     }
 
-    [Category("Calendar"), DefaultValue(DayOfWeek.Sunday)]
+    [Category("Calendar"), DefaultValue(DayOfWeek.Sunday), Description("The first day of the week (option firstDay).")]
     public DayOfWeek FirstDay
     {
         get => Engine.GetOption(CalendarOptionKeys.FirstDay);
         set => Engine.SetOption(CalendarOptionKeys.FirstDay, value);
     }
 
-    [Category("Calendar"), DefaultValue(false)]
+    [Category("Calendar"), DefaultValue(false), Description("Limit the events of a day cell to its height and show \"+N more\" (option dayMaxEvents).")]
     public bool DayMaxEvents
     {
         get => Engine.GetOption(CalendarOptionKeys.DayMaxEvents);
         set => Engine.SetOption(CalendarOptionKeys.DayMaxEvents, value);
     }
 
-    [Category("Calendar"), DefaultValue(false)]
+    [Category("Calendar"), DefaultValue(false), Description("Show week numbers (option weekNumbers).")]
     public bool WeekNumbers
     {
         get => Engine.GetOption(CalendarOptionKeys.WeekNumbers);
@@ -151,21 +154,27 @@ public partial class EventCalendarControl : Control
     }
 
     /// <summary>The culture of texts and formats; null means the current culture.</summary>
-    [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    [Category("Calendar"), DefaultValue(null), Description("The culture of texts and formats (option locale); empty means the current culture.")]
     public CultureInfo? Culture
     {
         get => Engine.GetOption(CalendarOptionKeys.Culture);
         set => Engine.SetOption(CalendarOptionKeys.Culture, value);
     }
 
-    [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    /// <summary>The toolbar items; in the property grid as "start | center | end" or its three parts.</summary>
+    [Category("Calendar"), Description("The toolbar items (option headerToolbar) as \"start | center | end\": title, prev, next, today, view names and custom buttons; commas join a button group.")]
     public HeaderToolbar HeaderToolbar
     {
         get => Engine.GetOption(CalendarOptionKeys.HeaderToolbar);
-        set => Engine.SetOption(CalendarOptionKeys.HeaderToolbar, value);
+        set => Engine.SetOption(CalendarOptionKeys.HeaderToolbar, value ?? HeaderToolbar.None);
     }
 
-    [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    private bool ShouldSerializeHeaderToolbar() => HeaderToolbar != HeaderToolbar.Default;
+
+    private void ResetHeaderToolbar() => HeaderToolbar = HeaderToolbar.Default;
+
+    /// <summary>The colors; the designer offers Light and Dark, other themes are set from code.</summary>
+    [Category("Calendar Appearance"), Description("The colors: Light or Dark (other themes are set from code).")]
     public CalendarTheme CalendarTheme
     {
         get => _theme;
@@ -733,7 +742,7 @@ public partial class EventCalendarControl : Control
         _pressedItem = null;
         if (pressed != null && ToolbarHitAt(e.Location) == pressed)
         {
-            Engine.InvokeToolbarItem(pressed.Item);
+            InvokeToolbarItem(pressed.Item);
         }
     }
 
@@ -765,14 +774,35 @@ public partial class EventCalendarControl : Control
         }
     }
 
+    private bool ShouldSerializeCalendarTheme() =>
+        _theme != CalendarTheme.Light && CalendarThemeConverter.NameOf(_theme) != null;
+
+    private void ResetCalendarTheme() => CalendarTheme = CalendarTheme.Light;
+
+    /// <summary>The toolbar item under a client point (e.g. for a designer letting toolbar clicks through), or null.</summary>
+    public ToolbarItem? ToolbarItemAt(Point point)
+    {
+        if (!_layoutValid) PerformCalendarLayout();
+        return ToolbarHitAt(point)?.Item;
+    }
+
     /// <summary>Click a toolbar item by name (for tests and keyboard shortcuts of the host).</summary>
     public bool ClickToolbarItem(string name)
     {
         if (!_layoutValid) PerformCalendarLayout();
         var hit = _toolbarHits.FirstOrDefault(h => h.Item.Name == name);
         if (hit == null || !hit.Item.IsEnabled) return false;
-        Engine.InvokeToolbarItem(hit.Item);
+        InvokeToolbarItem(hit.Item);
         return true;
+    }
+
+    /// <summary>Set by the designer to take over toolbar clicks (a view button there changes the View property); true when handled.</summary>
+    internal Func<ToolbarItem, bool>? ToolbarItemInvoking { get; set; }
+
+    private void InvokeToolbarItem(ToolbarItem item)
+    {
+        if (ToolbarItemInvoking?.Invoke(item) == true) return;
+        Engine.InvokeToolbarItem(item);
     }
 
     protected override void Dispose(bool disposing)

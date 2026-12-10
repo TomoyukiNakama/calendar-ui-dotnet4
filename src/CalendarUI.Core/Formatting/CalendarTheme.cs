@@ -4,6 +4,7 @@ namespace CalendarUI;
 /// Colors shared by both UIs, as "#RRGGBB" strings (docs/spec/07 §1). The defaults are the reference
 /// theme.css colors (oklch) converted to sRGB.
 /// </summary>
+[System.ComponentModel.TypeConverter(typeof(CalendarThemeConverter))]
 public sealed record CalendarTheme
 {
     public string Background { get; init; } = "#FFFFFF";

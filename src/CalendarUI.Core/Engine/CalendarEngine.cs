@@ -506,7 +506,7 @@ public sealed partial class CalendarEngine
             }
         }
 
-        IReadOnlyList<ToolbarGroup> Section(string text) => HeaderToolbar.Parse(text)
+        IReadOnlyList<ToolbarGroup> Section(string text) => HeaderToolbar.ParseSection(text)
             .Select(group => group.Select(Item).Where(i => i != null).Select(i => i!).ToArray())
             .Where(items => items.Length > 0)
             .Select(items => new ToolbarGroup(items))

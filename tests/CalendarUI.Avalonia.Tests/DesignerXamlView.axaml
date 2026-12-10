@@ -1,0 +1,22 @@
+<!-- Options written as XAML attributes, as in the previewer / designer (docs/spec/09-designer.md §3). -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:cal="clr-namespace:CalendarUI.Avalonia;assembly=CalendarUI.Avalonia"
+             x:Class="CalendarUI.Avalonia.Tests.DesignerXamlView">
+  <cal:EventCalendar x:Name="Calendar"
+                     View="timeGridWeek"
+                     FirstDay="Monday"
+                     HeaderToolbar="title | dayGridMonth,timeGridWeek | today prev,next"
+                     CalendarTheme="Dark"
+                     Culture="ja-JP"
+                     SlotDuration="00:15:00"
+                     SlotMinTime="08:00:00"
+                     SlotMaxTime="20:00:00"
+                     SlotHeight="30"
+                     AllDaySlot="False"
+                     NowIndicator="True"
+                     Editable="True"
+                     Selectable="True"
+                     EventColor="#FF0000"
+                     NoEventsContent="No events" />
+</UserControl>
