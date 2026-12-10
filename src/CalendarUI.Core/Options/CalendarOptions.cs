@@ -104,4 +104,8 @@ public sealed class CalendarOptions : OptionSet
     public bool FlexibleSlotTimeLimits { get => Get(CalendarOptionKeys.FlexibleSlotTimeLimits); set => Set(CalendarOptionKeys.FlexibleSlotTimeLimits, value); }
     public bool NowIndicator { get => Get(CalendarOptionKeys.NowIndicator); set => Set(CalendarOptionKeys.NowIndicator, value); }
     public bool SlotEventOverlap { get => Get(CalendarOptionKeys.SlotEventOverlap); set => Set(CalendarOptionKeys.SlotEventOverlap, value); }
+    public DateFormat ListDayFormat { get => Get(CalendarOptionKeys.ListDayFormat); set => Set(CalendarOptionKeys.ListDayFormat, value); }
+    public DateFormat ListDaySideFormat { get => Get(CalendarOptionKeys.ListDaySideFormat); set => Set(CalendarOptionKeys.ListDaySideFormat, value); }
+    public string? NoEventsContent { get => Get(CalendarOptionKeys.NoEventsContent); set => Set(CalendarOptionKeys.NoEventsContent, value); }
+    public Action<CalendarView>? NoEventsClick { get => Get(CalendarOptionKeys.NoEventsClick); set => Set(CalendarOptionKeys.NoEventsClick, value); }
 }

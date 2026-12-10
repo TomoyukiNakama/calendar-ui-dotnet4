@@ -261,11 +261,16 @@ public partial class EventCalendarControl : Control
         {
             LayoutTimeGrid(d, Rectangle.Inflate(_viewBounds, -1, -1));
         }
+        else if (Engine.ViewDefinition.Family == ViewFamily.List && _viewBounds.Width > 2 && _viewBounds.Height > 2)
+        {
+            LayoutList(d, Rectangle.Inflate(_viewBounds, -1, -1));
+        }
         else
         {
             _scrollBar.Visible = false;
         }
         if (Engine.ViewDefinition.Family != ViewFamily.TimeGrid) TimeGridLayout = null;
+        if (Engine.ViewDefinition.Family != ViewFamily.List) ListLayout = null;
 
         if (_popupDate != null && PopupCell == null) _popupDate = null;
         LayoutPopup(d);
@@ -423,6 +428,10 @@ public partial class EventCalendarControl : Control
         else if (TimeGridLayout is { } timeLayout)
         {
             PaintTimeGrid(g, d, timeLayout);
+        }
+        else if (ListLayout is { } listLayout)
+        {
+            PaintList(g, d, listLayout);
         }
         else if (_viewBounds.Height > 0)
         {
@@ -653,6 +662,10 @@ public partial class EventCalendarControl : Control
             if (_popupBounds.Contains(e.Location)) return;
         }
         _pressedItem = ToolbarHitAt(e.Location);
+        if (_pressedItem == null && ListLayout is { } list && _bodyViewport.Contains(e.Location))
+        {
+            list.ClickNoEvents(e.X - _bodyViewport.X, e.Y - _bodyViewport.Y + ScrollY);
+        }
         if (_pressedItem == null && MoreLinkAt(e.Location) is { } cell)
         {
             OpenPopup(cell.Date);

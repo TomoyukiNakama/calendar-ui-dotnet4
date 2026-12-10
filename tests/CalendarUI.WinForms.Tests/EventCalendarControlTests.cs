@@ -164,5 +164,33 @@ namespace CalendarUI.WinForms.Tests
             control.PerformCalendarLayout();
             Assert.Null(control.TimeGridLayout!.NowIndicator);
         }
+
+        [Fact]
+        public void ListShowsDaysOrNoEvents()
+        {
+            CalendarView? clicked = null;
+            using var control = Create(height: 300, setup: c =>
+            {
+                c.View = BuiltInViews.ListMonth;
+                c.Engine.SetOption(CalendarOptionKeys.NoEventsClick, v => clicked = v);
+                c.CalendarEvents = Enumerable.Range(1, 20).Select(d => new EventInput
+                {
+                    Title = "E" + d, Start = new DateTime(2026, 12, d, 9, 0, 0), End = new DateTime(2026, 12, d, 10, 0, 0),
+                }).ToArray();
+            });
+            var layout = control.ListLayout!;
+            Assert.Equal(20, layout.Days.Count);
+            Assert.True(control.Controls.OfType<VScrollBar>().Single().Visible);
+            control.ScrollOffset = 100;
+            Assert.Equal(100, control.ScrollOffset);
+
+            control.ClickToolbarItem("next");
+            control.PerformCalendarLayout();
+            Assert.Equal(0, control.ScrollOffset);
+            Assert.True(control.ListLayout!.IsEmpty);
+            var body = control.BodyBounds;
+            control.ClickAt(new Point(body.X + 50, body.Y + 20));
+            Assert.Equal(BuiltInViews.ListMonth, clicked?.Type);
+        }
     }
 }

@@ -148,6 +148,20 @@ public static class CalendarOptionKeys
     /// <summary>Overlapping timed events overlap visually (wider) instead of sharing the width.</summary>
     public static readonly CalendarOption<bool> SlotEventOverlap = new("slotEventOverlap", true);
 
+    // --- List (plugins/list/index.js) ---------------------------------------------------------------
+
+    /// <summary>Text at the start of a day heading.</summary>
+    public static readonly CalendarOption<DateFormat> ListDayFormat = new("listDayFormat", DateFormat.WeekdayLong);
+
+    /// <summary>Text at the end of a day heading.</summary>
+    public static readonly CalendarOption<DateFormat> ListDaySideFormat = new("listDaySideFormat", DateFormat.LongDate);
+
+    /// <summary>Text shown when the list has no events; null means the built-in text ("No events" / "予定はありません").</summary>
+    public static readonly CalendarOption<string?> NoEventsContent = new("noEventsContent", null);
+
+    /// <summary>Called when the "no events" text is clicked.</summary>
+    public static readonly CalendarOption<Action<CalendarView>?> NoEventsClick = new("noEventsClick", null);
+
     // --- Event colors -------------------------------------------------------------------------------
 
     /// <summary>Shorthand for <see cref="EventBackgroundColor"/>. Colors are CSS-like strings ("#RRGGBB", "red").</summary>

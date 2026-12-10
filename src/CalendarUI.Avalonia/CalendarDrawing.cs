@@ -26,6 +26,7 @@ internal sealed class CalendarDrawing
         SmallLineHeight = Measure("Ag", SmallFontSize).Height;
         Metrics = DayGridMetrics.FromFont(FontSize, LineHeight, SmallLineHeight);
         TimeMetrics = TimeGridMetrics.FromFont(FontSize, LineHeight, SmallLineHeight);
+        ListMetrics = ListMetrics.FromFont(FontSize, LineHeight);
         BorderPen = new Pen(Brush(theme.Border), 1);
     }
 
@@ -38,6 +39,7 @@ internal sealed class CalendarDrawing
     public IBrush Foreground { get; }
     public DayGridMetrics Metrics { get; }
     public TimeGridMetrics TimeMetrics { get; }
+    public ListMetrics ListMetrics { get; }
     public IPen BorderPen { get; }
 
     /// <summary>A brush for a CSS-like color ("#RRGGBB", "#AARRGGBB", names); null for an invalid color.</summary>

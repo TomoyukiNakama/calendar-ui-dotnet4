@@ -127,3 +127,10 @@ px 変換: `px = 秒 / SlotDuration秒 * SlotHeight`。最小高さはテーマ�
 - 行: 色タグ（イベント色の丸）、時刻（終日は `AllDayContent` 文言）、タイトル。
 - 1 件もなければ `NoEventsContent` を中央表示、クリックで `NoEventsClick`。
 - 複数日イベントは各日に表示（時刻表記は日ごとのチャンク範囲）。
+
+### 6.1 P4 実装での確定事項
+- 配置は `ListLayout.Build(engine, width, metrics)`。見出し・行の高さは 1 行 + 上下 .5em、左右余白 1.5em（`ListMetrics.FromFont`）。
+- 時刻列は「時刻テキスト幅 + 余白」と 8em の大きい方の幅で取り、タイトルの開始位置を揃える（参照は flex で時刻幅のみ。見やすさのための差）。
+- 終日イベントは時刻を出さない（参照 createDefaultEventContent と同じ）。各日の行の時刻はその日に切った範囲（`22:00～0:00` など）。
+- 日見出しはスクロール中も上端に固定（days.css sticky）、次の見出しに押し上げられる。範囲が変わったらスクロール位置を先頭に戻す。
+- `NoEventsClick` は `Action<CalendarView>` のオプション。`ListLayout.ClickNoEvents(x, y)` で UI から呼ぶ。

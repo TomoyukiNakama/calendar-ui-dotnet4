@@ -171,5 +171,33 @@ namespace CalendarUI.Avalonia.Tests
             Assert.Single(calendar.GetVisualDescendants().OfType<DayGridView>());
             window.Close();
         });
+
+        [Fact]
+        public void ListViewShowsDaysOrNoEvents() => Headless.Run(() =>
+        {
+            CalendarView? clicked = null;
+            var (window, calendar) = Show(c =>
+            {
+                c.View = BuiltInViews.ListWeek;
+                c.Engine.SetOption(CalendarOptionKeys.NoEventsClick, v => clicked = v);
+                c.Events = BusyDay(0).Concat(new[]
+                {
+                    new EventInput { Id = "a", Title = "A", Start = new DateTime(2026, 12, 10, 9, 0, 0), End = new DateTime(2026, 12, 10, 10, 0, 0) },
+                }).ToArray();
+            });
+            var view = calendar.GetVisualDescendants().OfType<ListView>().Single();
+            Assert.Single(view.Layout!.Days);
+            Assert.Equal("9:00 – 10:00 AM", view.Layout.Events.Single().TimeText);
+
+            calendar.Next();
+            Dispatcher();
+            Assert.True(view.Layout!.IsEmpty);
+            var body = view.GetVisualDescendants().OfType<ScrollViewer>().Single();
+            var point = body.TranslatePoint(new Point(100, 20), window)!.Value;
+            window.MouseDown(point, MouseButton.Left);
+            window.MouseUp(point, MouseButton.Left);
+            Assert.Equal(BuiltInViews.ListWeek, clicked?.Type);
+            window.Close();
+        });
     }
 }
