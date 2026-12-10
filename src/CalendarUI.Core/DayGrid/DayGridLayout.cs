@@ -214,15 +214,15 @@ public sealed class DayGridLayout
         }
 
         // --- chunks (derived.js eventChunks, chunks.js createAllDayChunks)
-        var chunks = new List<Chunk>();
-        var bgChunks = new List<Chunk>();
+        var chunks = new List<AllDayChunk>();
+        var bgChunks = new List<AllDayChunk>();
         foreach (var ev in e.FilteredEvents)
         {
             var background = ev.Display == EventDisplay.Background;
             if (background && !ev.AllDay) continue;
             for (var r = 0; r < Rows; r++)
             {
-                var chunk = CreateChunk(ev, grid[r], r, validRange);
+                var chunk = AllDayChunks.Create(ev, grid[r], r, validRange);
                 if (chunk == null) continue;
                 chunk.Height = m.EventHeight;
                 if (background)
@@ -231,46 +231,13 @@ public sealed class DayGridLayout
                 }
                 else
                 {
-                    chunk.Order = chunks.Count;
                     chunks.Add(chunk);
                 }
             }
         }
 
         // --- stacking (chunks.js prepareAllDayChunks + repositionEvent)
-        var prevByCell = new Dictionary<(int, int), Chunk>();
-        var longByCell = new Dictionary<(int, int), List<Chunk>>();
-        foreach (var chunk in chunks)
-        {
-            for (var i = 1; i < chunk.Span; i++)
-            {
-                var key = (chunk.Row, chunk.Column + i);
-                if (!longByCell.TryGetValue(key, out var list)) longByCell[key] = list = new List<Chunk>();
-                list.Add(chunk);
-            }
-            var cellKey = (chunk.Row, chunk.Column);
-            longByCell.TryGetValue(cellKey, out var passing);
-            chunk.Long = passing;
-            prevByCell.TryGetValue(cellKey, out var prev);
-            chunk.Prev = prev;
-            prevByCell[cellKey] = chunk;
-        }
-        foreach (var chunk in chunks)
-        {
-            var top = chunk.Prev != null ? chunk.Prev.Bottom + gap : m.DayHeadHeight;
-            if (chunk.Long != null)
-            {
-                // Only the chunks placed before this one count, in the order of their tops
-                foreach (var other in chunk.Long.Where(c => c.Order < chunk.Order).OrderBy(c => c.Top))
-                {
-                    if (top < other.Bottom && top + chunk.Height > other.Top)
-                    {
-                        top = other.Bottom + gap;
-                    }
-                }
-            }
-            chunk.Top = top;
-        }
+        AllDayChunks.Stack(chunks, m.DayHeadHeight, gap);
 
         // --- row heights
         var minRow = Math.Max(m.MinRowHeight, m.DayHeadHeight + m.DayFootHeight);
@@ -303,7 +270,7 @@ public sealed class DayGridLayout
         BodyHeight = rowHeights.Sum();
 
         // --- dayMaxEvents: hide the chunks that do not fit above the day foot (Event.svelte hide)
-        var hiddenByDate = new Dictionary<DateTime, List<Chunk>>();
+        var hiddenByDate = new Dictionary<DateTime, List<AllDayChunk>>();
         if (dayMaxEvents)
         {
             foreach (var chunk in chunks)
@@ -313,7 +280,7 @@ public sealed class DayGridLayout
                     chunk.Hidden = true;
                     foreach (var date in chunk.Dates)
                     {
-                        if (!hiddenByDate.TryGetValue(date, out var list)) hiddenByDate[date] = list = new List<Chunk>();
+                        if (!hiddenByDate.TryGetValue(date, out var list)) hiddenByDate[date] = list = new List<AllDayChunk>();
                         list.Add(chunk);
                     }
                 }
@@ -362,32 +329,6 @@ public sealed class DayGridLayout
             new LayoutRect(c.Column * colWidth, rowTops[c.Row], c.Span * colWidth, rowHeights[c.Row]))).ToArray();
     }
 
-    private static Chunk? CreateChunk(CalendarEvent ev, DateTime[] days, int row, ValidRange validRange)
-    {
-        var chunkDates = new List<DateTime>();
-        var column = -1;
-        for (var c = 0; c < days.Length; c++)
-        {
-            var day = days[c];
-            if (!validRange.IsOutside(day) && ev.Intersects(day, day.AddDays(1)))
-            {
-                if (column < 0) column = c;
-                chunkDates.Add(day);
-            }
-        }
-        if (column < 0) return null;
-        var lastEnd = chunkDates[chunkDates.Count - 1].AddDays(1);
-        return new Chunk
-        {
-            Event = ev,
-            Start = ev.Start > chunkDates[0] ? ev.Start : chunkDates[0],
-            End = ev.End < lastEnd ? ev.End : lastEnd,
-            Row = row,
-            Column = column,
-            Dates = chunkDates,
-        };
-    }
-
     /// <summary>The events of a day for the "+N more" popup, cut to that day, in the order of the grid (Popup.svelte).</summary>
     public IReadOnlyList<DayGridPopupEvent> GetPopupEvents(DayGridCell cell)
     {
@@ -420,32 +361,10 @@ public sealed class DayGridLayout
         Events.LastOrDefault(c => !c.IsHidden && c.Bounds.Contains(x, y));
 
     /// <summary>Whether a part of an event is cut at its start or end (BaseEvent.svelte classNames).</summary>
-    internal static (bool Start, bool End) Clipping(CalendarEvent ev, DateTime chunkStart, DateTime chunkEnd)
-    {
-        if (ev.AllDay)
-        {
-            return (chunkStart.Date != ev.Start,
-                chunkEnd.AddSeconds(-1).Date != ev.End.AddSeconds(-1).Date);
-        }
-        return (chunkStart != ev.Start, chunkEnd != ev.End);
-    }
+    internal static (bool Start, bool End) Clipping(CalendarEvent ev, DateTime chunkStart, DateTime chunkEnd) =>
+        AllDayChunks.Clipping(ev, chunkStart, chunkEnd);
 
-    /// <summary>Working state of a chunk while it is laid out (lib/chunks.js EventChunk).</summary>
-    private sealed class Chunk
-    {
-        public CalendarEvent Event = null!;
-        public DateTime Start, End;
-        public int Row, Column, Order;
-        public List<DateTime> Dates = null!;
-        public double Top, Height;
-        public double Bottom => Top + Height;
-        public Chunk? Prev;
-        public List<Chunk>? Long;
-        public bool Hidden;
-        public int Span => Dates.Count;
-    }
-
-    private DayGridEventBox ToBox(Chunk c, LayoutRect bounds)
+    private DayGridEventBox ToBox(AllDayChunk c, LayoutRect bounds)
     {
         var (startClipped, endClipped) = Clipping(c.Event, c.Start, c.End);
         return new DayGridEventBox(c.Event, c.Start, c.End, c.Row, c.Column, c.Span, bounds,
@@ -453,9 +372,7 @@ public sealed class DayGridLayout
             BackgroundColorOf(c.Event), TextColorOf(c.Event)) { IsHidden = c.Hidden };
     }
 
-    private string? BackgroundColorOf(CalendarEvent ev) =>
-        ev.BackgroundColor ?? Engine.GetOption(CalendarOptionKeys.EventBackgroundColor) ??
-        Engine.GetOption(CalendarOptionKeys.EventColor);
+    private string? BackgroundColorOf(CalendarEvent ev) => AllDayChunks.BackgroundColorOf(Engine, ev);
 
-    private string? TextColorOf(CalendarEvent ev) => ev.TextColor ?? Engine.GetOption(CalendarOptionKeys.EventTextColor);
+    private string? TextColorOf(CalendarEvent ev) => AllDayChunks.TextColorOf(Engine, ev);
 }

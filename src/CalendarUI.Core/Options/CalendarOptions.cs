@@ -92,4 +92,16 @@ public sealed class CalendarOptions : OptionSet
     public string? EventColor { get => Get(CalendarOptionKeys.EventColor); set => Set(CalendarOptionKeys.EventColor, value); }
     public string? EventBackgroundColor { get => Get(CalendarOptionKeys.EventBackgroundColor); set => Set(CalendarOptionKeys.EventBackgroundColor, value); }
     public string? EventTextColor { get => Get(CalendarOptionKeys.EventTextColor); set => Set(CalendarOptionKeys.EventTextColor, value); }
+    public bool AllDaySlot { get => Get(CalendarOptionKeys.AllDaySlot); set => Set(CalendarOptionKeys.AllDaySlot, value); }
+    public string? AllDayContent { get => Get(CalendarOptionKeys.AllDayContent); set => Set(CalendarOptionKeys.AllDayContent, value); }
+    public CalendarDuration SlotDuration { get => Get(CalendarOptionKeys.SlotDuration); set => Set(CalendarOptionKeys.SlotDuration, value); }
+    public double SlotHeight { get => Get(CalendarOptionKeys.SlotHeight); set => Set(CalendarOptionKeys.SlotHeight, value); }
+    public CalendarDuration? SlotLabelInterval { get => Get(CalendarOptionKeys.SlotLabelInterval); set => Set(CalendarOptionKeys.SlotLabelInterval, value); }
+    public DateFormat SlotLabelFormat { get => Get(CalendarOptionKeys.SlotLabelFormat); set => Set(CalendarOptionKeys.SlotLabelFormat, value); }
+    public CalendarDuration SlotMinTime { get => Get(CalendarOptionKeys.SlotMinTime); set => Set(CalendarOptionKeys.SlotMinTime, value); }
+    public CalendarDuration SlotMaxTime { get => Get(CalendarOptionKeys.SlotMaxTime); set => Set(CalendarOptionKeys.SlotMaxTime, value); }
+    public CalendarDuration ScrollTime { get => Get(CalendarOptionKeys.ScrollTime); set => Set(CalendarOptionKeys.ScrollTime, value); }
+    public bool FlexibleSlotTimeLimits { get => Get(CalendarOptionKeys.FlexibleSlotTimeLimits); set => Set(CalendarOptionKeys.FlexibleSlotTimeLimits, value); }
+    public bool NowIndicator { get => Get(CalendarOptionKeys.NowIndicator); set => Set(CalendarOptionKeys.NowIndicator, value); }
+    public bool SlotEventOverlap { get => Get(CalendarOptionKeys.SlotEventOverlap); set => Set(CalendarOptionKeys.SlotEventOverlap, value); }
 }

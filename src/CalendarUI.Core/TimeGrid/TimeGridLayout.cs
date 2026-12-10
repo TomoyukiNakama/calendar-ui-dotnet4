@@ -1,0 +1,450 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace CalendarUI;
+
+/// <summary>Sizes the time grid is laid out with, in DIP (both UIs derive them from their font).</summary>
+public sealed record TimeGridMetrics
+{
+    /// <summary>Height of the weekday header row.</summary>
+    public double HeaderHeight { get; init; } = 33;
+
+    /// <summary>Height of an event bar in the all-day row.</summary>
+    public double EventHeight { get; init; } = 22;
+
+    /// <summary>Space left at the end of events and below the all-day events (--ec-event-col-gap).</summary>
+    public double EventColumnGap { get; init; } = 6;
+
+    /// <summary>Horizontal padding of the sidebar on each side (.75rem).</summary>
+    public double SidebarPadding { get; init; } = 12;
+
+    /// <summary>Line height of the slot labels (they are centered on their line).</summary>
+    public double LabelHeight { get; init; } = 20;
+
+    public static TimeGridMetrics FromFont(double fontSize, double lineHeight, double smallLineHeight)
+    {
+        var day = DayGridMetrics.FromFont(fontSize, lineHeight, smallLineHeight);
+        return new TimeGridMetrics
+        {
+            HeaderHeight = day.HeaderHeight,
+            EventHeight = day.EventHeight,
+            EventColumnGap = day.EventColumnGap,
+            SidebarPadding = Math.Round(fontSize * 0.75),
+            LabelHeight = Math.Ceiling(lineHeight),
+        };
+    }
+}
+
+/// <summary>A day column of the time grid. Bounds are relative to the body (X includes the sidebar).</summary>
+public sealed record TimeGridColumn(
+    LayoutRect Bounds,
+    DateTime Date,
+    int Column,
+    DateTime Start,
+    DateTime End,
+    bool IsToday,
+    bool IsDisabled,
+    bool IsHighlighted,
+    bool IsLastColumn);
+
+/// <summary>A horizontal line of the body: solid at a label, dotted between the slots of a label group.</summary>
+public readonly record struct TimeGridSlotLine(double Y, bool IsMajor);
+
+/// <summary>A time label of the sidebar, centered vertically on <see cref="Y"/>.</summary>
+public sealed record TimeGridSlotLabel(double Y, DateTime Time, string Text);
+
+/// <summary>A timed event (or its part in one day). Bounds are relative to the body.</summary>
+public sealed record TimeGridEventBox(
+    CalendarEvent Event,
+    DateTime Start,
+    DateTime End,
+    int Column,
+    LayoutRect Bounds,
+    string TimeText,
+    bool StartClipped,
+    bool EndClipped,
+    string? BackgroundColor,
+    string? TextColor,
+    int GroupColumn,
+    int GroupColumns)
+{
+    public bool IsBackground => Event.Display == EventDisplay.Background;
+}
+
+/// <summary>
+/// The layout of a time grid view (timeGridWeek/Day): header, all-day row, sidebar labels, slot lines, day columns,
+/// timed events in overlap groups and the now indicator. Port of plugins/time-grid (derived.js, lib.js, Event.svelte)
+/// and lib/slots.js. The header and the all-day row are fixed; the body below them scrolls.
+/// </summary>
+public sealed class TimeGridLayout
+{
+    private TimeGridLayout(CalendarEngine engine, TimeGridMetrics metrics)
+    {
+        Engine = engine;
+        Metrics = metrics;
+    }
+
+    public CalendarEngine Engine { get; }
+    public TimeGridMetrics Metrics { get; }
+    public double Width { get; private set; }
+    public double SidebarWidth { get; private set; }
+    public int Columns { get; private set; }
+    public double ColumnWidth => Columns == 0 ? 0 : (Width - SidebarWidth) / Columns;
+
+    // --- header (fixed): weekday row then the all-day row
+
+    /// <summary>Weekday header cells; bounds relative to the top of the view.</summary>
+    public IReadOnlyList<DayGridHeaderCell> HeaderCells { get; private set; } = Array.Empty<DayGridHeaderCell>();
+
+    /// <summary>Whether the all-day row is shown.</summary>
+    public bool HasAllDay { get; private set; }
+
+    /// <summary>The label of the all-day row.</summary>
+    public string AllDayText { get; private set; } = "";
+
+    /// <summary>The all-day row; relative to the top of the view (below the header row).</summary>
+    public LayoutRect AllDayBounds { get; private set; }
+
+    /// <summary>All-day events; bounds relative to the top of the view.</summary>
+    public IReadOnlyList<DayGridEventBox> AllDayEvents { get; private set; } = Array.Empty<DayGridEventBox>();
+
+    /// <summary>All-day background events over the all-day row; bounds relative to the top of the view.</summary>
+    public IReadOnlyList<DayGridEventBox> AllDayBackgroundEvents { get; private set; } = Array.Empty<DayGridEventBox>();
+
+    /// <summary>Height of the fixed part (header row + all-day row).</summary>
+    public double FixedHeight { get; private set; }
+
+    // --- body (scrolls)
+
+    public double BodyHeight { get; private set; }
+    public IReadOnlyList<TimeGridColumn> DayColumns { get; private set; } = Array.Empty<TimeGridColumn>();
+    public IReadOnlyList<TimeGridSlotLine> SlotLines { get; private set; } = Array.Empty<TimeGridSlotLine>();
+    public IReadOnlyList<TimeGridSlotLabel> SlotLabels { get; private set; } = Array.Empty<TimeGridSlotLabel>();
+
+    /// <summary>Timed events in rendering order (later ones on top).</summary>
+    public IReadOnlyList<TimeGridEventBox> Events { get; private set; } = Array.Empty<TimeGridEventBox>();
+
+    /// <summary>Background events (timed and all-day) over the whole time range of their columns.</summary>
+    public IReadOnlyList<TimeGridEventBox> BackgroundEvents { get; private set; } = Array.Empty<TimeGridEventBox>();
+
+    /// <summary>The now indicator line (Y and column bounds), null when hidden or not today.</summary>
+    public LayoutRect? NowIndicator { get; private set; }
+
+    /// <summary>The scroll offset showing scrollTime (View.svelte scrollToTime), clamped to zero.</summary>
+    public double InitialScrollY { get; private set; }
+
+    /// <summary>slotMinTime / slotMaxTime after flexibleSlotTimeLimits.</summary>
+    public CalendarDuration SlotMin { get; private set; }
+    public CalendarDuration SlotMax { get; private set; }
+
+    /// <summary>
+    /// Lay out the current view of the engine (which must be a time grid view).
+    /// </summary>
+    /// <param name="engine">The engine.</param>
+    /// <param name="width">Width of the view.</param>
+    /// <param name="metrics">Sizes derived from the UI font.</param>
+    /// <param name="measureText">Width of a text in the UI font, used to size the sidebar.</param>
+    public static TimeGridLayout Build(CalendarEngine engine, double width, TimeGridMetrics metrics, Func<string, double> measureText)
+    {
+        if (engine is null) throw new ArgumentNullException(nameof(engine));
+        if (metrics is null) throw new ArgumentNullException(nameof(metrics));
+        if (measureText is null) throw new ArgumentNullException(nameof(measureText));
+        var layout = new TimeGridLayout(engine, metrics) { Width = Math.Max(0, width) };
+        layout.Compute(measureText);
+        return layout;
+    }
+
+    private void Compute(Func<string, double> measureText)
+    {
+        var e = Engine;
+        var m = Metrics;
+        var culture = e.Culture;
+        var dates = e.ViewDates;
+        var validRange = e.GetOption(CalendarOptionKeys.ValidRange);
+        var highlighted = e.GetOption(CalendarOptionKeys.HighlightedDates);
+        var slotDuration = e.GetOption(CalendarOptionKeys.SlotDuration);
+        var slotHeight = e.GetOption(CalendarOptionKeys.SlotHeight);
+        var labelFormat = e.GetOption(CalendarOptionKeys.SlotLabelFormat);
+        var overlap = e.GetOption(CalendarOptionKeys.SlotEventOverlap);
+        var gap = e.GetOption(CalendarOptionKeys.EventGap);
+        var step = (double)slotDuration.Seconds;
+        var today = e.Today;
+
+        Columns = dates.Count;
+        if (Columns == 0) return;
+
+        // --- slots (lib/slots.js createSlotTimeLimits, createSlots; derived.js slotLabelPeriodicity)
+        var (min, max) = SlotTimeLimits(e, dates);
+        SlotMin = min;
+        SlotMax = max;
+        var interval = e.GetOption(CalendarOptionKeys.SlotLabelInterval);
+        var periodicity = interval is null
+            ? step < 3600 ? 2 : 1
+            : Math.Max(1, (int)Math.Ceiling(interval.Value.Seconds / step));
+        var slotCount = (int)Math.Ceiling((max.Seconds - min.Seconds) / step);
+        if (slotCount < 0) slotCount = 0;
+        BodyHeight = slotCount * slotHeight;
+
+        var labels = new List<TimeGridSlotLabel>();
+        var lines = new List<TimeGridSlotLine>();
+        var labelDay = today;
+        for (var i = 0; i < slotCount; i++)
+        {
+            var y = i * slotHeight;
+            var major = i % periodicity == 0;
+            if (i > 0) lines.Add(new TimeGridSlotLine(y, major));
+            if (major)
+            {
+                var time = labelDay.AddSeconds(min.Seconds + i * step);
+                labels.Add(new TimeGridSlotLabel(y, time, labelFormat.Format(time, culture)));
+            }
+        }
+        SlotLines = lines;
+        // The first label is hidden (View.svelte: theme.hidden on the first slot)
+        SlotLabels = labels.Skip(1).ToArray();
+
+        // --- sidebar width (sidebar.css: padding-inline .75rem, a border at the end)
+        AllDayText = e.GetOption(CalendarOptionKeys.AllDayContent) ?? CalendarTexts.Get("allDay", culture);
+        HasAllDay = e.GetOption(CalendarOptionKeys.AllDaySlot);
+        var widest = labels.Select(l => measureText(l.Text)).DefaultIfEmpty(0).Max();
+        if (HasAllDay) widest = Math.Max(widest, measureText(AllDayText));
+        SidebarWidth = Math.Min(Width / 2, Math.Ceiling(widest + 2 * m.SidebarPadding + 1));
+        var colWidth = ColumnWidth;
+        double X(int column) => SidebarWidth + column * colWidth;
+
+        // --- columns (derived.js grid, chunks.js createDay)
+        var columns = new List<TimeGridColumn>();
+        for (var c = 0; c < dates.Count; c++)
+        {
+            var date = dates[c];
+            columns.Add(new TimeGridColumn(new LayoutRect(X(c), 0, colWidth, BodyHeight), date, c,
+                DateMath.AddDuration(date, min), DateMath.AddDuration(date, max), date == today,
+                validRange.IsOutside(date), highlighted.Contains(date), c == dates.Count - 1));
+        }
+        DayColumns = columns;
+
+        // --- header
+        var dayHeaderFormat = e.GetOption(CalendarOptionKeys.DayHeaderFormat);
+        HeaderCells = dates.Select((date, c) => new DayGridHeaderCell(
+            new LayoutRect(X(c), 0, colWidth, m.HeaderHeight), date, dayHeaderFormat.Format(date, culture), false)).ToArray();
+
+        // --- chunks (derived.js eventChunks)
+        var timed = new List<TimedChunk>();
+        var background = new List<TimedChunk>();
+        var allDay = new List<AllDayChunk>();
+        var allDayBackground = new List<AllDayChunk>();
+        foreach (var ev in e.FilteredEvents)
+        {
+            var isBackground = ev.Display == EventDisplay.Background;
+            if (isBackground || !ev.AllDay)
+            {
+                foreach (var column in columns)
+                {
+                    if (column.IsDisabled || !ev.Intersects(column.Start, column.End)) continue;
+                    var chunk = new TimedChunk
+                    {
+                        Event = ev,
+                        Column = column.Column,
+                        Start = ev.Start > column.Start ? ev.Start : column.Start,
+                        End = ev.End < column.End ? ev.End : column.End,
+                    };
+                    chunk.Top = (chunk.Start - column.Start).TotalSeconds;
+                    chunk.Height = (chunk.End - chunk.Start).TotalSeconds;
+                    chunk.MaxHeight = (column.End - chunk.Start).TotalSeconds;
+                    (isBackground ? background : timed).Add(chunk);
+                }
+            }
+            if (ev.AllDay && HasAllDay)
+            {
+                var chunk = AllDayChunks.Create(ev, dates, 0, validRange);
+                if (chunk == null) continue;
+                chunk.Height = m.EventHeight;
+                (isBackground ? allDayBackground : allDay).Add(chunk);
+            }
+        }
+        GroupChunks(timed);
+
+        // --- all-day row (AllDayEvent.svelte: repositionEvent with an initial top of 1)
+        AllDayChunks.Stack(allDay, 1, gap);
+        var allDayHeight = 0.0;
+        if (HasAllDay)
+        {
+            var content = allDay.Select(c => c.Bottom + m.EventColumnGap).DefaultIfEmpty(0).Max();
+            // index.css: .ec-all-day { min-block-size: var(--ec-slot-height) }; the bottom border of the row adds 1
+            allDayHeight = Math.Ceiling(Math.Max(slotHeight, Math.Max(content, m.LabelHeight + 2 * Math.Round(m.EventColumnGap)))) + 1;
+        }
+        AllDayBounds = new LayoutRect(0, m.HeaderHeight, Width, allDayHeight);
+        FixedHeight = m.HeaderHeight + allDayHeight;
+        AllDayEvents = allDay.Select(c => ToBox(c, new LayoutRect(X(c.Column), AllDayBounds.Y + c.Top,
+            Math.Max(0, c.Span * colWidth - m.EventColumnGap), c.Height))).ToArray();
+        AllDayBackgroundEvents = allDayBackground.Select(c => ToBox(c, new LayoutRect(X(c.Column), AllDayBounds.Y,
+            c.Span * colWidth, Math.Max(0, allDayHeight - 1)))).ToArray();
+
+        // --- timed events (Event.svelte styles)
+        double Px(double seconds) => seconds / step * slotHeight;
+        var maxWidth = Math.Max(0, colWidth - m.EventColumnGap);
+        Events = timed
+            .Select((c, i) => (Chunk: c, Index: i))
+            .OrderBy(t => t.Chunk.GroupColumn).ThenBy(t => t.Index)  // z-index: groupColumn + 1
+            .Select(t =>
+            {
+                var c = t.Chunk;
+                var height = Px(c.Height);
+                if (height <= 0) height = slotHeight;
+                height = Math.Min(height, Px(c.MaxHeight));
+                var n = c.Group!.Columns.Count;
+                var share = maxWidth / n;
+                var width = share * (overlap ? 0.5 * (1 + n - c.GroupColumn) : 1);
+                var bounds = new LayoutRect(X(c.Column) + share * c.GroupColumn, Px(c.Top), width, height);
+                return ToBox(c, bounds, n);
+            })
+            .ToArray();
+        BackgroundEvents = background
+            .Select(c =>
+            {
+                var height = Px(c.Height);
+                if (height <= 0) height = slotHeight;
+                height = Math.Min(height, Px(c.MaxHeight));
+                return ToBox(c, new LayoutRect(X(c.Column), Px(c.Top), colWidth, height), 1);
+            })
+            .ToArray();
+
+        // --- now indicator (NowIndicator.svelte: today's column only)
+        if (e.GetOption(CalendarOptionKeys.NowIndicator))
+        {
+            var now = e.Now;
+            var column = columns.FirstOrDefault(c => c.Date == today);
+            if (column != null && now >= column.Start && now <= column.End)
+            {
+                NowIndicator = new LayoutRect(column.Bounds.X, Px((now - column.Start).TotalSeconds), colWidth, 0);
+            }
+        }
+
+        // --- scrollTime (View.svelte scrollToTime)
+        var scrollTime = e.GetOption(CalendarOptionKeys.ScrollTime);
+        InitialScrollY = Math.Max(0, ((scrollTime.Seconds - min.Seconds) / step - 0.5) * slotHeight);
+    }
+
+    /// <summary>lib/slots.js createSlotTimeLimits.</summary>
+    private static (CalendarDuration Min, CalendarDuration Max) SlotTimeLimits(CalendarEngine e, IReadOnlyList<DateTime> dates)
+    {
+        const long day = 86400;
+        long min = e.GetOption(CalendarOptionKeys.SlotMinTime).Seconds;
+        long max = e.GetOption(CalendarOptionKeys.SlotMaxTime).Seconds;
+        if (e.GetOption(CalendarOptionKeys.FlexibleSlotTimeLimits))
+        {
+            // If slotMaxTime goes past midnight, then extend it back by a maximum of 24 hours
+            var minMin = Math.Min(min, Math.Max(0, max - day));
+            var maxMax = Math.Max(max, minMin + day);
+            foreach (var date in dates)
+            {
+                var start = date.AddSeconds(min);
+                var end = date.AddSeconds(max);
+                var minStart = date.AddSeconds(minMin);
+                var maxEnd = date.AddSeconds(maxMax);
+                foreach (var ev in e.FilteredEvents)
+                {
+                    if (ev.AllDay || ev.Display == EventDisplay.Background || ev.Start >= maxEnd || ev.End <= minStart) continue;
+                    if (ev.Start < start)
+                    {
+                        var seconds = Math.Max((long)(ev.Start - date).TotalSeconds, minMin);
+                        if (seconds < min) min = seconds;
+                    }
+                    if (ev.End > end)
+                    {
+                        var seconds = Math.Min((long)(ev.End - date).TotalSeconds, maxMax);
+                        if (seconds > max) max = seconds;
+                    }
+                    if (min == minMin && max == maxMax) goto done;
+                }
+            }
+        }
+        done:
+        return (CalendarDuration.FromSeconds(min), CalendarDuration.FromSeconds(max));
+    }
+
+    /// <summary>
+    /// time-grid/lib.js groupChunks: per column, a chunk starting before the end of the current group joins it
+    /// in the first sub-column whose last chunk has ended, else in a new sub-column.
+    /// </summary>
+    private static void GroupChunks(IEnumerable<TimedChunk> chunks)
+    {
+        var groups = new Dictionary<int, Group>();
+        foreach (var chunk in chunks)
+        {
+            groups.TryGetValue(chunk.Column, out var group);
+            var column = 0;
+            if (group != null && chunk.Start < group.End)
+            {
+                for (; column < group.Columns.Count; column++)
+                {
+                    var last = group.Columns[column];
+                    if (last[last.Count - 1].End <= chunk.Start) break;
+                }
+                if (chunk.End > group.End) group.End = chunk.End;
+            }
+            else
+            {
+                group = new Group { End = chunk.End };
+            }
+            if (group.Columns.Count < column + 1) group.Columns.Add(new List<TimedChunk>());
+            group.Columns[column].Add(chunk);
+            groups[chunk.Column] = group;
+            chunk.Group = group;
+            chunk.GroupColumn = column;
+        }
+    }
+
+    private sealed class Group
+    {
+        public readonly List<List<TimedChunk>> Columns = new();
+        public DateTime End;
+    }
+
+    private sealed class TimedChunk
+    {
+        public CalendarEvent Event = null!;
+        public int Column, GroupColumn;
+        public DateTime Start, End;
+        public double Top, Height, MaxHeight;  // seconds
+        public Group? Group;
+    }
+
+    private TimeGridEventBox ToBox(TimedChunk c, LayoutRect bounds, int groupColumns)
+    {
+        var (startClipped, endClipped) = AllDayChunks.Clipping(c.Event, c.Start, c.End);
+        return new TimeGridEventBox(c.Event, c.Start, c.End, c.Column, bounds, Engine.FormatEventTime(c.Event, c.Start, c.End),
+            startClipped, endClipped, AllDayChunks.BackgroundColorOf(Engine, c.Event), AllDayChunks.TextColorOf(Engine, c.Event),
+            c.GroupColumn, groupColumns);
+    }
+
+    private DayGridEventBox ToBox(AllDayChunk c, LayoutRect bounds)
+    {
+        var (startClipped, endClipped) = AllDayChunks.Clipping(c.Event, c.Start, c.End);
+        return new DayGridEventBox(c.Event, c.Start, c.End, 0, c.Column, c.Span, bounds,
+            Engine.FormatEventTime(c.Event, c.Start, c.End), startClipped, endClipped,
+            AllDayChunks.BackgroundColorOf(Engine, c.Event), AllDayChunks.TextColorOf(Engine, c.Event));
+    }
+
+    // --- hit testing (used by the interactions in P5)
+
+    /// <summary>The day column at a point of the body, null over the sidebar.</summary>
+    public TimeGridColumn? ColumnAt(double x) => DayColumns.FirstOrDefault(c => x >= c.Bounds.X && x < c.Bounds.Right);
+
+    /// <summary>The time of the slot at a point of the body (Day.svelte dateFromPoint with the slot duration).</summary>
+    public DateTime? TimeAt(double x, double y)
+    {
+        var column = ColumnAt(x);
+        if (column == null || y < 0 || y >= BodyHeight) return null;
+        var slotHeight = Engine.GetOption(CalendarOptionKeys.SlotHeight);
+        var step = Engine.GetOption(CalendarOptionKeys.SlotDuration).Seconds;
+        return column.Start.AddSeconds(Math.Floor(y / slotHeight) * step);
+    }
+
+    /// <summary>The topmost timed event at a point of the body.</summary>
+    public TimeGridEventBox? EventAt(double x, double y) => Events.LastOrDefault(b => b.Bounds.Contains(x, y));
+
+    /// <summary>The topmost all-day event at a point of the fixed part.</summary>
+    public DayGridEventBox? AllDayEventAt(double x, double y) => AllDayEvents.LastOrDefault(b => b.Bounds.Contains(x, y));
+}
