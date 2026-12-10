@@ -51,7 +51,7 @@ form.Controls.Add(calendar);
 ## オプション
 
 よく使うものはコントロールのプロパティです（`View`, `FirstDay`, `Culture`, `HeaderToolbar`, `CalendarTheme`,
-`SlotMinTime`, `Editable`, `Selectable`, `EventColor` など。一覧は [docs/spec/09-designer.md](docs/spec/09-designer.md)）。
+`SlotMinTime`, `Editable`, `Selectable`, `EventColor` など。一覧は [docs/spec/09-designer.md](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/spec/09-designer.md)）。
 それ以外はすべて `Engine` から型付きキーで設定します。
 
 ```csharp
@@ -81,7 +81,7 @@ engine.SetOptions(o =>
 
 `HeaderToolbar` の文字列は「左 | 中央 | 右」の形で書きます。
 
-参照実装のオプションとの対応は [docs/spec/02-api.md](docs/spec/02-api.md) の対応表にあります。
+参照実装のオプションとの対応は [docs/spec/02-api.md](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/spec/02-api.md) の対応表にあります。
 
 日時は **壁時計時刻**（`DateTime`, `Kind=Unspecified`）として扱います。タイムゾーンの変換はしません。
 
@@ -127,10 +127,10 @@ calendar.CustomDrawEvent += (_, e) =>
 ```
 
 サンプル: `samples/CalendarUI.Samples.Avalonia`、`samples/CalendarUI.Samples.WinForms`（同じデモデータで見比べられます）。
-仕様書は [docs/spec/README.md](docs/spec/README.md) から辿れます。
+仕様書は [docs/spec/README.md](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/spec/README.md) から辿れます。
 
 ## ライセンス
 
-本プロジェクトは [MIT License](LICENSE) です。
+本プロジェクトは [MIT License](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/LICENSE) です。
 
-移植元 EventCalendar の MIT ライセンス表示は [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) にあり、各パッケージにも同梱しています。
+移植元 EventCalendar の MIT ライセンス表示は [THIRD-PARTY-NOTICES.md](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/THIRD-PARTY-NOTICES.md) にあり、各パッケージにも同梱しています。

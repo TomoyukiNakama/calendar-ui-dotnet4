@@ -4,6 +4,9 @@
   <PropertyGroup>
     <IsPackable>true</IsPackable>
     <PackageId>$(MSBuildProjectName)</PackageId>
+    <PackageProjectUrl>https://github.com/TomoyukiNakama/calendar-ui-dotnet4</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/TomoyukiNakama/calendar-ui-dotnet4.git</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
     <PackageTags>calendar;scheduler;event-calendar;avalonia;winforms;netframework</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
