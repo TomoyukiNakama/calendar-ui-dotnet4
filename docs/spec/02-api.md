@@ -133,7 +133,7 @@ public sealed class EventInput               // 参照 Calendar.EventInput（利
 | customButtons | `CustomButtons`（Text, Click, Active） | {} | ○ | P6 | |
 | customScrollbars | — | | × | | |
 | date | `Date` | 今日 | ○ | P1 | ✓ |
-| dateClick | `DateClick` イベント | | ○ | P5 | |
+| dateClick | `DateClick` イベント | | ○ | P5 | ✓ |
 | dateIncrement | `DateIncrement` | undefined(=duration) | ○ | P1 | ✓ |
 | datesAboveResources | — | | 後 | | |
 | datesSet | `DatesSet` イベント | | ○ | P1 | ✓ |
@@ -144,22 +144,22 @@ public sealed class EventInput               // 参照 Calendar.EventInput（利
 | dayMaxEvents | `DayMaxEvents` (bool) | false | ○ | P2 | ✓ |
 | dayPopoverFormat | `DayPopoverFormat` | long month, day, year | ○ | P2 | ✓ |
 | displayEventEnd | `DisplayEventEnd` | true（dayGrid 系は false） | ○ | P3 | ✓ |
-| dragConstraint | `DragConstraint` Func | | ○ | P5 | |
-| dragScroll | `DragScroll` | true | ○ | P5 | |
+| dragConstraint | `DragConstraint` Func | | ○ | P5 | ✓ |
+| dragScroll | `DragScroll` | true | ○ | P5 | ✓ |
 | duration | `Duration` | 1 週（ビュー別に上書き） | ○ | P1 | ✓ |
-| editable | `Editable` | false | ○ | P5 | |
+| editable | `Editable` | false | ○ | P5 | ✓ |
 | events | `Events` | [] | ○ | P1 | ✓ |
 | eventBackgroundColor / eventColor | `EventBackgroundColor` / `EventColor` | | ○ | P2 | ✓ |
 | eventClassNames | `EventClassNames` (string[] or Func) | | ○ | P6 | |
 | eventContent | `EventTemplate` / `EventContent` Func | | △ | P6 | |
-| eventDragMinDistance | `EventDragMinDistance` | 5 | ○ | P5 | |
-| eventDurationEditable / eventStartEditable | 同名 | true | ○ | P5 | |
+| eventDragMinDistance | `EventDragMinDistance` | 5 | ○ | P5 | ✓ |
+| eventDurationEditable / eventStartEditable | 同名（`bool?`） | 未設定（editable に従う） | ○ | P5 | ✓ |
 | eventFilter | `EventFilter` Func | | ○ | P1 | ✓ |
 | eventGap | `EventGap` | 1 | ○ | P2 | ✓ |
 | eventLongPressDelay / longPressDelay / selectLongPressDelay | 同名（タッチ用） | | 後 | | |
 | eventOrder | `EventOrder` (`Comparison<CalendarEvent>`) | start 昇順・終日優先 | ○ | P1 | ✓ |
 | eventOrderStrict | `EventOrderStrict` | false | ○ | 後 | |
-| eventResizableFromStart | `EventResizableFromStart` | false | ○ | P5 | |
+| eventResizableFromStart | `EventResizableFromStart` | false | ○ | P5 | ✓ |
 | eventSources | `EventSources` | [] | ○ | P1 | ✓ |
 | eventTextColor | `EventTextColor` | | ○ | P2 | ✓ |
 | eventTimeFormat | `EventTimeFormat` | hour numeric, minute 2-digit | ○ | P3 | ✓ |
@@ -179,22 +179,22 @@ public sealed class EventInput               // 参照 Calendar.EventInput（利
 | moreLinkContent | `MoreLinkContent` Func / テンプレート | `+{n} more` | ○ | P2 | ✓ |
 | noEventsClick / noEventsContent | `NoEventsClick` / `NoEventsContent` | 'No events' | ○ | P4 | ✓ |
 | nowIndicator | `NowIndicator` | false | ○ | P3 | ✓ |
-| pointer | `Pointer` | false | ○ | P5 | |
-| resizeConstraint | `ResizeConstraint` Func | | ○ | P5 | |
+| pointer | `Pointer` | false | ○ | P5 | ✓ |
+| resizeConstraint | `ResizeConstraint` Func | | ○ | P5 | ✓ |
 | resources 系 | — | | 後 | | |
 | scrollTime | `ScrollTime` | 06:00:00 | ○ | P3 | ✓ |
-| select / selectable / selectConstraint / selectMinDistance / selectBackgroundColor | 同名 | selectable=false, minDistance=5 | ○ | P5 | |
+| select / selectable / selectConstraint / selectMinDistance / selectBackgroundColor | 同名 | selectable=false, minDistance=5 | ○ | P5 | ✓ |
 | slotDuration | `SlotDuration` | 00:30:00 | ○ | P3 | ✓ |
 | slotEventOverlap | `SlotEventOverlap` | true | ○ | P3 | ✓ |
 | slotHeight | `SlotHeight` (DIP) | 24 | ○ | P3 | ✓ |
 | slotLabelFormat / slotLabelInterval | 同名 | hour numeric, minute 2-digit / 自動 | ○ | P3 | ✓ |
 | slotMinTime / slotMaxTime | 同名 | 00:00 / 24:00 | ○ | P3 | ✓ |
 | slotWidth | — | （timeline 用） | 後 | | |
-| snapDuration | `SnapDuration` | slotDuration | ○ | P5 | |
+| snapDuration | `SnapDuration` | slotDuration | ○ | P5 | ✓ |
 | theme | `Theme`（07 章のトークン） | | △ | P6 | |
 | timeZone | `TimeZone` | 'local' | 後 | | |
 | titleFormat | `TitleFormat` | ビュー別 | ○ | P2 | ✓ |
-| unselectAuto / unselectCancel | `UnselectAuto` / `UnselectCancel` (Func<Control,bool>) | true / '' | △ | P5 | |
+| unselectAuto / unselectCancel | `UnselectAuto`（unselectCancel は後続） | true / '' | △ | P5 | ✓ |
 | validRange | `ValidRange` | 無制限 | ○ | P2 | ✓ |
 | view / views | `View` (string) / `Views` | 'dayGridMonth' 等 | ○ | P1 | ✓ |
 | weekNumbers / weekNumberContent | `WeekNumbers` / `WeekNumberContent` | false | ○ | P2 | ✓ |

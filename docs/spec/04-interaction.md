@@ -6,9 +6,22 @@
 
 - 操作ロジックは Core の `InteractionController`（状態機械）に置き、UI 層は次だけを担う:
   1. ポインタ入力（Down/Move/Up/Cancel、Esc キー）を論理座標で Core へ渡す
-  2. `IHitTester` の実装（座標 → `DateHit { Date, AllDay, Day, IsInGrid }`、座標 → イベントチャンク / リサイズハンドル）
+  2. ヒットテスト（座標 → `DateHit(Date, AllDay, IsDisabled)`。各レイアウトの `HitAt` / `AllDayHitAt` / `EventAt`、
+     リサイズハンドルは `InteractionActions.ResizerAt`）
   3. 自動スクロール（`DragScroll`）の実行、カーソル形状の変更
-- 操作中は Core がプレビュー用の一時イベント（Display=Preview/Ghost）を生成し、通常の配置計算に乗せて描画させる。
+- 操作中は Core がプレビュー用の一時イベント（`CalendarEngine.InteractionPreview`、Display=Preview）と
+  元位置のゴースト（`GhostEventId`）、選択（`Selection`）、ポインタイベント（`PointerEvent`）を公開し、
+  レイアウトが `IsPreview` / `IsGhost` / `Selection` 矩形として配置する。UI はゴーストを不透明度 0.5、プレビューを 0.8、
+  選択を選択色 0.3 で描く（WinForms は背景色との合成で近似）。
+
+### 1.1 API（実装）
+
+| 型 | 役割 |
+|---|---|
+| `InteractionController`（`engine.Interaction`） | `PointerDownOnEvent` / `PointerDownOnResizer` / `PointerDownOnDate` / `PointerMove` / `PointerUp` / `Cancel` / `Hover` / `HoverEvent` / `ClickEvent` |
+| `InteractionActions` | `interaction/lib` の純粋関数（`PrepareResize`、各候補計算、可否判定、`ScrollNearEdges`、`ResizerAt`） |
+| エンジンの通知 | `DateClick`, `EventClick`, `EventPointerEnter/Leave`, `EventDragStart/Stop`, `EventDrop`, `EventResizeStart/Stop`, `EventResize`, `Select`, `Unselected`、メソッド `Unselect()` |
+| UI コントロールの転送 | `DateClick`, `EventClick`, `EventDrop`, `EventResize`、選択は Avalonia `Select` / WinForms `DatesSelected`（`Control.Select()` と衝突するため） |
 
 ## 2. 状態機械
 
@@ -47,10 +60,17 @@ Idle ──Down(on event body, editable)──► PendingDrag ──Move ≥ Eve
 ### 3.4 範囲選択
 - `Selectable=true` のときのみ。選択範囲は `SelectBackgroundColor` で塗る。
 - 選択単位: 終日枠/dayGrid は 1 日、timeGrid は `SnapDuration ?? SlotDuration`。確定時 `Select`（Start, End, AllDay）。
-- `UnselectAuto=true` なら、カレンダー外/他所のクリックで解除し `Unselected`。`UnselectCancel(control)` が true の要素のクリックでは解除しない。
+- `UnselectAuto=true` なら、カレンダー内の次のクリックで解除し `Unselected`（カレンダー外のクリックと `UnselectCancel` は後続）。
+- 確定時に制約で拒否された位置にあれば選択は破棄される（参照と同じ）。
 
 ### 3.5 自動スクロール（DragScroll）
 参照 `interaction/lib/utils.js` scrollNearEdges と同じ規則: 端から 24px 以内で、近いほど速く最大 8px/フレーム。
+
+### 3.6 参照との差異
+- `eventStartEditable` / `eventDurationEditable` の既定は未設定（`null`）。参照の既定 true は「editable に従う」と同じ効果になるよう、
+  null のときは `Editable` を見る（参照では eventStartEditable=true が editable=false より優先されるが、既定値の組み合わせで差は出ない）。
+- list ビューと「+N more」ポップアップ内のイベントはクリックのみ（ドラッグしない）。
+- タッチの長押し（longPressDelay 系）は後続。
 
 ## 4. 受け入れ基準
 

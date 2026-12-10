@@ -26,6 +26,16 @@ namespace CalendarUI.WinForms.Tests
                 OnMouseDown(new MouseEventArgs(MouseButtons.Left, 1, p.X, p.Y, 0));
                 OnMouseUp(new MouseEventArgs(MouseButtons.Left, 1, p.X, p.Y, 0));
             }
+
+            public void Down(Point p) => OnMouseDown(new MouseEventArgs(MouseButtons.Left, 1, p.X, p.Y, 0));
+
+            public void MoveTo(Point p) => OnMouseMove(new MouseEventArgs(MouseButtons.Left, 0, p.X, p.Y, 0));
+
+            public void Up(Point p) => OnMouseUp(new MouseEventArgs(MouseButtons.Left, 1, p.X, p.Y, 0));
+
+            /// <summary>A point of the body layout in control coordinates.</summary>
+            public Point Body(double x, double y) =>
+                new((int)Math.Round(BodyBounds.X + x), (int)Math.Round(BodyBounds.Y + y - ScrollOffset));
         }
 
         private static TestControl Create(int width = 900, int height = 700, Action<TestControl>? setup = null)
@@ -191,6 +201,87 @@ namespace CalendarUI.WinForms.Tests
             var body = control.BodyBounds;
             control.ClickAt(new Point(body.X + 50, body.Y + 20));
             Assert.Equal(BuiltInViews.ListMonth, clicked?.Type);
+        }
+
+        [Fact]
+        public void DragAnEventInTheTimeGrid()
+        {
+            EventChangeEventArgs? drop = null;
+            using var control = Create(setup: c =>
+            {
+                c.Engine.SetOption(CalendarOptionKeys.View, BuiltInViews.TimeGridWeek);
+                c.Engine.SetOption(CalendarOptionKeys.Editable, true);
+                c.CalendarEvents = new[]
+                {
+                    new EventInput { Id = "a", Title = "A", Start = new DateTime(2026, 12, 10, 9, 0, 0), End = new DateTime(2026, 12, 10, 10, 0, 0) },
+                };
+            });
+            control.EventDrop += (_, e) => drop = e;
+            var layout = control.TimeGridLayout!;
+            var box = layout.Events.Single();
+            var slot = layout.SlotLines.Count > 1 ? layout.SlotLines[1].Y - layout.SlotLines[0].Y : 24;
+            double x = box.Bounds.X + 5, y = box.Bounds.Y + 5;
+            var dx = layout.DayColumns[0].Bounds.Width;
+
+            control.Down(control.Body(x, y));
+            control.MoveTo(control.Body(x + 10, y));
+            control.MoveTo(control.Body(x + dx, y + 2 * slot));
+            control.PerformCalendarLayout();
+            Assert.Contains(control.TimeGridLayout!.Events, b => b.IsPreview);
+            Assert.Contains(control.TimeGridLayout.Events, b => b.IsGhost);
+            control.Up(control.Body(x + dx, y + 2 * slot));
+            control.PerformCalendarLayout();
+
+            Assert.NotNull(drop);
+            Assert.Equal(new DateTime(2026, 12, 11, 10, 0, 0), control.Engine.GetEventById("a")!.Start);
+            Assert.DoesNotContain(control.TimeGridLayout!.Events, b => b.IsPreview || b.IsGhost);
+        }
+
+        [Fact]
+        public void SelectAndClickDaysInTheMonth()
+        {
+            SelectEventArgs? select = null;
+            DateClickEventArgs? click = null;
+            using var control = Create(setup: c => c.Engine.SetOption(CalendarOptionKeys.Selectable, true));
+            control.DatesSelected += (_, e) => select = e;
+            control.DateClick += (_, e) => click = e;
+            Point Center(DateTime date)
+            {
+                var b = control.DayGridLayout!.Cells.Single(c => c.Date == date).Bounds;
+                return control.Body(b.X + b.Width / 2, b.Y + b.Height / 2);
+            }
+
+            control.Down(Center(new DateTime(2026, 12, 14)));
+            control.MoveTo(Center(new DateTime(2026, 12, 15)));
+            control.MoveTo(Center(new DateTime(2026, 12, 16)));
+            control.PerformCalendarLayout();
+            Assert.Single(control.DayGridLayout!.Selection);
+            control.Up(Center(new DateTime(2026, 12, 16)));
+            Assert.Equal((new DateTime(2026, 12, 14), new DateTime(2026, 12, 17), true), (select!.Start, select.End, select.AllDay));
+            Assert.Null(click);
+
+            control.ClickAt(Center(new DateTime(2026, 12, 22)));
+            control.PerformCalendarLayout();
+            Assert.Equal(new DateTime(2026, 12, 22), click!.Date);
+            Assert.Empty(control.DayGridLayout!.Selection);
+        }
+
+        [Fact]
+        public void ClickAnEventInTheList()
+        {
+            CalendarEventEventArgs? click = null;
+            using var control = Create(setup: c =>
+            {
+                c.Engine.SetOption(CalendarOptionKeys.View, BuiltInViews.ListWeek);
+                c.CalendarEvents = new[]
+                {
+                    new EventInput { Id = "a", Title = "A", Start = new DateTime(2026, 12, 10, 9, 0, 0), End = new DateTime(2026, 12, 10, 10, 0, 0) },
+                };
+            });
+            control.EventClick += (_, e) => click = e;
+            var row = control.ListLayout!.Events.Single().Bounds;
+            control.ClickAt(control.Body(row.X + 20, row.Y + row.Height / 2));
+            Assert.Equal("a", click!.Event.Id);
         }
     }
 }
