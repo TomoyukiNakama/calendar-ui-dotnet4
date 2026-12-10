@@ -31,6 +31,9 @@ internal sealed class CalendarDrawing
     }
 
     public CalendarTheme Theme { get; }
+
+    /// <summary>The custom event drawing of the owner control (EventCalendar.CustomDrawEvent); true when it drew the event.</summary>
+    public Func<EventDrawingEventArgs, bool>? CustomDraw { get; init; }
     public double FontSize { get; }
     public double SmallFontSize { get; }
     public double LineHeight { get; }

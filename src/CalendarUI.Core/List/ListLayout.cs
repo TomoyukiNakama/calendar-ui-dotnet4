@@ -48,7 +48,14 @@ public sealed record ListEventRow(
     DateTime Start,
     DateTime End,
     string TimeText,
-    string? BackgroundColor);
+    string? BackgroundColor)
+{
+    /// <summary>The text of the eventContent option, shown instead of the time and the title.</summary>
+    public string? Content { get; init; }
+
+    /// <summary>The text to show as the title: the eventContent text, else the event title.</summary>
+    public string Title => Content ?? Event.Title;
+}
 
 /// <summary>
 /// The layout of a list view (listDay/Week/Month/Year): a heading per day with events, then a row per event
@@ -113,7 +120,10 @@ public sealed class ListLayout
                 var start = ev.Start > date ? ev.Start : date;
                 var chunkEnd = ev.End < end ? ev.End : end;
                 rows.Add(new ListEventRow(new LayoutRect(0, y, Width, m.EventHeight), date, ev, start, chunkEnd,
-                    e.FormatEventTime(ev, start, chunkEnd), AllDayChunks.BackgroundColorOf(e, ev)));
+                    e.EventTimeText(ev, start, chunkEnd), AllDayChunks.BackgroundColorOf(e, ev))
+                {
+                    Content = e.EventContentText(ev, start, chunkEnd),
+                });
                 y += m.EventHeight;
             }
         }

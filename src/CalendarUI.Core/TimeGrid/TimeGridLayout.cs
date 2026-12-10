@@ -71,6 +71,12 @@ public sealed record TimeGridEventBox(
 {
     public bool IsBackground => Event.Display == EventDisplay.Background;
 
+    /// <summary>The text of the eventContent option, shown instead of the time and the title.</summary>
+    public string? Content { get; init; }
+
+    /// <summary>The text to show as the title: the eventContent text, else the event title.</summary>
+    public string Title => Content ?? Event.Title;
+
     /// <summary>The event being dragged or resized, drawn faded at its old place.</summary>
     public bool IsGhost { get; init; }
 
@@ -489,17 +495,20 @@ public sealed class TimeGridLayout
     private TimeGridEventBox ToBox(TimedChunk c, LayoutRect bounds, int groupColumns)
     {
         var (startClipped, endClipped) = AllDayChunks.Clipping(c.Event, c.Start, c.End);
-        return new TimeGridEventBox(c.Event, c.Start, c.End, c.Column, bounds, Engine.FormatEventTime(c.Event, c.Start, c.End),
+        return new TimeGridEventBox(c.Event, c.Start, c.End, c.Column, bounds, Engine.EventTimeText(c.Event, c.Start, c.End),
             startClipped, endClipped, AllDayChunks.BackgroundColorOf(Engine, c.Event), AllDayChunks.TextColorOf(Engine, c.Event),
-            c.GroupColumn, groupColumns) { IsGhost = Engine.IsGhost(c.Event) };
+            c.GroupColumn, groupColumns) { IsGhost = Engine.IsGhost(c.Event), Content = Engine.EventContentText(c.Event, c.Start, c.End) };
     }
 
     private DayGridEventBox ToBox(AllDayChunk c, LayoutRect bounds)
     {
         var (startClipped, endClipped) = AllDayChunks.Clipping(c.Event, c.Start, c.End);
         return new DayGridEventBox(c.Event, c.Start, c.End, 0, c.Column, c.Span, bounds,
-            Engine.FormatEventTime(c.Event, c.Start, c.End), startClipped, endClipped,
-            AllDayChunks.BackgroundColorOf(Engine, c.Event), AllDayChunks.TextColorOf(Engine, c.Event)) { IsGhost = Engine.IsGhost(c.Event) };
+            Engine.EventTimeText(c.Event, c.Start, c.End), startClipped, endClipped,
+            AllDayChunks.BackgroundColorOf(Engine, c.Event), AllDayChunks.TextColorOf(Engine, c.Event))
+        {
+            IsGhost = Engine.IsGhost(c.Event), Content = Engine.EventContentText(c.Event, c.Start, c.End),
+        };
     }
 
     // --- hit testing (used by the interactions in P5)

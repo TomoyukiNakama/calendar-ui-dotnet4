@@ -83,7 +83,7 @@ public partial class EventCalendarControl
             }
             if (right - x > 4)
             {
-                GdiDrawing.DrawText(g, row.Event.Title, Font, new Rectangle(x, lineTop, right - x, d.LineHeight), d.Text, TextFormatFlags.Left);
+                GdiDrawing.DrawText(g, row.Title, Font, new Rectangle(x, lineTop, right - x, d.LineHeight), d.Text, TextFormatFlags.Left);
             }
         }
         using var boldFont = new Font(Font, FontStyle.Bold);

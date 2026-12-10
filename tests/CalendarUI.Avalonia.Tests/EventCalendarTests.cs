@@ -272,5 +272,44 @@ namespace CalendarUI.Avalonia.Tests
             Assert.Empty(view.Layout!.Selection);
             window.Close();
         });
+
+        [Fact]
+        public void CustomDrawingThemeAndCustomButtons() => Headless.Run(() =>
+        {
+            var drawn = new System.Collections.Generic.List<string>();
+            var clicks = 0;
+            var (window, calendar) = Show(c =>
+            {
+                c.Events = new[]
+                {
+                    new EventInput { Id = "a", Title = "A", Start = new DateTime(2026, 12, 10, 9, 0, 0), End = new DateTime(2026, 12, 10, 10, 0, 0) },
+                };
+                c.Engine.SetOption(CalendarOptionKeys.CustomButtons,
+                    new System.Collections.Generic.Dictionary<string, CustomButton> { ["add"] = new("Add", () => clicks++) });
+                c.HeaderToolbar = new HeaderToolbar("prev,next add", "title", "");
+                c.CustomDrawEvent += (_, e) =>
+                {
+                    drawn.Add(e.Event.Id);
+                    e.Context.FillRectangle(global::Avalonia.Media.Brushes.Black, e.Bounds);
+                    e.Handled = true;
+                };
+                c.CalendarTheme = CalendarTheme.Dark;
+            });
+            // Draw the body (the headless platform does not render without Skia)
+            var body = (Visual)View(calendar).GetVisualDescendants().OfType<ScrollViewer>().Single().Content!;
+            using (var context = new global::Avalonia.Media.DrawingGroup().Open())
+            {
+                body.Render(context);
+            }
+            Assert.Contains("a", drawn);
+
+            ToolbarButton(calendar, "add").RaiseEvent(new global::Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+            Assert.Equal(1, clicks);
+
+            var brush = (global::Avalonia.Media.ISolidColorBrush)calendar.Resources["EcBackgroundBrush"]!;
+            Assert.Equal(global::Avalonia.Media.Color.Parse("#171717"), brush.Color);
+            Assert.Equal(global::Avalonia.Media.Color.Parse("#171717"), ((global::Avalonia.Media.ISolidColorBrush)calendar.Background!).Color);
+            window.Close();
+        });
     }
 }

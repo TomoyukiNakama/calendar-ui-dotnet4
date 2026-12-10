@@ -82,6 +82,19 @@ public partial class EventCalendarControl : Control
     /// <summary>A day or time was clicked (dateClick). The other notifications are on <see cref="Engine"/>.</summary>
     public event EventHandler<DateClickEventArgs>? DateClick;
 
+    /// <summary>
+    /// Raised before an event is drawn; draw it yourself and set <see cref="EventDrawingEventArgs.Handled"/> to replace
+    /// the built-in drawing (custom drawing, docs/spec/06). Call Invalidate after changing what it draws.
+    /// </summary>
+    public event EventHandler<EventDrawingEventArgs>? CustomDrawEvent;
+
+    private bool RaiseCustomDrawEvent(EventDrawingEventArgs e)
+    {
+        if (CustomDrawEvent == null) return false;
+        CustomDrawEvent(this, e);
+        return e.Handled;
+    }
+
     /// <summary>An event was clicked (eventClick).</summary>
     public event EventHandler<CalendarEventEventArgs>? EventClick;
 
@@ -513,7 +526,7 @@ public partial class EventCalendarControl : Control
         foreach (var box in layout.Events)
         {
             if (box.IsHidden) continue;
-            DrawEvent(g, d, GdiDrawing.ToRectangle(box.Bounds), box.Event.Title, box.TimeText, box.StartClipped,
+            DrawEvent(g, d, GdiDrawing.ToRectangle(box.Bounds), box.Event, box.Title, box.TimeText, box.StartClipped,
                 box.EndClipped, box.BackgroundColor, box.TextColor, OpacityOf(box.IsGhost, box.IsPreview));
         }
 
@@ -526,12 +539,13 @@ public partial class EventCalendarControl : Control
     }
 
     /// <summary>An event bar: rounded background, then the time and the title on one line (BaseEvent.svelte).</summary>
-    private static void DrawEvent(Graphics g, GdiDrawing d, Rectangle r, string title, string timeText,
+    private void DrawEvent(Graphics g, GdiDrawing d, Rectangle r, CalendarEvent ev, string title, string timeText,
         bool startClipped, bool endClipped, string? backgroundColor, string? textColor, double opacity = 1)
     {
         if (r.Width <= 0 || r.Height <= 0) return;
         var fill = Faded(d, d.TryColor(backgroundColor) ?? d.ColorOf(d.Theme.EventBackground), opacity);
         var color = Faded(d, d.TryColor(textColor) ?? d.ColorOf(d.Theme.EventText), opacity);
+        if (RaiseCustomDrawEvent(new EventDrawingEventArgs(g, r, ev, title, timeText, fill, color, false))) return;
         var radius = 3 * d.Scale;
         using (var path = GdiDrawing.RoundedRect(new RectangleF(r.X, r.Y, r.Width, r.Height),
                    startClipped ? 0 : radius, endClipped ? 0 : radius, endClipped ? 0 : radius, startClipped ? 0 : radius))
@@ -612,7 +626,7 @@ public partial class EventCalendarControl : Control
         var eventHeight = (int)layout.Metrics.EventHeight;
         foreach (var e in layout.GetPopupEvents(cell))
         {
-            DrawEvent(g, d, new Rectangle(r.X + pad, y, r.Width - 2 * pad, eventHeight), e.Event.Title, e.TimeText,
+            DrawEvent(g, d, new Rectangle(r.X + pad, y, r.Width - 2 * pad, eventHeight), e.Event, e.Title, e.TimeText,
                 e.StartClipped, e.EndClipped, e.BackgroundColor, e.TextColor);
             y += eventHeight + 1;
         }

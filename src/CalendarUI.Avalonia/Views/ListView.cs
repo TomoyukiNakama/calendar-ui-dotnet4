@@ -48,7 +48,10 @@ public sealed class ListView : Control
         set => _scroll.Offset = new Vector(0, value);
     }
 
-    internal CalendarDrawing Drawing => _drawing ??= new CalendarDrawing(this, _theme);
+    internal CalendarDrawing Drawing => _drawing ??= new CalendarDrawing(this, _theme) { CustomDraw = CustomDraw };
+
+    /// <summary>Set by the EventCalendar: its DrawEvent handlers.</summary>
+    internal Func<EventDrawingEventArgs, bool>? CustomDraw { get; set; }
 
     internal CalendarEngine Engine => _engine;
 
@@ -164,7 +167,7 @@ internal sealed class ListBody : Control
             }
             if (available > 4)
             {
-                context.DrawText(d.Text(row.Event.Title, d.FontSize, available), new Point(x, lineTop));
+                context.DrawText(d.Text(row.Title, d.FontSize, available), new Point(x, lineTop));
             }
         }
 

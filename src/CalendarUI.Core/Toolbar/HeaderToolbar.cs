@@ -28,7 +28,11 @@ public enum ToolbarItemKind
     Next,
     Today,
     View,
+    Custom,
 }
+
+/// <summary>A button of the customButtons option: its text, its action and whether it is shown pressed.</summary>
+public sealed record CustomButton(string Text, Action? Click = null, bool Active = false);
 
 /// <summary>One toolbar item with its current state.</summary>
 public sealed record ToolbarItem(string Name, ToolbarItemKind Kind, string Text, string? ToolTip, bool IsEnabled, bool IsActive);

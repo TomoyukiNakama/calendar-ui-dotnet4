@@ -13,6 +13,7 @@ namespace CalendarUI.Samples.WinForms
         private readonly CheckBox _weekNumbers = new() { Text = "weekNumbers", AutoSize = true };
         private readonly CheckBox _monday = new() { Text = "firstDay = Monday", AutoSize = true };
         private readonly CheckBox _japanese = new() { Text = "ja-JP", AutoSize = true };
+        private readonly CheckBox _dark = new() { Text = "dark", AutoSize = true };
         private readonly Label _datesText = new() { AutoSize = true, ForeColor = Color.DimGray, Margin = new Padding(3, 6, 3, 3) };
 
         public MainForm()
@@ -34,7 +35,7 @@ namespace CalendarUI.Samples.WinForms
             DemoInteraction.Log(_calendar.Engine, text => _datesText.Text = text);
 
             var options = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, Padding = new Padding(0, 12, 0, 0) };
-            options.Controls.AddRange(new Control[] { _dayMaxEvents, _weekNumbers, _monday, _japanese, _datesText });
+            options.Controls.AddRange(new Control[] { _dayMaxEvents, _weekNumbers, _monday, _japanese, _dark, _datesText });
             Controls.Add(_calendar);
             Controls.Add(options);
 
@@ -44,11 +45,12 @@ namespace CalendarUI.Samples.WinForms
             _weekNumbers.Checked = Array.IndexOf(args, "--weekNumbers") >= 0;
             _monday.Checked = Array.IndexOf(args, "--monday") >= 0;
             _japanese.Checked = Array.IndexOf(args, "--ja") >= 0;
+            _dark.Checked = Array.IndexOf(args, "--dark") >= 0;
             foreach (var arg in args)
             {
                 if (arg.StartsWith("--view=", StringComparison.Ordinal)) _calendar.View = arg.Substring(7);
             }
-            foreach (var box in new[] { _dayMaxEvents, _weekNumbers, _monday, _japanese })
+            foreach (var box in new[] { _dayMaxEvents, _weekNumbers, _monday, _japanese, _dark })
             {
                 box.CheckedChanged += (_, _) => ApplyOptions();
             }
@@ -63,6 +65,10 @@ namespace CalendarUI.Samples.WinForms
             _calendar.WeekNumbers = _weekNumbers.Checked;
             _calendar.FirstDay = _monday.Checked ? DayOfWeek.Monday : DayOfWeek.Sunday;
             _calendar.Culture = CultureInfo.GetCultureInfo(_japanese.Checked ? "ja-JP" : "en-US");
+            var theme = _dark.Checked ? CalendarTheme.Dark : CalendarTheme.Light;
+            _calendar.CalendarTheme = theme;
+            BackColor = ColorTranslator.FromHtml(theme.Background);
+            ForeColor = ColorTranslator.FromHtml(theme.Text);
         }
     }
 }

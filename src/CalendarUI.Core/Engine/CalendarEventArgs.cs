@@ -40,3 +40,6 @@ public sealed class EventSourceFailedEventArgs : EventArgs
     public IEventSource Source { get; }
     public Exception Exception { get; }
 }
+
+/// <summary>What the eventContent option gets: the event, its formatted time and the view.</summary>
+public sealed record EventContentInfo(CalendarEvent Event, string TimeText, CalendarView View);

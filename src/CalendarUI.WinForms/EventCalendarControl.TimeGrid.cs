@@ -112,7 +112,7 @@ public partial class EventCalendarControl
             PaintSelection(g, d, layout.AllDaySelection, layout.SelectionColor);
             foreach (var box in layout.AllDayEvents)
             {
-                DrawEvent(g, d, GdiDrawing.ToRectangle(box.Bounds), box.Event.Title, box.TimeText, box.StartClipped,
+                DrawEvent(g, d, GdiDrawing.ToRectangle(box.Bounds), box.Event, box.Title, box.TimeText, box.StartClipped,
                     box.EndClipped, box.BackgroundColor, box.TextColor, OpacityOf(box.IsGhost, box.IsPreview));
             }
         }
@@ -175,12 +175,13 @@ public partial class EventCalendarControl
     }
 
     /// <summary>A timed event: the time on the first line, the title below (events.css .ec-time-grid).</summary>
-    private static void DrawTimedEvent(Graphics g, GdiDrawing d, Rectangle r, TimeGridEventBox box, double opacity = 1)
+    private void DrawTimedEvent(Graphics g, GdiDrawing d, Rectangle r, TimeGridEventBox box, double opacity = 1)
     {
         if (r.Width <= 0 || r.Height <= 0) return;
         var theme = d.Theme;
         var fill = Faded(d, d.TryColor(box.BackgroundColor) ?? d.ColorOf(theme.EventBackground), opacity);
         var color = Faded(d, d.TryColor(box.TextColor) ?? d.ColorOf(theme.EventText), opacity);
+        if (RaiseCustomDrawEvent(new EventDrawingEventArgs(g, r, box.Event, box.Title, box.TimeText, fill, color, true))) return;
         var radius = 3 * d.Scale;
         using (var path = GdiDrawing.RoundedRect(new RectangleF(r.X, r.Y, r.Width, r.Height), radius, radius, radius, radius))
         using (var brush = new SolidBrush(fill))
@@ -208,16 +209,16 @@ public partial class EventCalendarControl
                 GdiDrawing.DrawText(g, box.TimeText, d.SmallFont, new Rectangle(x, y, w, h), color, TextFormatFlags.Left);
                 if (width - w - 4 > 4)
                 {
-                    GdiDrawing.DrawText(g, box.Event.Title, d.SmallFont, new Rectangle(x + w + 4, y, width - w - 4, h), color, TextFormatFlags.Left);
+                    GdiDrawing.DrawText(g, box.Title, d.SmallFont, new Rectangle(x + w + 4, y, width - w - 4, h), color, TextFormatFlags.Left);
                 }
                 return;
             }
             GdiDrawing.DrawText(g, box.TimeText, d.SmallFont, new Rectangle(x, y, width, lineHeight), color, TextFormatFlags.Left);
             y += lineHeight;
         }
-        if (box.Event.Title.Length > 0)
+        if (box.Title.Length > 0)
         {
-            TextRenderer.DrawText(g, box.Event.Title, d.SmallFont, Rectangle.FromLTRB(x, y, x + width, r.Bottom), color,
+            TextRenderer.DrawText(g, box.Title, d.SmallFont, Rectangle.FromLTRB(x, y, x + width, r.Bottom), color,
                 TextFormatFlags.WordBreak | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix |
                 TextFormatFlags.PreserveGraphicsTranslateTransform | TextFormatFlags.PreserveGraphicsClipping);
         }
