@@ -1,0 +1,396 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Media;
+
+namespace CalendarUI.Avalonia.Views;
+
+/// <summary>
+/// The day grid views (dayGridMonth/Week/Day). Lays out with <see cref="DayGridLayout"/> and draws it:
+/// a fixed weekday header, a scrollable body and the "+N more" popup (plugins/day-grid).
+/// </summary>
+public sealed class DayGridView : Control
+{
+    private readonly CalendarEngine _engine;
+    private readonly DayGridHeader _header;
+    private readonly ScrollViewer _scroll;
+    private readonly DayGridBody _body;
+    private readonly DayGridPopup _popup;
+    private CalendarTheme _theme;
+    private CalendarDrawing? _drawing;
+    private Size _laidOutSize;
+
+    internal DayGridView(CalendarEngine engine, CalendarTheme theme)
+    {
+        _engine = engine;
+        _theme = theme;
+        _header = new DayGridHeader(this);
+        _body = new DayGridBody(this);
+        _scroll = new ScrollViewer
+        {
+            Content = _body,
+            HorizontalScrollBarVisibility = global::Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled,
+            VerticalScrollBarVisibility = global::Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
+        };
+        _popup = new DayGridPopup(this) { IsVisible = false };
+        foreach (var child in new Control[] { _header, _scroll, _popup })
+        {
+            VisualChildren.Add(child);
+            LogicalChildren.Add(child);
+        }
+        ClipToBounds = true;
+        Focusable = true;
+    }
+
+    /// <summary>The current layout; null before the first measure.</summary>
+    public DayGridLayout? Layout { get; private set; }
+
+    internal CalendarDrawing Drawing => _drawing ??= new CalendarDrawing(this, _theme);
+
+    internal CalendarEngine Engine => _engine;
+
+    /// <summary>The cell whose "+N more" popup is open.</summary>
+    public DateTime? PopupDate { get; private set; }
+
+    internal void SetTheme(CalendarTheme theme)
+    {
+        _theme = theme;
+        _drawing = null;
+        Refresh();
+    }
+
+    /// <summary>Lay out again after a change of the engine state.</summary>
+    internal void Refresh()
+    {
+        _laidOutSize = default;
+        InvalidateMeasure();
+        _header.InvalidateVisual();
+        _body.InvalidateVisual();
+        _popup.InvalidateVisual();
+    }
+
+    internal void OpenPopup(DayGridCell cell)
+    {
+        PopupDate = cell.Date;
+        _popup.IsVisible = true;
+        InvalidateArrange();
+        _popup.InvalidateVisual();
+    }
+
+    internal void ClosePopup()
+    {
+        if (PopupDate == null) return;
+        PopupDate = null;
+        _popup.IsVisible = false;
+    }
+
+    internal DayGridCell? PopupCell =>
+        PopupDate is { } date ? Layout?.Cells.FirstOrDefault(c => c.Date == date) : null;
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property.Name is "FontSize" or "FontFamily" or "FontWeight" or "FontStyle" or "Foreground")
+        {
+            _drawing = null;
+            Refresh();
+        }
+    }
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        if (e.Key == Key.Escape && PopupDate != null)
+        {
+            ClosePopup();
+            e.Handled = true;
+        }
+    }
+
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        var width = double.IsInfinity(availableSize.Width) ? 800 : availableSize.Width;
+        var height = double.IsInfinity(availableSize.Height) ? 600 : availableSize.Height;
+        EnsureLayout(new Size(width, height));
+        var headerHeight = Drawing.Metrics.HeaderHeight;
+        _header.Measure(new Size(width, headerHeight));
+        _body.InvalidateMeasure();
+        _scroll.Measure(new Size(width, Math.Max(0, height - headerHeight)));
+        _popup.Measure(new Size(width, height));
+        return new Size(width, height);
+    }
+
+    protected override Size ArrangeOverride(Size finalSize)
+    {
+        EnsureLayout(finalSize);
+        var headerHeight = Drawing.Metrics.HeaderHeight;
+        _header.Arrange(new Rect(0, 0, finalSize.Width, headerHeight));
+        _scroll.Arrange(new Rect(0, headerHeight, finalSize.Width, Math.Max(0, finalSize.Height - headerHeight)));
+        _popup.Arrange(PopupBounds(finalSize, headerHeight));
+        return finalSize;
+    }
+
+    private void EnsureLayout(Size size)
+    {
+        if (Layout != null && _laidOutSize == size) return;
+        _laidOutSize = size;
+        var metrics = Drawing.Metrics;
+        Layout = DayGridLayout.Build(_engine, size.Width, Math.Max(0, size.Height - metrics.HeaderHeight), metrics);
+        if (PopupDate != null && PopupCell == null) ClosePopup();
+        _header.InvalidateVisual();
+        _body.InvalidateVisual();
+        _popup.InvalidateVisual();
+    }
+
+    /// <summary>Centered over the day, kept inside the grid (Popup.svelte position()).</summary>
+    private Rect PopupBounds(Size size, double headerHeight)
+    {
+        if (PopupCell is not { } cell || Layout == null) return default;
+        var desired = _popup.DesiredHeight(Layout, cell);
+        var gridTop = headerHeight;
+        var gridHeight = Math.Max(0, size.Height - headerHeight);
+        var width = Math.Min(size.Width, Math.Max(cell.Bounds.Width * 1.1, 220));
+        var height = Math.Min(gridHeight, desired);
+        var cellTop = gridTop + cell.Bounds.Y - _scroll.Offset.Y;
+        var x = cell.Bounds.X + (cell.Bounds.Width - width) / 2;
+        var y = cellTop + (cell.Bounds.Height - height) / 2;
+        x = Math.Max(0, Math.Min(x, size.Width - width));
+        y = Math.Max(gridTop, Math.Min(y, gridTop + gridHeight - height));
+        return new Rect(x, y, width, height);
+    }
+}
+
+/// <summary>The weekday header row.</summary>
+internal sealed class DayGridHeader : Control
+{
+    private readonly DayGridView _view;
+
+    public DayGridHeader(DayGridView view) => _view = view;
+
+    public override void Render(DrawingContext context)
+    {
+        var layout = _view.Layout;
+        if (layout == null) return;
+        var d = _view.Drawing;
+        var theme = d.Theme;
+        context.FillRectangle(d.Brush(theme.Background), new Rect(Bounds.Size));
+        foreach (var cell in layout.HeaderCells)
+        {
+            var r = CalendarDrawing.ToRect(cell.Bounds);
+            if (cell.IsToday) context.FillRectangle(d.Brush(theme.TodayBackground), r);
+            var text = d.Text(cell.Text, d.FontSize, r.Width - 6);
+            context.DrawText(text, new Point(r.X + (r.Width - text.Width) / 2, r.Y + (r.Height - 1 - text.Height) / 2));
+            context.DrawLine(d.BorderPen, new Point(r.X, r.Bottom - 0.5), new Point(r.Right, r.Bottom - 0.5));
+            if (cell != layout.HeaderCells[layout.HeaderCells.Count - 1])
+            {
+                context.DrawLine(d.BorderPen, new Point(r.Right - 0.5, r.Y), new Point(r.Right - 0.5, r.Bottom));
+            }
+        }
+    }
+}
+
+/// <summary>The cells and events; as tall as all rows, inside the scroll viewer.</summary>
+internal sealed class DayGridBody : Control
+{
+    private static readonly Cursor HandCursor = new(StandardCursorType.Hand);
+    private readonly DayGridView _view;
+
+    public DayGridBody(DayGridView view)
+    {
+        _view = view;
+        ClipToBounds = true;
+    }
+
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        var layout = _view.Layout;
+        return layout == null ? default : new Size(layout.Width, layout.BodyHeight);
+    }
+
+    public override void Render(DrawingContext context)
+    {
+        var layout = _view.Layout;
+        if (layout == null) return;
+        var d = _view.Drawing;
+        var theme = d.Theme;
+        var m = layout.Metrics;
+        var pad = m.EventColumnGap;
+
+        // Cells (BaseDay, Day.svelte, days.css)
+        foreach (var cell in layout.Cells)
+        {
+            var r = CalendarDrawing.ToRect(cell.Bounds);
+            var background = cell.IsHighlighted ? theme.HighlightBackground : cell.IsToday ? theme.TodayBackground : theme.Background;
+            context.FillRectangle(d.Brush(background), r);
+            if (!cell.IsLastColumn) context.DrawLine(d.BorderPen, new Point(r.Right - 0.5, r.Y), new Point(r.Right - 0.5, r.Bottom));
+            if (!cell.IsLastRow) context.DrawLine(d.BorderPen, new Point(r.X, r.Bottom - 0.5), new Point(r.Right, r.Bottom - 0.5));
+
+            // Day head: the number on the end side, the week number on the start side
+            var dayText = d.Text(cell.DayText, d.FontSize, r.Width - 2 * pad);
+            using (context.PushOpacity(cell.IsOtherMonth ? theme.OtherMonthOpacity : 1))
+            {
+                context.DrawText(dayText, new Point(r.Right - pad - dayText.Width, r.Y + (m.DayHeadHeight - dayText.Height) / 2));
+            }
+            if (cell.WeekNumberText != null)
+            {
+                var week = d.Text(cell.WeekNumberText, d.SmallFontSize, r.Width / 2, d.Brush(theme.ButtonActiveBorder));
+                context.DrawText(week, new Point(r.X + pad, r.Y + (m.DayHeadHeight - week.Height) / 2));
+            }
+            if (cell.IsDisabled)
+            {
+                using (context.PushOpacity(theme.BackgroundEventOpacity))
+                {
+                    context.FillRectangle(d.Brush(theme.BackgroundEvent), r);
+                }
+            }
+        }
+
+        // Background events
+        foreach (var box in layout.BackgroundEvents)
+        {
+            using (context.PushOpacity(theme.BackgroundEventOpacity))
+            {
+                context.FillRectangle(d.TryBrush(box.BackgroundColor) ?? d.Brush(theme.BackgroundEvent), CalendarDrawing.ToRect(box.Bounds));
+            }
+        }
+
+        // Event bars (BaseEvent.svelte, events.css)
+        foreach (var box in layout.Events)
+        {
+            if (box.IsHidden) continue;
+            DrawEvent(context, d, CalendarDrawing.ToRect(box.Bounds), box.Event.Title, box.TimeText,
+                box.StartClipped, box.EndClipped, box.BackgroundColor, box.TextColor);
+        }
+
+        // "+N more" links
+        foreach (var cell in layout.Cells)
+        {
+            if (cell.MoreLinkBounds is not { } bounds || cell.MoreLinkText == null) continue;
+            var r = CalendarDrawing.ToRect(bounds);
+            var text = d.Text(cell.MoreLinkText, d.SmallFontSize, r.Width);
+            context.DrawText(text, new Point(r.X, r.Y + (r.Height - text.Height) / 2));
+        }
+    }
+
+    /// <summary>An event bar: rounded background, then the time and the title on one line.</summary>
+    internal static void DrawEvent(DrawingContext context, CalendarDrawing d, Rect r, string title, string timeText,
+        bool startClipped, bool endClipped, string? backgroundColor, string? textColor)
+    {
+        if (r.Width <= 0) return;
+        var background = d.TryBrush(backgroundColor) ?? d.Brush(d.Theme.EventBackground);
+        var foreground = d.TryBrush(textColor) ?? d.Brush(d.Theme.EventText);
+        context.DrawRectangle(background, null, new RoundedRect(r, CalendarDrawing.EventCorners(startClipped, endClipped)));
+        using (context.PushClip(r))
+        {
+            var x = r.X + 2;
+            var available = r.Width - 4;
+            if (timeText.Length > 0)
+            {
+                var time = d.Text(timeText, d.SmallFontSize, available, foreground);
+                context.DrawText(time, new Point(x, r.Y + (r.Height - time.Height) / 2));
+                x += time.WidthIncludingTrailingWhitespace + 3;
+                available -= time.WidthIncludingTrailingWhitespace + 3;
+            }
+            if (available > 4 && title.Length > 0)
+            {
+                var text = d.Text(title, d.SmallFontSize, available, foreground);
+                context.DrawText(text, new Point(x, r.Y + (r.Height - text.Height) / 2));
+            }
+        }
+    }
+
+    protected override void OnPointerMoved(PointerEventArgs e)
+    {
+        base.OnPointerMoved(e);
+        var p = e.GetPosition(this);
+        Cursor = MoreLinkAt(p) != null ? HandCursor : Cursor.Default;
+    }
+
+    protected override void OnPointerPressed(PointerPressedEventArgs e)
+    {
+        base.OnPointerPressed(e);
+        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) return;
+        var cell = MoreLinkAt(e.GetPosition(this));
+        if (cell != null)
+        {
+            _view.OpenPopup(cell);
+            _view.Focus();
+            e.Handled = true;
+        }
+        else
+        {
+            _view.ClosePopup();
+        }
+    }
+
+    private DayGridCell? MoreLinkAt(Point p) =>
+        _view.Layout?.Cells.FirstOrDefault(c => c.MoreLinkBounds is { } b && b.Contains(p.X, p.Y));
+}
+
+/// <summary>The list of the events of a day, opened from "+N more" (Popup.svelte, popup.css).</summary>
+internal sealed class DayGridPopup : Control
+{
+    private const double Padding = 6;
+    private readonly DayGridView _view;
+    private Rect _closeBounds;
+
+    public DayGridPopup(DayGridView view)
+    {
+        _view = view;
+        ClipToBounds = true;
+    }
+
+    private double TitleHeight => _view.Drawing.LineHeight + 2 * Padding;
+
+    internal double DesiredHeight(DayGridLayout layout, DayGridCell cell)
+    {
+        var m = layout.Metrics;
+        var count = layout.GetPopupEvents(cell).Count;
+        return TitleHeight + count * (m.EventHeight + 1) + Padding * 2;
+    }
+
+    public override void Render(DrawingContext context)
+    {
+        var layout = _view.Layout;
+        var cell = _view.PopupCell;
+        if (layout == null || cell == null) return;
+        var d = _view.Drawing;
+        var theme = d.Theme;
+        var r = new Rect(Bounds.Size);
+        context.DrawRectangle(d.Brush(theme.PopupBackground), d.BorderPen, new RoundedRect(r.Deflate(0.5), 4),
+            new BoxShadows(new BoxShadow { Blur = 8, OffsetY = 2, Color = Color.FromArgb(40, 0, 0, 0) }));
+
+        // Title and close button
+        var close = d.Text("×", d.FontSize * 1.2, 40);
+        _closeBounds = new Rect(r.Right - Padding - close.Width - 4, 0, close.Width + 8, TitleHeight);
+        context.DrawText(close, new Point(_closeBounds.X + 4, (TitleHeight - close.Height) / 2));
+        var title = d.Text(layout.GetPopupTitle(cell), d.FontSize, _closeBounds.X - 2 * Padding);
+        context.DrawText(title, new Point(Padding, (TitleHeight - title.Height) / 2));
+
+        // Events
+        var y = TitleHeight;
+        using (context.PushClip(new Rect(0, TitleHeight, r.Width, Math.Max(0, r.Height - TitleHeight))))
+        {
+            foreach (var e in layout.GetPopupEvents(cell))
+            {
+                var bar = new Rect(Padding, y, Math.Max(0, r.Width - 2 * Padding), layout.Metrics.EventHeight);
+                DayGridBody.DrawEvent(context, d, bar, e.Event.Title, e.TimeText, e.StartClipped, e.EndClipped,
+                    e.BackgroundColor, e.TextColor);
+                y += layout.Metrics.EventHeight + 1;
+            }
+        }
+    }
+
+    protected override void OnPointerPressed(PointerPressedEventArgs e)
+    {
+        base.OnPointerPressed(e);
+        e.Handled = true;
+        if (_closeBounds.Contains(e.GetPosition(this)))
+        {
+            _view.ClosePopup();
+        }
+    }
+}

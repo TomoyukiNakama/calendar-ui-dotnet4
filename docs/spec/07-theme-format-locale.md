@@ -5,19 +5,20 @@
 ## 1. テーマトークン
 
 両 UI 共通の `CalendarTheme`（Core に定義、色は `#AARRGGBB` 文字列、寸法は DIP）。Avalonia はこれをリソースに展開、WinForms は直接参照。
-参照 CSS の oklch 値を sRGB に変換した近似値を既定とする（実装時に変換して表を確定させる）。
+参照 CSS の oklch 値を sRGB に変換した値を既定とする（`CalendarTheme.Light` / `CalendarTheme.Dark`、P2 で確定。色は `#RRGGBB`）。
 
 | トークン | 参照 CSS 変数 | Light（目安） | Dark（目安） |
 |---|---|---|---|
 | Background | --ec-bg-color | #FFFFFF | #171717 |
 | Border | --ec-border-color (color-300) | #D4D4D4 | #404040 |
 | ButtonBackground / ButtonActiveBackground | --ec-button-*-bg-color | #FFFFFF / #E5E5E5 | #171717 / #262626 |
-| TodayBackground | --ec-today-bg-color | #FEFCE8 付近 | #262626 |
-| HighlightBackground | --ec-highlight-color | #ECFEFF 付近 | #0E3A4A 付近 |
-| EventBackground | --ec-event-bg-color | #51A2FF 付近 | 同左 |
+| TodayBackground | --ec-today-bg-color | #FEFCE8 | #262626 |
+| HighlightBackground | --ec-highlight-color | #ECFEFF | #053345 |
+| EventBackground | --ec-event-bg-color | #51A2FF | 同左 |
 | EventText | --ec-event-text-color | #FFFFFF | #FFFFFF |
 | BgEventColor / BgEventOpacity | --ec-bg-event-* | color-300 / 0.3 | color-300 / 0.5 |
-| NowIndicator | --ec-now-indicator-color | #FB2C36 付近 | 同左 |
+| NowIndicator | --ec-now-indicator-color | #FB2C36 | 同左 |
+| OtherMonthOpacity | days.css（他月の日付） | 0.3 | 0.3 |
 | PopupBackground | --ec-popup-bg-color | = Background | = Background |
 
 寸法トークン: `EventHeight`(dayGrid の 1 イベント行), `EventCornerRadius`, `EventColumnGap`(=.375rem → 6), `SlotHeight` 既定 24,
@@ -39,7 +40,7 @@
 | titleFormat（週/リスト週） | y, M short, d | `Dec 6 – 12, 2026` | `2026年12月6日～12日` |
 | titleFormat（月） | y, M long | `December 2026` | `2026年12月` |
 | titleFormat（日） | y, M long, d | `December 10, 2026` | `2026年12月10日` |
-| dayHeaderFormat（週） | weekday short, M/d | `Thu 12/10` | `12/10(木)` |
+| dayHeaderFormat（週） | weekday short, M/d | `Thu, 12/10` | `12/10(木)` |
 | dayHeaderFormat（月） | weekday short | `Thu` | `木` |
 | dayHeaderFormat（日） | weekday long | `Thursday` | `木曜日` |
 | dayCellFormat | day numeric | `10` | `10日` |
@@ -54,7 +55,8 @@ en-US / ja-JP はゴールデンテストで固定し、その他のカルチャ
 
 - `Culture`（`CultureInfo`）既定は `CultureInfo.CurrentCulture`。`FirstDay` は明示指定がなければ `Culture.DateTimeFormat.FirstDayOfWeek` ではなく
   **参照と同じく Sunday**（参照互換を優先）。
-- 文言リソース（`ButtonText` 既定、`AllDay`, `NoEvents`, `+N more`, `Close`）は .resx で en / ja を同梱:
+- 文言（`ButtonText` 既定、`AllDay`, `NoEvents`, `+N more`, `Close`）は Core の `CalendarTexts` に en / ja の表として内蔵
+  （netstandard2.0 でサテライトアセンブリを増やさないため .resx は使わない）。ja 以外のカルチャは en:
 
 | キー | en | ja |
 |---|---|---|

@@ -14,4 +14,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\CalendarUI.Avalonia\CalendarUI.Avalonia.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\Shared\*.cs" Link="Shared\%(Filename)%(Extension)" />
+  </ItemGroup>
 </Project>

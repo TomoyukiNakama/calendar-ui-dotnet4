@@ -69,7 +69,17 @@ activeRange の各日から `HiddenDays` を除いた列。全日が非表示で
 true のとき、セル高さに収まらないチャンクを隠し、「+N more」リンク（`MoreLinkContent`）を表示。クリックで
 その日のイベント一覧ポップアップ（タイトル=`DayPopoverFormat`、閉じるボタン=`ButtonText.Close`）。
 
-### 4.5 その他の装飾
+### 4.5 P2 実装での確定事項・参照との差
+- 配置は `DayGridLayout.Build(engine, width, viewportHeight, metrics)` が DIP 矩形まで計算する（UI は描画のみ）。
+  寸法は `DayGridMetrics.FromFont(fontSize, lineHeight, smallLineHeight)` で UI のフォントから求める。
+- 段積みで考慮する長いチャンクは「自分より先に置かれたもの」のみ（参照の repositionEvent と同じ結果になる順序で処理）。
+- 行の高さ: dayMaxEvents=false のときは各行の最大 bottom + 余白、ビューポートが余ればすべての行に均等配分して埋める
+  （参照の flex 行と同じ見た目）。足りなければ本体が縦スクロールする。dayMaxEvents=true のときは均等高さ（最小 = 日付行 + フッタ）。
+- dayMaxEvents=true のときはフッタ（「+N more」の行）を常に確保する（参照は CSS で同等）。
+- otherMonth は duration が月単位のビューのみ付与。
+- `EventOrderStrict` は timeline 専用オプションのため後続フェーズ（02 章の表を参照）。
+
+### 4.6 その他の装飾
 今日（today）、`HighlightedDates`、他月日（otherMonth、月ビューのみ）、`Disabled`、曜日クラス（Sun..Sat）。
 背景イベント（`Display=Background`）はセル全体の帯として描画し、段積み対象外。
 
