@@ -162,6 +162,53 @@ public static class CalendarOptionKeys
     /// <summary>Called when the "no events" text is clicked.</summary>
     public static readonly CalendarOption<Action<CalendarView>?> NoEventsClick = new("noEventsClick", null);
 
+    // --- Interaction (plugins/interaction/index.js) ---------------------------------------------------
+
+    /// <summary>Events can be dragged and resized (unless the event or the two options below say otherwise).</summary>
+    public static readonly CalendarOption<bool> Editable = new("editable", false);
+
+    /// <summary>
+    /// Events can be dragged. Null means <see cref="Editable"/> decides (the reference defaults to true, which makes every
+    /// event draggable once its interaction plugin is loaded; here interactions are always present).
+    /// </summary>
+    public static readonly CalendarOption<bool?> EventStartEditable = new("eventStartEditable", null);
+
+    /// <summary>Events can be resized; null means <see cref="Editable"/> decides.</summary>
+    public static readonly CalendarOption<bool?> EventDurationEditable = new("eventDurationEditable", null);
+
+    /// <summary>Events can also be resized from their start.</summary>
+    public static readonly CalendarOption<bool> EventResizableFromStart = new("eventResizableFromStart", false);
+
+    /// <summary>How far the pointer moves before a drag starts (otherwise it is a click).</summary>
+    public static readonly CalendarOption<double> EventDragMinDistance = new("eventDragMinDistance", 5);
+
+    /// <summary>Days and times can be selected by dragging over them.</summary>
+    public static readonly CalendarOption<bool> Selectable = new("selectable", false);
+
+    public static readonly CalendarOption<double> SelectMinDistance = new("selectMinDistance", 5);
+
+    /// <summary>Color of the selection; null means the theme's event color.</summary>
+    public static readonly CalendarOption<string?> SelectBackgroundColor = new("selectBackgroundColor", null);
+
+    /// <summary>The step of drags, resizes and selections in time grids; null means slotDuration.</summary>
+    public static readonly CalendarOption<CalendarDuration?> SnapDuration = new("snapDuration", null);
+
+    /// <summary>Return false to refuse a position while dragging (the preview stays at the last allowed one).</summary>
+    public static readonly CalendarOption<Func<EventChangeEventArgs, bool>?> DragConstraint = new("dragConstraint", null);
+
+    public static readonly CalendarOption<Func<EventChangeEventArgs, bool>?> ResizeConstraint = new("resizeConstraint", null);
+
+    public static readonly CalendarOption<Func<SelectEventArgs, bool>?> SelectConstraint = new("selectConstraint", null);
+
+    /// <summary>A click elsewhere in the calendar clears the selection.</summary>
+    public static readonly CalendarOption<bool> UnselectAuto = new("unselectAuto", true);
+
+    /// <summary>Scroll the view when the pointer is near its edges while dragging.</summary>
+    public static readonly CalendarOption<bool> DragScroll = new("dragScroll", true);
+
+    /// <summary>Show a "pointer" event at the time under the pointer in time grids.</summary>
+    public static readonly CalendarOption<bool> Pointer = new("pointer", false);
+
     // --- Event colors -------------------------------------------------------------------------------
 
     /// <summary>Shorthand for <see cref="EventBackgroundColor"/>. Colors are CSS-like strings ("#RRGGBB", "red").</summary>

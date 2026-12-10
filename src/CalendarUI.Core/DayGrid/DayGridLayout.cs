@@ -107,6 +107,12 @@ public sealed record DayGridEventBox(
 
     /// <summary>Hidden by dayMaxEvents (shown in the "+N more" popup instead).</summary>
     public bool IsHidden { get; init; }
+
+    /// <summary>The event being dragged or resized, drawn faded at its old place (.ec-ghost).</summary>
+    public bool IsGhost { get; init; }
+
+    /// <summary>The preview of a drag or resize, drawn on top (.ec-preview).</summary>
+    public bool IsPreview { get; init; }
 }
 
 /// <summary>An event listed in the "+N more" popup of a day.</summary>
@@ -152,6 +158,12 @@ public sealed class DayGridLayout
 
     /// <summary>All-day background events, drawn behind the regular ones over the whole cell height.</summary>
     public IReadOnlyList<DayGridEventBox> BackgroundEvents { get; private set; } = Array.Empty<DayGridEventBox>();
+
+    /// <summary>The current selection, one rectangle per row (drawn translucent over the cells).</summary>
+    public IReadOnlyList<LayoutRect> Selection { get; private set; } = Array.Empty<LayoutRect>();
+
+    /// <summary>The color of the selection; null means the theme's event color.</summary>
+    public string? SelectionColor { get; private set; }
 
     public IReadOnlyList<double> RowTops { get; private set; } = Array.Empty<double>();
     public IReadOnlyList<double> RowHeights { get; private set; } = Array.Empty<double>();
@@ -327,6 +339,49 @@ public sealed class DayGridLayout
             Math.Max(0, c.Span * colWidth - m.EventColumnGap), c.Height))).ToArray();
         BackgroundEvents = bgChunks.Select(c => ToBox(c,
             new LayoutRect(c.Column * colWidth, rowTops[c.Row], c.Span * colWidth, rowHeights[c.Row]))).ToArray();
+
+        // --- interaction: the preview on top, at the height of the ghost in its row (Event.svelte forceMargin)
+        if (e.InteractionPreview is { } preview)
+        {
+            var boxes = Events.ToList();
+            for (var r = 0; r < Rows; r++)
+            {
+                var chunk = AllDayChunks.Create(preview, grid[r], r, validRange);
+                if (chunk == null) continue;
+                var ghost = chunks.FirstOrDefault(c => c.Row == r && e.IsGhost(c.Event) && !c.Hidden);
+                chunk.Top = ghost?.Top ?? m.DayHeadHeight;
+                chunk.Height = m.EventHeight;
+                boxes.Add(ToBox(chunk, new LayoutRect(chunk.Column * colWidth, rowTops[r] + chunk.Top,
+                    Math.Max(0, chunk.Span * colWidth - m.EventColumnGap), chunk.Height)) with { IsPreview = true });
+            }
+            Events = boxes;
+        }
+        if (e.Selection is { } selection)
+        {
+            SelectionColor = selection.BackgroundColor;
+            var rects = new List<LayoutRect>();
+            for (var r = 0; r < Rows; r++)
+            {
+                var chunk = AllDayChunks.Create(selection, grid[r], r, validRange);
+                if (chunk != null) rects.Add(new LayoutRect(chunk.Column * colWidth, rowTops[r], chunk.Span * colWidth, rowHeights[r]));
+            }
+            Selection = rects;
+        }
+    }
+
+    /// <summary>
+    /// The day under a point of the body; with <paramref name="clamp"/> the point is first moved into the grid
+    /// (an interaction keeps tracking the pointer outside it, Action.svelte findDayEl).
+    /// </summary>
+    public DateHit? HitAt(double x, double y, bool clamp = false)
+    {
+        if (clamp)
+        {
+            x = Math.Max(0, Math.Min(Width - 0.01, x));
+            y = Math.Max(0, Math.Min(BodyHeight - 0.01, y));
+        }
+        var cell = CellAt(x, y);
+        return cell == null ? null : new DateHit(cell.Date, true, cell.IsDisabled);
     }
 
     /// <summary>The events of a day for the "+N more" popup, cut to that day, in the order of the grid (Popup.svelte).</summary>
@@ -358,7 +413,7 @@ public sealed class DayGridLayout
 
     /// <summary>The topmost visible event bar at a point of the body.</summary>
     public DayGridEventBox? EventAt(double x, double y) =>
-        Events.LastOrDefault(c => !c.IsHidden && c.Bounds.Contains(x, y));
+        Events.LastOrDefault(c => !c.IsHidden && !c.IsPreview && !c.IsGhost && c.Bounds.Contains(x, y));
 
     /// <summary>Whether a part of an event is cut at its start or end (BaseEvent.svelte classNames).</summary>
     internal static (bool Start, bool End) Clipping(CalendarEvent ev, DateTime chunkStart, DateTime chunkEnd) =>
@@ -369,7 +424,7 @@ public sealed class DayGridLayout
         var (startClipped, endClipped) = Clipping(c.Event, c.Start, c.End);
         return new DayGridEventBox(c.Event, c.Start, c.End, c.Row, c.Column, c.Span, bounds,
             Engine.FormatEventTime(c.Event, c.Start, c.End), startClipped, endClipped,
-            BackgroundColorOf(c.Event), TextColorOf(c.Event)) { IsHidden = c.Hidden };
+            BackgroundColorOf(c.Event), TextColorOf(c.Event)) { IsHidden = c.Hidden, IsGhost = Engine.IsGhost(c.Event) };
     }
 
     private string? BackgroundColorOf(CalendarEvent ev) => AllDayChunks.BackgroundColorOf(Engine, ev);

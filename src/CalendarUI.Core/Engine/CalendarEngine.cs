@@ -17,7 +17,7 @@ namespace CalendarUI;
 /// <see cref="StateChanged"/> is raised. Call <see cref="Initialize"/> once the host is ready: it raises the
 /// first <see cref="DatesSet"/> and starts loading events. Before that, changes update the state silently.
 /// </remarks>
-public sealed class CalendarEngine
+public sealed partial class CalendarEngine
 {
     private readonly ICalendarClock _clock;
     private List<CalendarEvent> _events = new();
