@@ -10,8 +10,9 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        Calendar.HeaderToolbar = new HeaderToolbar("prev,next today", "title", "dayGridMonth,dayGridWeek,dayGridDay");
+        Calendar.HeaderToolbar = new HeaderToolbar("prev,next today", "title", "dayGridMonth,timeGridWeek,timeGridDay");
         Calendar.Events = DemoData.Events(DateTime.Today);
+        Calendar.Engine.SetOption(CalendarOptionKeys.NowIndicator, true);
         Calendar.DatesSet += (_, e) => DatesText.Text = $"datesSet: {e.StartStr} – {e.EndStr}";
 
         // Command line switches preset the check boxes: --dayMaxEvents --weekNumbers --monday --ja --view=<name>

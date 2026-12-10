@@ -143,5 +143,33 @@ namespace CalendarUI.Avalonia.Tests
             Assert.Single(View(calendar).Layout!.Events);
             window.Close();
         });
+
+        [Fact]
+        public void TimeGridViewScrollsToScrollTime() => Headless.Run(() =>
+        {
+            var (window, calendar) = Show(c =>
+            {
+                c.View = BuiltInViews.TimeGridWeek;
+                c.Engine.SetOption(CalendarOptionKeys.NowIndicator, true);
+                c.Events = new[]
+                {
+                    new EventInput { Id = "a", Title = "A", Start = new DateTime(2026, 12, 10, 9, 0, 0), End = new DateTime(2026, 12, 10, 10, 0, 0) },
+                    new EventInput { Id = "b", Title = "B", Start = new DateTime(2026, 12, 8), End = new DateTime(2026, 12, 10), AllDay = true },
+                };
+            });
+            var view = calendar.GetVisualDescendants().OfType<TimeGridView>().Single();
+            var layout = view.Layout!;
+            Assert.Equal(7, layout.DayColumns.Count);
+            Assert.Single(layout.Events);
+            Assert.Single(layout.AllDayEvents);
+            Assert.NotNull(layout.NowIndicator);
+            Assert.Equal(layout.InitialScrollY, view.ScrollOffset, 3);
+
+            // Back to the month view and again: the day grid comes back
+            calendar.View = BuiltInViews.DayGridMonth;
+            Dispatcher();
+            Assert.Single(calendar.GetVisualDescendants().OfType<DayGridView>());
+            window.Close();
+        });
     }
 }

@@ -25,6 +25,7 @@ internal sealed class CalendarDrawing
         LineHeight = Measure("Ag", FontSize).Height;
         SmallLineHeight = Measure("Ag", SmallFontSize).Height;
         Metrics = DayGridMetrics.FromFont(FontSize, LineHeight, SmallLineHeight);
+        TimeMetrics = TimeGridMetrics.FromFont(FontSize, LineHeight, SmallLineHeight);
         BorderPen = new Pen(Brush(theme.Border), 1);
     }
 
@@ -36,6 +37,7 @@ internal sealed class CalendarDrawing
     public Typeface Typeface { get; }
     public IBrush Foreground { get; }
     public DayGridMetrics Metrics { get; }
+    public TimeGridMetrics TimeMetrics { get; }
     public IPen BorderPen { get; }
 
     /// <summary>A brush for a CSS-like color ("#RRGGBB", "#AARRGGBB", names); null for an invalid color.</summary>
@@ -63,6 +65,15 @@ internal sealed class CalendarDrawing
             Trimming = TextTrimming.CharacterEllipsis,
         };
     }
+
+    /// <summary>Text wrapped to a box, trimmed with an ellipsis when it does not fit.</summary>
+    public FormattedText WrappedText(string text, double size, double maxWidth, double maxHeight, IBrush? brush = null) =>
+        new(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Typeface, size, brush ?? Foreground)
+        {
+            MaxTextWidth = Math.Max(1, maxWidth),
+            MaxTextHeight = Math.Max(1, maxHeight),
+            Trimming = TextTrimming.CharacterEllipsis,
+        };
 
     public static Rect ToRect(LayoutRect r) => new(r.X, r.Y, Math.Max(0, r.Width), Math.Max(0, r.Height));
 

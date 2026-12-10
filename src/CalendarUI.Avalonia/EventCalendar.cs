@@ -48,6 +48,7 @@ public class EventCalendar : TemplatedControl
     private CalendarToolbar? _toolbar;
     private ContentPresenter? _viewHost;
     private DayGridView? _dayGridView;
+    private TimeGridView? _timeGridView;
     private INotifyCollectionChanged? _observedEvents;
     private bool _syncingFromEngine;
 
@@ -134,7 +135,11 @@ public class EventCalendar : TemplatedControl
         else if (p == WeekNumbersProperty) Engine.SetOption(CalendarOptionKeys.WeekNumbers, WeekNumbers);
         else if (p == CultureProperty) Engine.SetOption(CalendarOptionKeys.Culture, Culture);
         else if (p == HeaderToolbarProperty) Engine.SetOption(CalendarOptionKeys.HeaderToolbar, HeaderToolbar);
-        else if (p == CalendarThemeProperty) _dayGridView?.SetTheme(CalendarTheme);
+        else if (p == CalendarThemeProperty)
+        {
+            _dayGridView?.SetTheme(CalendarTheme);
+            _timeGridView?.SetTheme(CalendarTheme);
+        }
     }
 
     private void SetEvents(IEnumerable<EventInput>? events)
@@ -179,8 +184,13 @@ public class EventCalendar : TemplatedControl
                 if (!ReferenceEquals(_viewHost.Content, _dayGridView)) _viewHost.Content = _dayGridView;
                 _dayGridView.Refresh();
                 break;
+            case ViewFamily.TimeGrid:
+                _timeGridView ??= new TimeGridView(Engine, CalendarTheme);
+                if (!ReferenceEquals(_viewHost.Content, _timeGridView)) _viewHost.Content = _timeGridView;
+                _timeGridView.Refresh();
+                break;
             default:
-                // timeGrid (P3) and list (P4) are not implemented yet
+                // list (P4) is not implemented yet
                 _viewHost.Content = new TextBlock
                 {
                     Text = $"{Engine.View.Type}: not implemented yet",

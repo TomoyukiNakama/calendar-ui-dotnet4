@@ -18,7 +18,7 @@ namespace CalendarUI.WinForms;
 [ToolboxItem(true)]
 [DesignerCategory("Code")]
 [DefaultEvent(nameof(DatesSet))]
-public class EventCalendarControl : Control
+public partial class EventCalendarControl : Control
 {
     private readonly VScrollBar _scrollBar;
     private readonly ToolTip _toolTip = new();
@@ -142,13 +142,22 @@ public class EventCalendarControl : Control
         }
     }
 
-    /// <summary>The client area showing the day grid body (layout coordinates are relative to it, plus the scroll offset).</summary>
+    /// <summary>The client area showing the scrolling body of the view (body layout coordinates are relative to it, plus the scroll offset).</summary>
     [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public Rectangle DayGridBodyBounds => _bodyViewport;
+    public Rectangle BodyBounds => _bodyViewport;
 
-    /// <summary>The vertical scroll offset of the day grid body, in pixels.</summary>
+    /// <summary>The vertical scroll offset of the body, in pixels.</summary>
     [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public int DayGridScrollOffset => ScrollY;
+    public int ScrollOffset
+    {
+        get => ScrollY;
+        set
+        {
+            if (!_layoutValid) PerformCalendarLayout();
+            if (!_scrollBar.Visible) return;
+            _scrollBar.Value = Math.Max(0, Math.Min(Math.Max(0, _scrollBar.Maximum - _scrollBar.LargeChange + 1), value));
+        }
+    }
 
     /// <summary>The day whose "+N more" popup is open.</summary>
     [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
@@ -239,12 +248,7 @@ public class EventCalendarControl : Control
                 _bodyViewport.Width -= scrollWidth;
                 _headerBounds.Width -= scrollWidth;
                 layout = CalendarUI.DayGridLayout.Build(Engine, _bodyViewport.Width, _bodyViewport.Height, m);
-                _scrollBar.SetBounds(_bodyViewport.Right, _bodyViewport.Y, scrollWidth, _bodyViewport.Height);
-                _scrollBar.Maximum = (int)Math.Ceiling(layout.BodyHeight);
-                _scrollBar.LargeChange = Math.Max(1, _bodyViewport.Height);
-                _scrollBar.SmallChange = Math.Max(1, (int)m.EventHeight);
-                _scrollBar.Value = Math.Min(_scrollBar.Value, Math.Max(0, _scrollBar.Maximum - _scrollBar.LargeChange + 1));
-                _scrollBar.Visible = true;
+                ShowScrollBar(layout.BodyHeight, (int)m.EventHeight);
             }
             else
             {
@@ -253,10 +257,15 @@ public class EventCalendarControl : Control
             }
             DayGridLayout = layout;
         }
+        else if (Engine.ViewDefinition.Family == ViewFamily.TimeGrid && _viewBounds.Width > 2 && _viewBounds.Height > 2)
+        {
+            LayoutTimeGrid(d, Rectangle.Inflate(_viewBounds, -1, -1));
+        }
         else
         {
             _scrollBar.Visible = false;
         }
+        if (Engine.ViewDefinition.Family != ViewFamily.TimeGrid) TimeGridLayout = null;
 
         if (_popupDate != null && PopupCell == null) _popupDate = null;
         LayoutPopup(d);
@@ -264,6 +273,17 @@ public class EventCalendarControl : Control
     }
 
     private int ScrollY => _scrollBar.Visible ? _scrollBar.Value : 0;
+
+    /// <summary>Show the scroll bar at the end of the body viewport for a body of the given height.</summary>
+    private void ShowScrollBar(double bodyHeight, int smallChange)
+    {
+        _scrollBar.SetBounds(_bodyViewport.Right, _bodyViewport.Y, SystemInformation.VerticalScrollBarWidth, _bodyViewport.Height);
+        _scrollBar.Maximum = (int)Math.Ceiling(bodyHeight);
+        _scrollBar.LargeChange = Math.Max(1, _bodyViewport.Height);
+        _scrollBar.SmallChange = Math.Max(1, smallChange);
+        _scrollBar.Value = Math.Min(_scrollBar.Value, Math.Max(0, _scrollBar.Maximum - _scrollBar.LargeChange + 1));
+        _scrollBar.Visible = true;
+    }
 
     // ---------------------------------------------------------------------------------------------
     // Toolbar (Toolbar.svelte, toolbar.css)
@@ -399,6 +419,10 @@ public class EventCalendarControl : Control
             PaintBody(g, d, layout);
             g.Restore(state);
             PaintPopup(g, d, layout);
+        }
+        else if (TimeGridLayout is { } timeLayout)
+        {
+            PaintTimeGrid(g, d, timeLayout);
         }
         else if (_viewBounds.Height > 0)
         {
@@ -683,6 +707,7 @@ public class EventCalendarControl : Control
         if (disposing)
         {
             _toolTip.Dispose();
+            _nowTimer.Dispose();
             if (_observedEvents != null) _observedEvents.CollectionChanged -= OnEventsCollectionChanged;
         }
         base.Dispose(disposing);

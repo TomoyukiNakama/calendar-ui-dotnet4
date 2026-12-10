@@ -18,10 +18,15 @@ cal.EventClick += (s, e) => MessageBox.Show(e.Event.Title);
 
 ### 1.1 P2 時点の実装
 - プロパティ `CalendarEvents`, `View`, `FirstDay`, `DayMaxEvents`, `WeekNumbers`, `Culture`, `HeaderToolbar`, `CalendarTheme`、
-  読み取り専用 `DayGridLayout`, `DayGridBodyBounds`, `DayGridScrollOffset`, `PopupDate`。
+  読み取り専用 `DayGridLayout`, `BodyBounds`, `ScrollOffset`, `PopupDate`。
 - メソッド `OpenPopup(date)`, `ClosePopup()`, `ClickToolbarItem(name)`, `PerformCalendarLayout()`。通知 `DatesSet`。
 - 「+N more」ポップアップは `ToolStripDropDown` ではなくコントロール内にオーナードロー（Avalonia と同じ配置規則。
   外側クリック / × / Escape で閉じる）。dayGrid でも行が収まらなければ `VScrollBar` を表示。
+
+- P3: `TimeGridLayout` プロパティ、`ScrollOffset` は設定も可。時間グリッドの描画は `EventCalendarControl.TimeGrid.cs`（partial）。
+  nowIndicator は `System.Windows.Forms.Timer`（30 秒）で再レイアウト。
+- `TextRenderer` は `PreserveGraphicsClipping` 時に `TranslateTransform` 後の `IntersectClip` を正しく扱えないため、
+  平行移動後にクリップを足さない（文字は描画矩形で切れる）。
 
 ## 2. 描画方式
 

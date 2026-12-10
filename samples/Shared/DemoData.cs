@@ -18,6 +18,9 @@ internal static class DemoData
             Timed("review", "Design review", today.AddHours(13).AddMinutes(30), 90, "#6C5CE7"),
             Timed("lunch", "Lunch with Sam", today.AddDays(1).AddHours(12), 60, "#FDCB6E", "#2D3436"),
             Timed("late", "Release (overnight)", today.AddDays(2).AddHours(22), 240, "#D63031"),
+            Timed("pair1", "Pairing", today.AddDays(-1).AddHours(10), 120, "#0984E3"),
+            Timed("pair2", "Interview", today.AddDays(-1).AddHours(10).AddMinutes(30), 60, "#00B894"),
+            Timed("pair3", "Coffee", today.AddDays(-1).AddHours(11), 30, "#E17055"),
             new EventInput
             {
                 Id = "focus", Title = "Focus week", Start = monday.AddDays(14), End = monday.AddDays(19),
