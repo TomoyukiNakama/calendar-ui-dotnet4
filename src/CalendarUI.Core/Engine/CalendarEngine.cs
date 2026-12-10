@@ -269,6 +269,7 @@ public sealed class CalendarEngine
             }
             _ = LoadEvents();
             FilteredEvents = FilterEvents();
+            Toolbar = BuildToolbar();
         }
         finally
         {
@@ -285,10 +286,39 @@ public sealed class CalendarEngine
         _viewName = viewName;
         Date = ResolveOption(CalendarOptionKeys.Date, viewName) ?? Today;
 
-        // storage/derived.js currentRange
-        var duration = ResolveOption(CalendarOptionKeys.Duration, viewName);
-        var firstDay = ResolveOption(CalendarOptionKeys.FirstDay, viewName);
-        var start = Date;
+        var ranges = ComputeRangesFor(Date);
+        CurrentRange = ranges.Current;
+        ActiveRange = ranges.Active;
+        if (ranges.Dates.Count == 0)
+        {
+            var hiddenDays = GetOption(CalendarOptionKeys.HiddenDays);
+            if (hiddenDays.Count > 0 && hiddenDays.Count < 7)
+            {
+                // Every day of the range is hidden: move the date to the next visible day
+                var date = ranges.Active.End.Date;
+                while (DateMath.Contains(hiddenDays, date.DayOfWeek))
+                {
+                    date = date.AddDays(1);
+                }
+                SetOption(CalendarOptionKeys.Date, date);  // recomputes again (see Recompute)
+            }
+        }
+        ViewDates = ranges.Dates;
+
+        var title = GetOption(CalendarOptionKeys.TitleFormat)
+            .FormatRange(CurrentRange.Start, CurrentRange.End.AddDays(-1), Culture);
+        View = new CalendarView(viewName, title, CurrentRange.Start, CurrentRange.End, ActiveRange.Start, ActiveRange.End);
+    }
+
+    /// <summary>
+    /// The ranges and view dates of the current view for a date, without changing any state
+    /// (storage/derived.js currentRange, activeRange and viewDates).
+    /// </summary>
+    private (DateRange Current, DateRange Active, IReadOnlyList<DateTime> Dates) ComputeRangesFor(DateTime date)
+    {
+        var duration = GetOption(CalendarOptionKeys.Duration);
+        var firstDay = GetOption(CalendarOptionKeys.FirstDay);
+        var start = date;
         if (duration.Years != 0)
         {
             start = new DateTime(start.Year, 1, 1);
@@ -301,36 +331,19 @@ public sealed class CalendarEngine
         {
             start = DateMath.PrevClosestDay(start, firstDay);
         }
-        CurrentRange = new DateRange(start, DateMath.AddDuration(start, duration));
+        var current = new DateRange(start, DateMath.AddDuration(start, duration));
+        var active = ViewDefinition.ActiveRange?.Invoke(this, current) ?? current;
 
-        // activeRange
-        ActiveRange = ViewDefinition.ActiveRange?.Invoke(this, CurrentRange) ?? CurrentRange;
-
-        // viewDates
-        var hiddenDays = ResolveOption(CalendarOptionKeys.HiddenDays, viewName);
+        var hiddenDays = GetOption(CalendarOptionKeys.HiddenDays);
         var dates = new List<DateTime>();
-        var date = ActiveRange.Start.Date;
-        var end = ActiveRange.End.Date;
-        for (; date < end; date = date.AddDays(1))
+        for (var d = active.Start.Date; d < active.End.Date; d = d.AddDays(1))
         {
-            if (!DateMath.Contains(hiddenDays, date.DayOfWeek))
+            if (!DateMath.Contains(hiddenDays, d.DayOfWeek))
             {
-                dates.Add(date);
+                dates.Add(d);
             }
         }
-        if (dates.Count == 0 && hiddenDays.Count > 0 && hiddenDays.Count < 7)
-        {
-            // Every day of the range is hidden: move the date to the next visible day
-            while (DateMath.Contains(hiddenDays, date.DayOfWeek))
-            {
-                date = date.AddDays(1);
-            }
-            SetOption(CalendarOptionKeys.Date, date);  // recomputes again (see Recompute)
-        }
-        ViewDates = dates;
-
-        // The title is formatted in P2 (titleFormat)
-        View = new CalendarView(viewName, "", CurrentRange.Start, CurrentRange.End, ActiveRange.Start, ActiveRange.End);
+        return (current, active, dates);
     }
 
     private ViewDefinition ResolveDefinition(string viewName)
@@ -392,6 +405,130 @@ public sealed class CalendarEngine
             ? result.OrderBy(e => e, Comparer<CalendarEvent>.Create(order))
             : result.OrderBy(e => e.Start).ThenBy(e => e.AllDay ? 0 : 1);
         return result.ToArray();
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // Texts and toolbar
+    // ---------------------------------------------------------------------------------------------
+
+    /// <summary>The culture of texts and formats (the locale option, or the current culture).</summary>
+    public System.Globalization.CultureInfo Culture =>
+        GetOption(CalendarOptionKeys.Culture) ?? System.Globalization.CultureInfo.CurrentCulture;
+
+    /// <summary>
+    /// The text of a toolbar button: the user's ButtonText of the current view, then the global one, then
+    /// the built-in text. View names give the period of that view ("Month"), prev/next the tooltip of the
+    /// current view's period ("Previous month").
+    /// </summary>
+    public string GetButtonText(string name)
+    {
+        if (Options.Views.TryGet(_viewName, out var view) && view.TryGet(CalendarOptionKeys.ButtonText, out var texts) &&
+            texts.TryGetValue(name, out var text))
+        {
+            return text;
+        }
+        if (Options.TryGet(CalendarOptionKeys.ButtonText, out texts) && texts.TryGetValue(name, out text))
+        {
+            return text;
+        }
+        var culture = Culture;
+        if (name is CalendarTexts.Prev or CalendarTexts.Next)
+        {
+            return CalendarTexts.Get(name + "." + CalendarTexts.PeriodOf(GetOption(CalendarOptionKeys.Duration)), culture);
+        }
+        if (TryGetViewDuration(name, out var duration))
+        {
+            return CalendarTexts.Get(CalendarTexts.PeriodOf(duration), culture);
+        }
+        return CalendarTexts.Get(name, culture);
+    }
+
+    /// <summary>The toolbar items and their state (Toolbar.svelte, Buttons.svelte).</summary>
+    public ToolbarModel Toolbar { get; private set; } = new(Array.Empty<ToolbarGroup>(), Array.Empty<ToolbarGroup>(), Array.Empty<ToolbarGroup>());
+
+    /// <summary>Run the action of a toolbar item: navigate or switch the view.</summary>
+    public void InvokeToolbarItem(ToolbarItem item)
+    {
+        if (item is null) throw new ArgumentNullException(nameof(item));
+        if (!item.IsEnabled) return;
+        switch (item.Kind)
+        {
+            case ToolbarItemKind.Prev: Prev(); break;
+            case ToolbarItemKind.Next: Next(); break;
+            case ToolbarItemKind.Today: GotoToday(); break;
+            case ToolbarItemKind.View: SetOption(CalendarOptionKeys.View, item.Name); break;
+        }
+    }
+
+    private ToolbarModel BuildToolbar()
+    {
+        var toolbar = GetOption(CalendarOptionKeys.HeaderToolbar) ?? HeaderToolbar.None;
+        var validRange = GetOption(CalendarOptionKeys.ValidRange);
+        var hiddenDays = GetOption(CalendarOptionKeys.HiddenDays);
+
+        // A navigation is disabled when all the days it would show are outside validRange
+        bool AllOutside(DateTime date) => ComputeRangesFor(date).Dates.All(validRange.IsOutside);
+
+        ToolbarItem? Item(string name)
+        {
+            switch (name)
+            {
+                case "title":
+                    return new ToolbarItem(name, ToolbarItemKind.Title, View.Title, null, true, false);
+                case CalendarTexts.Prev:
+                    return new ToolbarItem(name, ToolbarItemKind.Prev, "‹", GetButtonText(name), !validRange.Start.HasValue ||
+                        !AllOutside(DateMath.PrevDate(Date, Increment, hiddenDays)), false);
+                case CalendarTexts.Next:
+                    return new ToolbarItem(name, ToolbarItemKind.Next, "›", GetButtonText(name), !validRange.End.HasValue ||
+                        !AllOutside(DateMath.NextDate(Date, Increment, hiddenDays)), false);
+                case CalendarTexts.Today:
+                {
+                    var today = Today;
+                    var enabled = !(today >= CurrentRange.Start && today < CurrentRange.End);
+                    if (enabled && (validRange.Start.HasValue || validRange.End.HasValue))
+                    {
+                        enabled = !AllOutside(today);
+                    }
+                    return new ToolbarItem(name, ToolbarItemKind.Today, GetButtonText(name), null, enabled, false);
+                }
+                default:
+                    // A view button; unknown names are skipped (custom buttons come in P6)
+                    return IsKnownView(name)
+                        ? new ToolbarItem(name, ToolbarItemKind.View, GetButtonText(name), null, true, name == _viewName)
+                        : null;
+            }
+        }
+
+        IReadOnlyList<ToolbarGroup> Section(string text) => HeaderToolbar.Parse(text)
+            .Select(group => group.Select(Item).Where(i => i != null).Select(i => i!).ToArray())
+            .Where(items => items.Length > 0)
+            .Select(items => new ToolbarGroup(items))
+            .ToArray();
+
+        return new ToolbarModel(Section(toolbar.Start), Section(toolbar.Center), Section(toolbar.End));
+    }
+
+    private bool IsKnownView(string name) =>
+        BuiltInViews.TryGet(name, out _) || (Options.Views.TryGet(name, out var v) && v.Type != null);
+
+    private bool TryGetViewDuration(string viewName, out CalendarDuration duration)
+    {
+        duration = default;
+        if (!IsKnownView(viewName)) return false;
+        duration = ResolveOption(CalendarOptionKeys.Duration, viewName);
+        return true;
+    }
+
+    /// <summary>The time text of an event part (lib/events.js createEventTimeText): empty for all-day events.</summary>
+    public string FormatEventTime(CalendarEvent @event, DateTime chunkStart, DateTime chunkEnd)
+    {
+        if (@event.AllDay) return "";
+        var format = GetOption(CalendarOptionKeys.EventTimeFormat);
+        var showEnd = GetOption(CalendarOptionKeys.DisplayEventEnd) && @event.Display != EventDisplay.Pointer &&
+                      chunkStart != chunkEnd;
+        return showEnd
+            ? format.FormatRange(chunkStart, chunkEnd, Culture)
+            : format.Format(chunkStart, Culture);
     }
 
     // ---------------------------------------------------------------------------------------------

@@ -65,20 +65,36 @@ public static class BuiltInViews
         }
 
         // plugins/day-grid/index.js
-        void NoEventEnd(OptionSet o) => o.Set(CalendarOptionKeys.DisplayEventEnd, false);
-        Add(DayGridMonth, ViewFamily.DayGrid, CalendarDuration.FromMonths(1), NoEventEnd, MonthActiveRange);
-        Add(DayGridWeek, ViewFamily.DayGrid, CalendarDuration.FromWeeks(1), NoEventEnd);
-        Add(DayGridDay, ViewFamily.DayGrid, CalendarDuration.FromDays(1), NoEventEnd);
+        Add(DayGridMonth, ViewFamily.DayGrid, CalendarDuration.FromMonths(1), o =>
+        {
+            o.Set(CalendarOptionKeys.DisplayEventEnd, false);
+            o.Set(CalendarOptionKeys.DayHeaderFormat, DateFormat.WeekdayShort);
+            o.Set(CalendarOptionKeys.TitleFormat, DateFormat.YearMonth);
+        }, MonthActiveRange);
+        Add(DayGridWeek, ViewFamily.DayGrid, CalendarDuration.FromWeeks(1),
+            o => o.Set(CalendarOptionKeys.DisplayEventEnd, false));
+        Add(DayGridDay, ViewFamily.DayGrid, CalendarDuration.FromDays(1), o =>
+        {
+            o.Set(CalendarOptionKeys.DisplayEventEnd, false);
+            o.Set(CalendarOptionKeys.DayHeaderFormat, DateFormat.WeekdayLong);
+        });
 
         // plugins/time-grid/index.js (slotMaxTime > 24h widening is added with the slot options in P3)
         Add(TimeGridWeek, ViewFamily.TimeGrid, CalendarDuration.FromWeeks(1));
-        Add(TimeGridDay, ViewFamily.TimeGrid, CalendarDuration.FromDays(1));
+        Add(TimeGridDay, ViewFamily.TimeGrid, CalendarDuration.FromDays(1), o =>
+        {
+            o.Set(CalendarOptionKeys.DayHeaderFormat, DateFormat.WeekdayLong);
+            o.Set(CalendarOptionKeys.TitleFormat, DateFormat.LongDate);
+        });
 
         // plugins/list/index.js
-        Add(ListDay, ViewFamily.List, CalendarDuration.FromDays(1));
+        Add(ListDay, ViewFamily.List, CalendarDuration.FromDays(1),
+            o => o.Set(CalendarOptionKeys.TitleFormat, DateFormat.LongDate));
         Add(ListWeek, ViewFamily.List, CalendarDuration.FromWeeks(1));
-        Add(ListMonth, ViewFamily.List, CalendarDuration.FromMonths(1));
-        Add(ListYear, ViewFamily.List, CalendarDuration.FromYears(1));
+        Add(ListMonth, ViewFamily.List, CalendarDuration.FromMonths(1),
+            o => o.Set(CalendarOptionKeys.TitleFormat, DateFormat.YearMonth));
+        Add(ListYear, ViewFamily.List, CalendarDuration.FromYears(1),
+            o => o.Set(CalendarOptionKeys.TitleFormat, DateFormat.Year));
 
         return result;
     }

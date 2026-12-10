@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 
 namespace CalendarUI;
@@ -26,6 +27,8 @@ public sealed class EventFilterInfo
 /// </summary>
 public static class CalendarOptionKeys
 {
+    private static readonly IReadOnlyDictionary<string, string> EmptyTexts = new Dictionary<string, string>();
+
     // --- Date and range -------------------------------------------------------------------------
 
     /// <summary>The current date; null means today. Set to midnight.</summary>
@@ -61,6 +64,60 @@ public static class CalendarOptionKeys
 
     /// <summary>Whether the end time of events is displayed. Day grid views turn it off.</summary>
     public static readonly CalendarOption<bool> DisplayEventEnd = new("displayEventEnd", true);
+
+    // --- Locale and formats -------------------------------------------------------------------------
+
+    /// <summary>The culture of texts and date formats (reference locale); null means the current culture.</summary>
+    public static readonly CalendarOption<CultureInfo?> Culture = new("locale", null);
+
+    /// <summary>The view title, formatted as a range over the current range (end inclusive).</summary>
+    public static readonly CalendarOption<DateFormat> TitleFormat = new("titleFormat", DateFormat.MediumDateRange);
+
+    public static readonly CalendarOption<DateFormat> DayHeaderFormat =
+        new("dayHeaderFormat", DateFormat.WeekdayShortMonthDay);
+
+    /// <summary>The date in the cells of day grid views.</summary>
+    public static readonly CalendarOption<DateFormat> DayCellFormat = new("dayCellFormat", DateFormat.DayNumber);
+
+    /// <summary>The title of the "+N more" popup.</summary>
+    public static readonly CalendarOption<DateFormat> DayPopoverFormat = new("dayPopoverFormat", DateFormat.LongDate);
+
+    /// <summary>The time of events; formatted as a range when the end is displayed.</summary>
+    public static readonly CalendarOption<DateFormat> EventTimeFormat = new("eventTimeFormat", DateFormat.Time);
+
+    // --- Toolbar ------------------------------------------------------------------------------------
+
+    /// <summary>Items separated by spaces, buttons grouped by commas: "title", "today prev,next", view names.</summary>
+    public static readonly CalendarOption<HeaderToolbar> HeaderToolbar = new("headerToolbar", CalendarUI.HeaderToolbar.Default);
+
+    /// <summary>Texts of the toolbar buttons by name (today, prev, next, close, view names). Merged over the built-in texts.</summary>
+    public static readonly CalendarOption<IReadOnlyDictionary<string, string>> ButtonText =
+        new("buttonText", EmptyTexts, t => t ?? EmptyTexts);
+
+    // --- Day grid -----------------------------------------------------------------------------------
+
+    /// <summary>Limit the events of a day to those that fit into the cell; the rest go under "+N more".</summary>
+    public static readonly CalendarOption<bool> DayMaxEvents = new("dayMaxEvents", false);
+
+    /// <summary>Vertical gap between events in day grids, in DIP.</summary>
+    public static readonly CalendarOption<double> EventGap = new("eventGap", 1);
+
+    public static readonly CalendarOption<bool> WeekNumbers = new("weekNumbers", false);
+
+    /// <summary>Text of the week number from (week, date); null means "W" and two digits.</summary>
+    public static readonly CalendarOption<Func<int, DateTime, string>?> WeekNumberContent = new("weekNumberContent", null);
+
+    /// <summary>Text of the "+N more" link from the number of hidden events; null means the built-in text.</summary>
+    public static readonly CalendarOption<Func<int, string>?> MoreLinkContent = new("moreLinkContent", null);
+
+    // --- Event colors -------------------------------------------------------------------------------
+
+    /// <summary>Shorthand for <see cref="EventBackgroundColor"/>. Colors are CSS-like strings ("#RRGGBB", "red").</summary>
+    public static readonly CalendarOption<string?> EventColor = new("eventColor", null);
+
+    public static readonly CalendarOption<string?> EventBackgroundColor = new("eventBackgroundColor", null);
+
+    public static readonly CalendarOption<string?> EventTextColor = new("eventTextColor", null);
 
     // --- Events -------------------------------------------------------------------------------------
 
