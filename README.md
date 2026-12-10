@@ -11,6 +11,44 @@ API と見た目は [EventCalendar](https://github.com/vkurko/calendar)（vkurko
 
 ビュー: `dayGridMonth` / `dayGridWeek` / `dayGridDay`、`timeGridWeek` / `timeGridDay`、`listDay` / `listWeek` / `listMonth` / `listYear`。
 
+## インストール
+
+パッケージは nuget.org には公開していません。
+[GitHub の Releases](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/releases) から入手してください。
+
+1. 最新リリースの Assets から、使う UI 用のパッケージと `CalendarUI.Core` の `.nupkg` をダウンロードし、同じフォルダーに置きます
+   （例 `C:\packages\CalendarUI`）。Avalonia 版・WinForms 版は Core を必要とします。`.snupkg` はデバッグ用のシンボルで、なくても動きます。
+2. そのフォルダーをパッケージ ソースとして登録し、パッケージを追加します。
+
+   **dotnet CLI（SDK スタイルの csproj）**
+
+   ```
+   dotnet nuget add source C:\packages\CalendarUI --name CalendarUI
+   dotnet add package CalendarUI.WinForms --version 1.1.0     # Avalonia なら CalendarUI.Avalonia
+   ```
+
+   **Visual Studio（packages.config を含む従来の .NET Framework プロジェクト）**
+
+   「ツール」→「オプション」→「NuGet パッケージ マネージャー」→「パッケージ ソース」でフォルダーを追加します。
+   次に「NuGet パッケージの管理」でそのソースを選び、`CalendarUI.WinForms` または `CalendarUI.Avalonia` をインストールします。
+
+   リポジトリで共有する場合は、ソリューションの横に `nuget.config` を置く方法もあります。
+
+   ```xml
+   <configuration>
+     <packageSources>
+       <add key="CalendarUI" value="packages/CalendarUI" />
+     </packageSources>
+   </configuration>
+   ```
+
+- 対象は .NET Framework 4.8 のプロジェクトです（Core は netstandard2.0）。
+- Avalonia 版は Avalonia **11.3.x** が必要です（12 以降は .NET Framework に対応していないため、依存範囲を 12 未満にしています）。
+- WinForms 版はインストール後にビルドすると、ツールボックスに `EventCalendarControl` が出ます（「UI デザイナー」節）。
+
+ソースからビルドする場合は、リポジトリを clone して `./build.ps1 -Configuration Release -Pack` を実行します。
+`artifacts/` に同じパッケージができます（「ビルド」節）。
+
 ## はじめかた
 
 ### Avalonia
