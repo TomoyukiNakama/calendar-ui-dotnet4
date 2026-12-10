@@ -22,8 +22,8 @@ UI スレッド上でテストコードを実行する。`xunit.runner.json` で
 
 | 参照 | 移植先 | フェーズ |
 |---|---|---|
-| `date.test.js` | `DateMathTests`, `DurationTests` | P1 |
-| `events.test.js` | `EventNormalizationTests`, `ChunkTests` | P1–P3 |
+| `date.test.js` | `DateMathTests`, `DurationTests`（壁時計部分のみ。オフセット/IANA/DST の経路は後続のタイムゾーン対応で移植） | P1 ✅ |
+| `events.test.js` | `EventNormalizationTests`（✅ P1）, `ChunkTests`（P2–P3） | P1–P3 |
 | `interaction.test.js` | `InteractionTests` | P5 |
 | `timeline-layout.test.js`, `zones/*` | — | 後続 |
 

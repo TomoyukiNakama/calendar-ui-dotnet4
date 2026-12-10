@@ -44,7 +44,9 @@ public sealed class EventInput               // 参照 Calendar.EventInput（利
 
 正規化規則（`lib/events.js` `createEvents` と同一）:
 - `Id` 省略時は `"{generated-N}"`。
-- `AllDay` 省略時は「Start と End（あれば）がいずれも 00:00:00」なら true。
+- `AllDay` 省略時は **false**（参照で JS `Date` を渡した場合と同じ。0 時ちょうどでも終日にはならない）。
+  参照の「日付のみの文字列（10 文字以下）なら終日」という推定は `EventInput.FromIso("2026-11-03")` で再現する。
+- `Start` が null の入力はスキップする（`AddEvent` は null を返す）。
 - `End` 省略時は `Start` と同じ。終日イベントは Start/End を 0 時に丸め、丸めで値が変わった場合または End==Start の場合は End に 1 日加算。
 - `BackgroundColor ??= Color`。
 
@@ -62,7 +64,10 @@ public sealed class EventInput               // 参照 Calendar.EventInput（利
 - `CalendarOptions`（グローバル）と `ViewOptions`（ビュー別、`Type` でベースビュー指定によるカスタムビュー作成可）は
   **疎な値ストア**（設定されたキーだけ持つ）として実装し、未設定と既定値を区別する。
   - 実装: `CalendarOption<T>` 記述子（名前・既定値・パーサ）を静的に定義し、プロパティはその型付きラッパー。
-- `SetOption(key, value)` は全ビューの利用者値を更新、`ResetOption(key)` で既定値（ビューごとに異なり得る）に戻す。
+- `engine.SetOption(key, value)` は参照と同じく全ビューに適用する（ビュー別の利用者値は破棄）。`ResetOption(key)` で既定値
+  （ビューごとに異なり得る）に戻す。`engine.Options.X = v` はグローバル層だけを変更し、ビュー別の利用者値が残っていればそちらが優先。
+- 値は遅延解決（現在のビュー名で 4 層を順に引く）なので、リセットは「その層から値を消す」だけで済む。
+- `View` はグローバルのみ（参照もビュー別オプションから `view` を除去する）。未知のビュー名は `InvalidOperationException`。
 - 特殊オプション `ButtonText`, `CustomButtons`, `Icons`, `Theme` は既定値を受け取って変換する関数も受け付ける
   （`Func<ButtonTextMap, ButtonTextMap>` オーバーロード）。
 - ビュー切替（`View` 変更）時は、そのビューの解決済みオプションを適用し直す。
@@ -72,6 +77,7 @@ public sealed class EventInput               // 参照 Calendar.EventInput（利
 | 参照 | C# | v1.0 |
 |---|---|---|
 | `getOption(name)` / `setOption(name, value?)` / `setOptions(obj)` | `GetOption<T>(CalendarOption<T>)` / `SetOption` / `ResetOption` / `SetOptions(Action<CalendarOptions>)` ＋型付きプロパティ | ○ |
+| — | `Batch(Action)`（複数変更を 1 回の再計算にまとめる） | ○（追加） |
 | `addEvent(e)` | `CalendarEvent? AddEvent(EventInput)` | ○ |
 | `getEventById(id)` | `CalendarEvent? GetEventById(string)` | ○ |
 | `getEvents()` | `IReadOnlyList<CalendarEvent> GetEvents()` | ○ |
@@ -84,7 +90,8 @@ public sealed class EventInput               // 参照 Calendar.EventInput（利
 | `gotoDate(date)` | `void GotoDate(DateTime? date = null)`（null=今日） | ○ |
 | `next()` / `prev()` | `Next()` / `Prev()` | ○ |
 | `unselect()` | `Unselect()` | ○ |
-| — | `Today()`（ツールバー today と同じ） | ○（追加） |
+| — | `GotoToday()`（ツールバー today と同じ。`Today` は今日の日付プロパティ） | ○（追加） |
+| — | `Initialize()`（ホスト準備完了時に 1 回。初回 `DatesSet` とイベント取得を開始） | ○（追加） |
 
 イベントソース: `EventSources` は `IList<IEventSource>`。`IEventSource.FetchAsync(FetchInfo, CancellationToken)`
 → `Task<IEnumerable<EventInput>>`。`DelegateEventSource` を同梱。`LazyFetching=true` なら既取得範囲内のナビゲーションで再取得しない。
@@ -108,6 +115,8 @@ public sealed class EventInput               // 参照 Calendar.EventInput（利
 | `select` / `unselect` | `Select`（Start, End, AllDay, View）/ `Unselected` | ○ |
 | `noEventsClick` | `NoEventsClick` | ○ |
 | `loading` | `Loading`（IsLoading） | ○ |
+| — | `StateChanged`（派生状態の再計算後。UI の再描画契機） | ○（追加） |
+| — | `EventSourceFailed`（Source, Exception。参照は失敗を黙って無視する） | ○（追加） |
 | `resourceExpand`, `resourceLabelDidMount` | — | 後続 |
 
 ## 6. オプション対応表
@@ -123,11 +132,11 @@ public sealed class EventInput               // 参照 Calendar.EventInput（利
 | columnWidth | — | | 後 | | |
 | customButtons | `CustomButtons`（Text, Click, Active） | {} | ○ | P6 | |
 | customScrollbars | — | | × | | |
-| date | `Date` | 今日 | ○ | P1 | |
+| date | `Date` | 今日 | ○ | P1 | ✓ |
 | dateClick | `DateClick` イベント | | ○ | P5 | |
-| dateIncrement | `DateIncrement` | undefined(=duration) | ○ | P1 | |
+| dateIncrement | `DateIncrement` | undefined(=duration) | ○ | P1 | ✓ |
 | datesAboveResources | — | | 後 | | |
-| datesSet | `DatesSet` イベント | | ○ | P1 | |
+| datesSet | `DatesSet` イベント | | ○ | P1 | ✓ |
 | dayCellContent | `DayCellTemplate` / `DayCellContent` Func | | △ | P6 | |
 | dayCellFormat | `DayCellFormat` | `{day:'numeric'}` → `"%d"` | ○ | P2 | |
 | dayHeaderAriaLabelFormat | `DayHeaderAccessibleFormat` | dateStyle full | △ | P6 | |
@@ -137,34 +146,34 @@ public sealed class EventInput               // 参照 Calendar.EventInput（利
 | displayEventEnd | `DisplayEventEnd` | true（dayGrid 系は false） | ○ | P3 | |
 | dragConstraint | `DragConstraint` Func | | ○ | P5 | |
 | dragScroll | `DragScroll` | true | ○ | P5 | |
-| duration | `Duration` | 1 週（ビュー別に上書き） | ○ | P1 | |
+| duration | `Duration` | 1 週（ビュー別に上書き） | ○ | P1 | ✓ |
 | editable | `Editable` | false | ○ | P5 | |
-| events | `Events` | [] | ○ | P1 | |
+| events | `Events` | [] | ○ | P1 | ✓ |
 | eventBackgroundColor / eventColor | `EventBackgroundColor` / `EventColor` | | ○ | P2 | |
 | eventClassNames | `EventClassNames` (string[] or Func) | | ○ | P6 | |
 | eventContent | `EventTemplate` / `EventContent` Func | | △ | P6 | |
 | eventDragMinDistance | `EventDragMinDistance` | 5 | ○ | P5 | |
 | eventDurationEditable / eventStartEditable | 同名 | true | ○ | P5 | |
-| eventFilter | `EventFilter` Func | | ○ | P1 | |
+| eventFilter | `EventFilter` Func | | ○ | P1 | ✓ |
 | eventGap | `EventGap` | 1 | ○ | P2 | |
 | eventLongPressDelay / longPressDelay / selectLongPressDelay | 同名（タッチ用） | | 後 | | |
-| eventOrder | `EventOrder` (`Comparison<CalendarEvent>`) | start 昇順・終日優先 | ○ | P1 | |
+| eventOrder | `EventOrder` (`Comparison<CalendarEvent>`) | start 昇順・終日優先 | ○ | P1 | ✓ |
 | eventOrderStrict | `EventOrderStrict` | false | ○ | P2 | |
 | eventResizableFromStart | `EventResizableFromStart` | false | ○ | P5 | |
-| eventSources | `EventSources` | [] | ○ | P1 | |
+| eventSources | `EventSources` | [] | ○ | P1 | ✓ |
 | eventTextColor | `EventTextColor` | | ○ | P2 | |
 | eventTimeFormat | `EventTimeFormat` | hour numeric, minute 2-digit | ○ | P3 | |
 | filterEventsWithResources / filterResourcesWithEvents | — | | 後 | | |
-| firstDay | `FirstDay` (DayOfWeek) | Sunday | ○ | P1 | |
+| firstDay | `FirstDay` (DayOfWeek) | Sunday | ○ | P1 | ✓ |
 | flexibleSlotTimeLimits | `FlexibleSlotTimeLimits` | false | ○ | P3 | |
 | headerToolbar | `HeaderToolbar`（Start/Center/End 文字列） | title / '' / 'today prev,next' | ○ | P2 | |
 | height | `Height` → UI 標準の Height を使用 | | × | | |
 | hiddenDays | `HiddenDays` | [] | ○ | P2 | |
 | highlightedDates | `HighlightedDates` | [] | ○ | P2 | |
 | icons | `Icons` | {} | ○ | P6 | |
-| lazyFetching | `LazyFetching` | true | ○ | P1 | |
+| lazyFetching | `LazyFetching` | true | ○ | P1 | ✓ |
 | listDayFormat / listDaySideFormat | 同名 | weekday long / y-M-d long | ○ | P4 | |
-| loading | `Loading` イベント | | ○ | P1 | |
+| loading | `Loading` イベント | | ○ | P1 | ✓ |
 | locale | `Culture` (CultureInfo) | CurrentCulture | ○ | P6 | |
 | monthHeaderFormat | — | （timeline 用） | 後 | | |
 | moreLinkContent | `MoreLinkContent` Func / テンプレート | `+{n} more` | ○ | P2 | |
@@ -187,5 +196,5 @@ public sealed class EventInput               // 参照 Calendar.EventInput（利
 | titleFormat | `TitleFormat` | ビュー別 | ○ | P2 | |
 | unselectAuto / unselectCancel | `UnselectAuto` / `UnselectCancel` (Func<Control,bool>) | true / '' | △ | P5 | |
 | validRange | `ValidRange` | 無制限 | ○ | P2 | |
-| view / views | `View` (string) / `Views` | 'dayGridMonth' 等 | ○ | P1 | |
+| view / views | `View` (string) / `Views` | 'dayGridMonth' 等 | ○ | P1 | ✓ |
 | weekNumbers / weekNumberContent | `WeekNumbers` / `WeekNumberContent` | false | ○ | P2 | |
