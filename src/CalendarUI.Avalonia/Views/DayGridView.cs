@@ -48,6 +48,8 @@ public sealed class DayGridView : Control
     /// <summary>The current layout; null before the first measure.</summary>
     public DayGridLayout? Layout { get; private set; }
 
+    internal ScrollViewer Scroll => _scroll;
+
     internal CalendarDrawing Drawing => _drawing ??= new CalendarDrawing(this, _theme);
 
     internal CalendarEngine Engine => _engine;
@@ -103,7 +105,13 @@ public sealed class DayGridView : Control
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
-        if (e.Key == Key.Escape && PopupDate != null)
+        if (e.Key != Key.Escape) return;
+        if (_engine.Interaction.Kind != InteractionKind.None)
+        {
+            _engine.Interaction.Cancel();
+            e.Handled = true;
+        }
+        else if (PopupDate != null)
         {
             ClosePopup();
             e.Handled = true;
@@ -193,9 +201,8 @@ internal sealed class DayGridHeader : Control
 }
 
 /// <summary>The cells and events; as tall as all rows, inside the scroll viewer.</summary>
-internal sealed class DayGridBody : Control
+internal sealed class DayGridBody : InteractiveSurface
 {
-    private static readonly Cursor HandCursor = new(StandardCursorType.Hand);
     private readonly DayGridView _view;
 
     public DayGridBody(DayGridView view)
@@ -257,12 +264,18 @@ internal sealed class DayGridBody : Control
             }
         }
 
-        // Event bars (BaseEvent.svelte, events.css)
+        // Selection (a translucent preview event over the days)
+        DrawSelection(context, d, layout.Selection, layout.SelectionColor);
+
+        // Event bars (BaseEvent.svelte, events.css): the ghost faded, the preview on top
         foreach (var box in layout.Events)
         {
             if (box.IsHidden) continue;
-            DrawEvent(context, d, CalendarDrawing.ToRect(box.Bounds), box.Event.Title, box.TimeText,
-                box.StartClipped, box.EndClipped, box.BackgroundColor, box.TextColor);
+            using (context.PushOpacity(box.IsGhost ? GhostOpacity : box.IsPreview ? PreviewOpacity : 1))
+            {
+                DrawEvent(context, d, CalendarDrawing.ToRect(box.Bounds), box.Event.Title, box.TimeText,
+                    box.StartClipped, box.EndClipped, box.BackgroundColor, box.TextColor);
+            }
         }
 
         // "+N more" links
@@ -272,6 +285,20 @@ internal sealed class DayGridBody : Control
             var r = CalendarDrawing.ToRect(bounds);
             var text = d.Text(cell.MoreLinkText, d.SmallFontSize, r.Width);
             context.DrawText(text, new Point(r.X, r.Y + (r.Height - text.Height) / 2));
+        }
+    }
+
+    /// <summary>Opacity of the event being dragged at its old place and of the preview (events.css .ec-ghost, .ec-preview).</summary>
+    internal const double GhostOpacity = 0.5;
+    internal const double PreviewOpacity = 0.8;
+
+    /// <summary>The selection: the selection color (else the event color) at a low opacity.</summary>
+    internal static void DrawSelection(DrawingContext context, CalendarDrawing d, System.Collections.Generic.IEnumerable<LayoutRect> rects, string? color)
+    {
+        var brush = d.TryBrush(color) ?? d.Brush(d.Theme.EventBackground);
+        using (context.PushOpacity(0.3))
+        {
+            foreach (var r in rects) context.FillRectangle(brush, CalendarDrawing.ToRect(r));
         }
     }
 
@@ -302,28 +329,30 @@ internal sealed class DayGridBody : Control
         }
     }
 
-    protected override void OnPointerMoved(PointerEventArgs e)
-    {
-        base.OnPointerMoved(e);
-        var p = e.GetPosition(this);
-        Cursor = MoreLinkAt(p) != null ? HandCursor : Cursor.Default;
-    }
+    protected override CalendarEngine Engine => _view.Engine;
 
-    protected override void OnPointerPressed(PointerPressedEventArgs e)
+    protected override bool VerticalResize => false;
+
+    protected override ScrollViewer? ScrollViewer => _view.Scroll;
+
+    protected override EventTarget? EventAt(Point p) =>
+        _view.Layout?.EventAt(p.X, p.Y) is { } box ? new EventTarget(box.Event, box.Bounds, box.Start == box.End) : null;
+
+    protected override DateHit? HitAt(Point p, bool clamp) => _view.Layout?.HitAt(p.X, p.Y, clamp);
+
+    protected override bool IsLinkAt(Point p) => MoreLinkAt(p) != null;
+
+    protected override bool HandlePress(Point p)
     {
-        base.OnPointerPressed(e);
-        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) return;
-        var cell = MoreLinkAt(e.GetPosition(this));
-        if (cell != null)
-        {
-            _view.OpenPopup(cell);
-            _view.Focus();
-            e.Handled = true;
-        }
-        else
+        var cell = MoreLinkAt(p);
+        if (cell == null)
         {
             _view.ClosePopup();
+            return false;
         }
+        _view.OpenPopup(cell);
+        _view.Focus();
+        return true;
     }
 
     private DayGridCell? MoreLinkAt(Point p) =>
@@ -388,9 +417,21 @@ internal sealed class DayGridPopup : Control
     {
         base.OnPointerPressed(e);
         e.Handled = true;
-        if (_closeBounds.Contains(e.GetPosition(this)))
+        var p = e.GetPosition(this);
+        if (_closeBounds.Contains(p))
         {
             _view.ClosePopup();
+            return;
+        }
+        // An event of the list: a click (popup events are not dragged here)
+        var layout = _view.Layout;
+        var cell = _view.PopupCell;
+        if (layout == null || cell == null || p.Y < TitleHeight) return;
+        var index = (int)((p.Y - TitleHeight) / (layout.Metrics.EventHeight + 1));
+        var events = layout.GetPopupEvents(cell);
+        if (index >= 0 && index < events.Count && p.X >= Padding && p.X < Bounds.Width - Padding)
+        {
+            _view.Engine.Interaction.ClickEvent(events[index].Event);
         }
     }
 }

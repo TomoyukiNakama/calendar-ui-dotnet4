@@ -55,6 +55,20 @@ public sealed class TimeGridView : Control
     /// <summary>The current layout; null before the first measure.</summary>
     public TimeGridLayout? Layout { get; private set; }
 
+    internal ScrollViewer Scroll => _scroll;
+
+    internal CalendarEngine Engine => _engine;
+
+    protected override void OnKeyDown(global::Avalonia.Input.KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        if (e.Key == global::Avalonia.Input.Key.Escape && _engine.Interaction.Kind != InteractionKind.None)
+        {
+            _engine.Interaction.Cancel();
+            e.Handled = true;
+        }
+    }
+
     /// <summary>The vertical scroll offset of the body.</summary>
     public double ScrollOffset
     {
@@ -147,9 +161,23 @@ public sealed class TimeGridView : Control
 }
 
 /// <summary>The weekday header and the all-day row.</summary>
-internal sealed class TimeGridHeader : Control
+internal sealed class TimeGridHeader : InteractiveSurface
 {
     private readonly TimeGridView _view;
+
+    protected override CalendarEngine Engine => _view.Engine;
+
+    protected override bool VerticalResize => false;
+
+    protected override EventTarget? EventAt(Point p) =>
+        _view.Layout?.AllDayEventAt(p.X, p.Y) is { } box ? new EventTarget(box.Event, box.Bounds, box.Start == box.End) : null;
+
+    protected override DateHit? HitAt(Point p, bool clamp)
+    {
+        var layout = _view.Layout;
+        if (layout == null || !clamp && p.Y < layout.AllDayBounds.Y) return null;
+        return layout.AllDayHitAt(p.X, clamp);
+    }
 
     public TimeGridHeader(TimeGridView view)
     {
@@ -200,16 +228,20 @@ internal sealed class TimeGridHeader : Control
                 context.FillRectangle(d.TryBrush(box.BackgroundColor) ?? d.Brush(theme.BackgroundEvent), CalendarDrawing.ToRect(box.Bounds));
             }
         }
+        DayGridBody.DrawSelection(context, d, layout.AllDaySelection, layout.SelectionColor);
         foreach (var box in layout.AllDayEvents)
         {
-            DayGridBody.DrawEvent(context, d, CalendarDrawing.ToRect(box.Bounds), box.Event.Title, box.TimeText,
-                box.StartClipped, box.EndClipped, box.BackgroundColor, box.TextColor);
+            using (context.PushOpacity(box.IsGhost ? DayGridBody.GhostOpacity : box.IsPreview ? DayGridBody.PreviewOpacity : 1))
+            {
+                DayGridBody.DrawEvent(context, d, CalendarDrawing.ToRect(box.Bounds), box.Event.Title, box.TimeText,
+                    box.StartClipped, box.EndClipped, box.BackgroundColor, box.TextColor);
+            }
         }
     }
 }
 
 /// <summary>Sidebar labels, slot lines, day columns, events and the now indicator; inside the scroll viewer.</summary>
-internal sealed class TimeGridBody : Control
+internal sealed class TimeGridBody : InteractiveSurface
 {
     private static readonly IDashStyle Dotted = new global::Avalonia.Media.Immutable.ImmutableDashStyle(new double[] { 1, 2 }, 0);
     private readonly TimeGridView _view;
@@ -225,6 +257,17 @@ internal sealed class TimeGridBody : Control
         var layout = _view.Layout;
         return layout == null ? default : new Size(layout.Width, layout.BodyHeight);
     }
+
+    protected override CalendarEngine Engine => _view.Engine;
+
+    protected override bool VerticalResize => true;
+
+    protected override ScrollViewer? ScrollViewer => _view.Scroll;
+
+    protected override EventTarget? EventAt(Point p) =>
+        _view.Layout?.EventAt(p.X, p.Y) is { } box ? new EventTarget(box.Event, box.Bounds, box.Start == box.End) : null;
+
+    protected override DateHit? HitAt(Point p, bool clamp) => _view.Layout?.HitAt(p.X, p.Y, clamp);
 
     /// <summary>The background of a day: highlight, today, disabled (days.css).</summary>
     internal static void FillDay(DrawingContext context, CalendarDrawing d, TimeGridColumn column, Rect r)
@@ -282,9 +325,14 @@ internal sealed class TimeGridBody : Control
             }
         }
 
+        DayGridBody.DrawSelection(context, d, layout.Selection, layout.SelectionColor);
         foreach (var box in layout.Events)
         {
-            DrawTimedEvent(context, d, CalendarDrawing.ToRect(box.Bounds), box);
+            var opacity = box.IsGhost ? DayGridBody.GhostOpacity : box.IsPreview ? DayGridBody.PreviewOpacity : box.IsPointer ? 0.35 : 1;
+            using (context.PushOpacity(opacity))
+            {
+                DrawTimedEvent(context, d, CalendarDrawing.ToRect(box.Bounds), box);
+            }
         }
 
         if (layout.NowIndicator is { } now)
