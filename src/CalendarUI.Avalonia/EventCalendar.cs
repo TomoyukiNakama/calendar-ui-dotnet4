@@ -73,6 +73,7 @@ public partial class EventCalendar : TemplatedControl
         Engine.DateClick += (_, e) => DateClick?.Invoke(this, e);
         Engine.EventClick += (_, e) => EventClick?.Invoke(this, e);
         Engine.EventDrop += (_, e) => EventDrop?.Invoke(this, e);
+        Engine.ResourceExpandChanged += (_, e) => ResourceExpandChanged?.Invoke(this, e);
         Engine.EventResize += (_, e) => EventResize?.Invoke(this, e);
         Engine.Select += (_, e) => Select?.Invoke(this, e);
         SyncFromEngine();
@@ -107,6 +108,9 @@ public partial class EventCalendar : TemplatedControl
 
     /// <summary>An event was dragged to a new place (eventDrop).</summary>
     public event EventHandler<EventChangeEventArgs>? EventDrop;
+
+    /// <summary>A resource of a resource timeline was expanded or collapsed with its expander (resourceExpand).</summary>
+    public event EventHandler<ResourceExpandEventArgs>? ResourceExpandChanged;
 
     /// <summary>An event was resized (eventResize).</summary>
     public event EventHandler<EventChangeEventArgs>? EventResize;

@@ -187,7 +187,7 @@ public sealed class EventInput               // 参照 Calendar.EventInput（利
 | resources（非同期ソース）/ refetchResourcesOnNavigate | — | | 後 | | |
 | resourceLabelContent | `ResourceLabelContent` (`Func<ResourceLabelInfo, string?>`) | タイトル | ○ | P10 | ✓ |
 | resourceLabelDidMount | — | | × | | |
-| resourcesInitiallyExpanded / resourceExpand | `ResourcesInitiallyExpanded` / `ResourceExpandChanged` | true | ○ | P12 | |
+| resourcesInitiallyExpanded / resourceExpand | `ResourcesInitiallyExpanded` / `ResourceExpandChanged` | true | ○ | P12 | ✓ |
 | scrollTime | `ScrollTime` | 06:00:00 | ○ | P3 | ✓ |
 | select / selectable / selectConstraint / selectMinDistance / selectBackgroundColor | 同名 | selectable=false, minDistance=5 | ○ | P5 | ✓ |
 | slotDuration | `SlotDuration` | 00:30:00 | ○ | P3 | ✓ |

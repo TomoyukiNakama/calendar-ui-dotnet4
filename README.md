@@ -12,7 +12,8 @@ API と見た目は [EventCalendar](https://github.com/vkurko/calendar)（vkurko
 
 ビュー: `dayGridMonth` / `dayGridWeek` / `dayGridDay`、`timeGridWeek` / `timeGridDay`、`listDay` / `listWeek` / `listMonth` / `listYear`、
 時間を横に並べる `timelineDay` / `timelineWeek` / `timelineMonth` / `timelineYear`、
-リソース（会議室・担当者など）ごとの `resourceTimeGridDay` / `resourceTimeGridWeek`。
+リソース（会議室・担当者など）ごとの `resourceTimeGridDay` / `resourceTimeGridWeek` と
+`resourceTimelineDay` / `resourceTimelineWeek` / `resourceTimelineMonth` / `resourceTimelineYear`。
 
 ## インストール
 
@@ -27,7 +28,7 @@ API と見た目は [EventCalendar](https://github.com/vkurko/calendar)（vkurko
 
    ```
    dotnet nuget add source C:\packages\CalendarUI --name CalendarUI
-   dotnet add package CalendarUI.WinForms --version 1.3.0     # CalendarUI.Avalonia / CalendarUI.Wpf
+   dotnet add package CalendarUI.WinForms --version 1.4.0     # CalendarUI.Avalonia / CalendarUI.Wpf
    ```
 
    **Visual Studio（packages.config を含む従来の .NET Framework プロジェクト）**
@@ -163,7 +164,8 @@ calendar.SlotWidth = 40;   // 時間の枠 1 つの幅（既定 32）
 
 ## リソース（会議室・担当者など）
 
-v1.4 から、時間グリッドをリソースごとの列に分けて表示できます（`resourceTimeGridDay` / `resourceTimeGridWeek`）。
+v1.4 から、時間グリッドをリソースごとの列に（`resourceTimeGridDay` / `resourceTimeGridWeek`）、タイムラインを
+リソースごとの行に（`resourceTimelineDay` / `Week` / `Month` / `Year`）分けて表示できます。
 リソースをコントロールの `CalendarResources` に渡し、イベントの `ResourceIds` に属するリソースの `Id` を書きます。
 
 ```csharp
@@ -191,8 +193,11 @@ calendar.View = BuiltInViews.ResourceTimeGridDay;
   移動前後のリソースが入ります。範囲選択とリサイズは始めたリソースの中だけで動き、`Select` と `DateClick` の `Resource` に
   リソースが入ります。
 - リソース名の表示は `Engine.SetOption(CalendarOptionKeys.ResourceLabelContent, info => ...)` で変えられます。
+- `Children` でリソースを入れ子にできます（例: 建物の下に会議室）。リソース タイムラインでは子が字下げされ、親の行の「−」「+」
+  ボタンで子の行を閉じたり開いたりできます。最初に閉じておくには `ResourcesInitiallyExpanded = false`、リソースごとには
+  `ResourceInput.Expanded` を指定します。開閉すると `ResourceExpandChanged` が通知されます。時間グリッドでは入れ子でも全リソースが列になります。
 - ツールバーのボタン名は既定で期間名（「Day」「Week」）なので、普通のビューと並べるときは `ButtonText` で名前を付けてください
-  （サンプルでは「Rooms」）。
+  （サンプルでは「Rooms」「Room timeline」）。
 
 ## 操作（ドラッグ・リサイズ・選択）
 

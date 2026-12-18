@@ -43,6 +43,7 @@ public sealed class TimelineView : Control
         {
             _header.InvalidateVisual();
             _sidebar.InvalidateVisual();
+            _body.InvalidateVisual();   // the sticky event titles
         };
         foreach (var child in new Control[] { _header, _sidebar, _scroll })
         {
@@ -292,7 +293,10 @@ internal sealed class TimelineSidebar : Control
     {
         base.OnPointerMoved(e);
         var p = e.GetPosition(this);
-        Cursor = _view.Layout?.ExpanderAt(p.X, p.Y + _view.Scroll.Offset.Y) != null ? new Cursor(StandardCursorType.Hand) : null;
+        var row = _view.Layout?.ExpanderAt(p.X, p.Y + _view.Scroll.Offset.Y);
+        Cursor = row != null ? new Cursor(StandardCursorType.Hand) : null;
+        ToolTip.SetTip(this, row?.ExpanderToolTip);
+        ToolTip.SetIsOpen(this, row != null);
     }
 
     public override void Render(DrawingContext context)
@@ -310,27 +314,11 @@ internal sealed class TimelineSidebar : Control
             var lineTop = top + (Math.Min(row.Bounds.Height, m.MinRowHeight) - d.LineHeight) / 2;
             if (row.ExpanderBounds is { } e)
             {
-                // ▸ collapsed, ▾ expanded
-                var cx = e.X + e.Width / 2 - 2;
-                var cy = lineTop + d.LineHeight / 2;
-                var arrow = new StreamGeometry();
-                using (var g = arrow.Open())
-                {
-                    if (row.IsExpanded)
-                    {
-                        g.BeginFigure(new Point(cx - 4, cy - 2), true);
-                        g.LineTo(new Point(cx + 4, cy - 2));
-                        g.LineTo(new Point(cx, cy + 3));
-                    }
-                    else
-                    {
-                        g.BeginFigure(new Point(cx - 2, cy - 4), true);
-                        g.LineTo(new Point(cx + 3, cy));
-                        g.LineTo(new Point(cx - 2, cy + 4));
-                    }
-                    g.EndFigure(true);
-                }
-                context.DrawGeometry(d.Foreground, null, arrow);
+                // A small button with "+" or "−" (Expander.svelte, sidebar.css .ec-expander)
+                var r = new Rect(e.X + 0.5, e.Y + offsetY + 0.5, e.Width - 1, e.Height - 1);
+                context.DrawRectangle(d.Brush(d.Theme.ButtonBackground), new Pen(d.Brush(d.Theme.ButtonBorder), 1), r, 3, 3);
+                var icon = d.Text(row.ExpanderText, d.FontSize, e.Width);
+                context.DrawText(icon, new Point(e.X + (e.Width - icon.Width) / 2, e.Y + offsetY + (e.Height - icon.Height) / 2));
             }
             var text = d.Text(row.Label, d.FontSize, layout.SidebarWidth - row.LabelX - m.SidebarPadding);
             context.DrawText(text, new Point(row.LabelX, lineTop));
@@ -406,13 +394,15 @@ internal sealed class TimelineBody : InteractiveSurface
             }
         }
         DayGridBody.DrawSelection(context, d, layout.Selection, layout.SelectionColor);
+        // The text of events starting left of the view stays in sight (events.css sticky .ec-event-title)
+        var textLeft = _view.Scroll.Offset.X + Math.Round(d.FontSize * 0.18);
         foreach (var box in layout.Events)
         {
             var opacity = box.IsGhost ? DayGridBody.GhostOpacity : box.IsPreview ? DayGridBody.PreviewOpacity : box.IsPointer ? 0.35 : 1;
             using (context.PushOpacity(opacity))
             {
                 DayGridBody.DrawEvent(context, d, CalendarDrawing.ToRect(box.Bounds), box.Event, box.Title, box.TimeText,
-                    box.StartClipped, box.EndClipped, box.BackgroundColor, box.TextColor);
+                    box.StartClipped, box.EndClipped, box.BackgroundColor, box.TextColor, textLeft);
             }
         }
 

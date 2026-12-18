@@ -26,7 +26,7 @@ namespace CalendarUI.Samples.WinForms
             BackColor = Color.White;
 
             _calendar = new EventCalendarControl { Dock = DockStyle.Fill };
-            _calendar.HeaderToolbar = new HeaderToolbar("prev,next today", "title", "dayGridMonth,timeGridWeek,timeGridDay,listWeek timelineWeek resourceTimeGridDay");
+            _calendar.HeaderToolbar = new HeaderToolbar("prev,next today title", "", "dayGridMonth,timeGridWeek,timeGridDay,listWeek timelineWeek resourceTimeGridDay,resourceTimelineWeek");
             _calendar.CalendarEvents = DemoData.Events(DateTime.Today);
             _calendar.CalendarResources = DemoData.Resources();
             _calendar.NowIndicator = true;

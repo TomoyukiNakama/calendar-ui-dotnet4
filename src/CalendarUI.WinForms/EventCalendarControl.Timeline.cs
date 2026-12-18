@@ -13,6 +13,7 @@ public partial class EventCalendarControl
     private Rectangle _timelineHeaderBounds;
     private Rectangle _timelineSidebarBounds;
     private string? _timelineScrolledFor;
+    private string? _expanderToolTip;
 
     private static HScrollBar CreateHScrollBar() => new() { Visible = false, TabStop = false };
 
@@ -177,14 +178,17 @@ public partial class EventCalendarControl
                 var lineHeight = (int)Math.Min(row.Bounds.Height, m.MinRowHeight);
                 if (row.ExpanderBounds is { } e)
                 {
-                    using var brush = new SolidBrush(d.Text);
-                    var cx = (float)(e.X + e.Width / 2 - 2);
-                    var cy = top + lineHeight / 2f;
-                    var s = d.Scale;
-                    var points = row.IsExpanded
-                        ? new[] { new PointF(cx - 4 * s, cy - 2 * s), new PointF(cx + 4 * s, cy - 2 * s), new PointF(cx, cy + 3 * s) }
-                        : new[] { new PointF(cx - 2 * s, cy - 4 * s), new PointF(cx + 3 * s, cy), new PointF(cx - 2 * s, cy + 4 * s) };
-                    g.FillPolygon(brush, points);
+                    // A small button with "+" or "−" (Expander.svelte, sidebar.css .ec-expander)
+                    var r = GdiDrawing.ToRectangle(e);
+                    var radius = 3 * d.Scale;
+                    using (var path = GdiDrawing.RoundedRect(new RectangleF(r.X + 0.5f, r.Y + 0.5f, r.Width - 1, r.Height - 1), radius, radius, radius, radius))
+                    using (var fill = new SolidBrush(d.ColorOf(theme.ButtonBackground)))
+                    using (var pen = new Pen(d.ColorOf(theme.ButtonBorder)))
+                    {
+                        g.FillPath(fill, path);
+                        g.DrawPath(pen, path);
+                    }
+                    GdiDrawing.DrawText(g, row.ExpanderText, Font, r, d.Text, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
                 }
                 var labelX = (int)row.LabelX;
                 GdiDrawing.DrawText(g, row.Label, Font, new Rectangle(labelX, top, sidebar - labelX - (int)m.SidebarPadding, lineHeight),
@@ -233,10 +237,12 @@ public partial class EventCalendarControl
             g.FillRectangle(brush, GdiDrawing.ToRectangle(box.Bounds));
         }
         PaintSelection(g, d, layout.Selection, layout.SelectionColor);
+        // The text of events starting left of the view stays in sight (events.css sticky .ec-event-title)
+        var textLeft = scrollX + (int)Math.Round(d.FontPixels * 0.18);
         foreach (var box in layout.Events)
         {
             DrawEvent(g, d, GdiDrawing.ToRectangle(box.Bounds), box.Event, box.Title, box.TimeText, box.StartClipped, box.EndClipped,
-                box.BackgroundColor, box.TextColor, OpacityOf(box.IsGhost, box.IsPreview, box.IsPointer));
+                box.BackgroundColor, box.TextColor, OpacityOf(box.IsGhost, box.IsPreview, box.IsPointer), textLeft);
         }
         if (layout.NowIndicatorX is { } now)
         {
@@ -256,7 +262,9 @@ public partial class EventCalendarControl
         return true;
     }
 
-    private bool IsTimelineExpanderAt(Point p) =>
-        TimelineLayout is { } layout && _timelineSidebarBounds.Contains(p) &&
-        layout.ExpanderAt(p.X - _timelineSidebarBounds.X, p.Y - _timelineSidebarBounds.Y + ScrollY) != null;
+    /// <summary>The row whose expander is under a client point, null elsewhere.</summary>
+    private TimelineRow? TimelineExpanderAt(Point p) =>
+        TimelineLayout is { } layout && _timelineSidebarBounds.Contains(p)
+            ? layout.ExpanderAt(p.X - _timelineSidebarBounds.X, p.Y - _timelineSidebarBounds.Y + ScrollY)
+            : null;
 }

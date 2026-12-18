@@ -72,3 +72,4 @@ en-US / ja-JP はゴールデンテストで固定し、その他のカルチャ
 | allDay | All-day | 終日 |
 | noEvents | No events | 予定はありません |
 | moreLink | +{0} more | 他 {0} 件 |
+| expand / collapse | Expand / Collapse | 展開 / 折りたたむ |

@@ -65,6 +65,7 @@ public partial class EventCalendarControl : Control
         Engine.DateClick += (_, e) => DateClick?.Invoke(this, e);
         Engine.EventClick += (_, e) => EventClick?.Invoke(this, e);
         Engine.EventDrop += (_, e) => EventDrop?.Invoke(this, e);
+        Engine.ResourceExpandChanged += (_, e) => ResourceExpandChanged?.Invoke(this, e);
         Engine.EventResize += (_, e) => EventResize?.Invoke(this, e);
         Engine.Select += (_, e) => DatesSelected?.Invoke(this, e);
     }
@@ -105,6 +106,9 @@ public partial class EventCalendarControl : Control
 
     /// <summary>An event was dragged to a new place (eventDrop).</summary>
     public event EventHandler<EventChangeEventArgs>? EventDrop;
+
+    /// <summary>A resource of a resource timeline was expanded or collapsed with its expander (resourceExpand).</summary>
+    public event EventHandler<ResourceExpandEventArgs>? ResourceExpandChanged;
 
     /// <summary>An event was resized (eventResize).</summary>
     public event EventHandler<EventChangeEventArgs>? EventResize;
@@ -584,7 +588,7 @@ public partial class EventCalendarControl : Control
 
     /// <summary>An event bar: rounded background, then the time and the title on one line (BaseEvent.svelte).</summary>
     private void DrawEvent(Graphics g, GdiDrawing d, Rectangle r, CalendarEvent ev, string title, string timeText,
-        bool startClipped, bool endClipped, string? backgroundColor, string? textColor, double opacity = 1)
+        bool startClipped, bool endClipped, string? backgroundColor, string? textColor, double opacity = 1, int textLeft = int.MinValue)
     {
         if (r.Width <= 0 || r.Height <= 0) return;
         var fill = Faded(d, d.TryColor(backgroundColor) ?? d.ColorOf(d.Theme.EventBackground), opacity);
@@ -597,7 +601,8 @@ public partial class EventCalendarControl : Control
         {
             g.FillPath(brush, path);
         }
-        var x = r.X + 2;
+        // Timelines keep the text in sight when the event starts left of the view (events.css sticky .ec-event-title)
+        var x = Math.Max(r.X, textLeft) + 2;
         var right = r.Right - 2;
         if (timeText.Length > 0)
         {
@@ -712,15 +717,22 @@ public partial class EventCalendarControl : Control
         if (InteractionMouseMove(e.Location)) return;
         var hoverCursor = _popupBounds.Contains(e.Location) ? null : InteractionHover(e.Location);
         var hit = _popupBounds.Contains(e.Location) ? null : ToolbarHitAt(e.Location);
+        var expander = TimelineExpanderAt(e.Location);
         if (hit != _hoverItem)
         {
             _hoverItem = hit;
             _toolTip.SetToolTip(this, hit?.Item.ToolTip);
             Invalidate(_toolbarBounds);
         }
+        if (expander?.ExpanderToolTip != _expanderToolTip)
+        {
+            // The tooltip of the expander under the mouse: "Expand" / "Collapse" (Expander.svelte title)
+            _expanderToolTip = expander?.ExpanderToolTip;
+            if (hit == null) _toolTip.SetToolTip(this, _expanderToolTip);
+        }
         var clickable = (hit != null && hit.Item.IsEnabled) || (!_popupBounds.Contains(e.Location) && MoreLinkAt(e.Location) != null) ||
                         _popupCloseBounds.Contains(e.Location) && !_popupBounds.IsEmpty;
-        clickable |= PopupEventAt(e.Location) != null || IsTimelineExpanderAt(e.Location);
+        clickable |= PopupEventAt(e.Location) != null || expander != null;
         Cursor = hoverCursor ?? (clickable ? Cursors.Hand : Cursors.Default);
     }
 

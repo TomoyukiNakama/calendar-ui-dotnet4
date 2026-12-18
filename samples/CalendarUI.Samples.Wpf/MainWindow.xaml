@@ -20,7 +20,7 @@
     </StackPanel>
     <!-- Options can be set as XAML attributes (docs/spec/10-wpf.md); the rest are set in code. -->
     <cal:EventCalendar x:Name="Calendar"
-                       HeaderToolbar="prev,next today | title | dayGridMonth,timeGridWeek,timeGridDay,listWeek timelineWeek resourceTimeGridDay"
+                       HeaderToolbar="prev,next today title | | dayGridMonth,timeGridWeek,timeGridDay,listWeek timelineWeek resourceTimeGridDay,resourceTimelineWeek"
                        NowIndicator="True" />
   </DockPanel>
 </Window>
