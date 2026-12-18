@@ -1,7 +1,7 @@
 # calendar-ui-dotnet4
 
 `refs/calendar`（Svelte 製 EventCalendar v5.23, MIT, vkurko/calendar）の API と UI を参考に、
-**.NET Framework 4.8 で動作するカレンダー UI コンポーネント**を **Avalonia UI** と **WinForms** の 2 系統で提供するプロジェクト。
+**.NET Framework 4.8 で動作するカレンダー UI コンポーネント**を **Avalonia UI**・**WinForms**・**WPF** の 3 系統で提供するプロジェクト。
 
 - 仕様書: `docs/spec/README.md` から辿る。実装前に該当章を読み、仕様と実装がずれたら仕様を先に直す。
 - 参照実装: `refs/calendar/`（読み取り専用。編集しない）。
@@ -16,7 +16,7 @@
 - **Avalonia は 11.3.x に固定**。Avalonia 12 以降は net8.0+ 専用で .NET Framework 非対応（NuGet で確認済み 2026-12）。
 - C# は SDK スタイル csproj + `LangVersion` latest + PolySharp。ランタイム機能が必要な構文
   （default interface members、`Span` 前提 API、`System.Text.Json` 前提コード等）は使わない。
-- Core は UI 非依存（Avalonia / WinForms / System.Drawing を参照しない）。日付計算・オプション解決・イベント配置・
+- Core は UI 非依存（Avalonia / WinForms / WPF / System.Drawing を参照しない）。日付計算・オプション解決・イベント配置・
   操作（ドラッグ等）の状態機械はすべて Core に置き、UI 層は「描画」と「入力→Core への橋渡し」だけを持つ。
 - 日時は **壁時計時刻（`DateTime`, `Kind=Unspecified`）** で扱う（参照実装が UTC フィールドを壁時計として使うのと同じ考え方）。
 
@@ -30,6 +30,6 @@ Avalonia の UI テストは `[AvaloniaFact]` ではなく `[Fact]` + `Headless.
 
 ## 作業の進め方
 
-- 機能移植は `/port-feature` スキルの手順に従う（参照確認 → Core + テスト → Avalonia → WinForms → 仕様の対応表更新）。
+- 機能移植は `/port-feature` スキルの手順に従う（参照確認 → Core + テスト → Avalonia → WinForms → WPF → 仕様の対応表更新）。
 - 参照実装のどこを読めばよいか分からないときは `/ref-lookup` スキル。
 - 進捗は `docs/spec/02-api.md` の「オプション対応表」と `docs/spec/README.md` のロードマップで管理する。

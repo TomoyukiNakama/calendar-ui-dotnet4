@@ -1,6 +1,6 @@
 # CalendarUI for .NET Framework 4.8
 
-**.NET Framework 4.8** で動くイベントカレンダーのコントロールです。**Avalonia UI 11.3** 版と **WinForms** 版があります。
+**.NET Framework 4.8** で動くイベントカレンダーのコントロールです。**Avalonia UI 11.3** 版、**WinForms** 版、**WPF** 版があります。
 API と見た目は [EventCalendar](https://github.com/vkurko/calendar)（vkurko/calendar v5.23, MIT）を参考にしています。
 
 | パッケージ | 対象 | 内容 |
@@ -8,6 +8,7 @@ API と見た目は [EventCalendar](https://github.com/vkurko/calendar)（vkurko
 | `CalendarUI.Core` | netstandard2.0 | UI に依存しない部分: 日付計算、オプション、イベントの配置、操作（ドラッグ等）の状態機械 |
 | `CalendarUI.Avalonia` | net48 / Avalonia 11.3.x | `EventCalendar` コントロール |
 | `CalendarUI.WinForms` | net48 | `EventCalendarControl` コントロール（オーナードロー） |
+| `CalendarUI.Wpf` | net48 | `EventCalendar` コントロール（v1.2 から） |
 
 ビュー: `dayGridMonth` / `dayGridWeek` / `dayGridDay`、`timeGridWeek` / `timeGridDay`、`listDay` / `listWeek` / `listMonth` / `listYear`。
 
@@ -17,20 +18,20 @@ API と見た目は [EventCalendar](https://github.com/vkurko/calendar)（vkurko
 [GitHub の Releases](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/releases) から入手してください。
 
 1. 最新リリースの Assets から、使う UI 用のパッケージと `CalendarUI.Core` の `.nupkg` をダウンロードし、同じフォルダーに置きます
-   （例 `C:\packages\CalendarUI`）。Avalonia 版・WinForms 版は Core を必要とします。`.snupkg` はデバッグ用のシンボルで、なくても動きます。
+   （例 `C:\packages\CalendarUI`）。Avalonia 版・WinForms 版・WPF 版は Core を必要とします。`.snupkg` はデバッグ用のシンボルで、なくても動きます。
 2. そのフォルダーをパッケージ ソースとして登録し、パッケージを追加します。
 
    **dotnet CLI（SDK スタイルの csproj）**
 
    ```
    dotnet nuget add source C:\packages\CalendarUI --name CalendarUI
-   dotnet add package CalendarUI.WinForms --version 1.1.0     # Avalonia なら CalendarUI.Avalonia
+   dotnet add package CalendarUI.WinForms --version 1.2.0     # CalendarUI.Avalonia / CalendarUI.Wpf
    ```
 
    **Visual Studio（packages.config を含む従来の .NET Framework プロジェクト）**
 
    「ツール」→「オプション」→「NuGet パッケージ マネージャー」→「パッケージ ソース」でフォルダーを追加します。
-   次に「NuGet パッケージの管理」でそのソースを選び、`CalendarUI.WinForms` または `CalendarUI.Avalonia` をインストールします。
+   次に「NuGet パッケージの管理」でそのソースを選び、`CalendarUI.WinForms`・`CalendarUI.Avalonia`・`CalendarUI.Wpf` のいずれかをインストールします。
 
    リポジトリで共有する場合は、ソリューションの横に `nuget.config` を置く方法もあります。
 
@@ -86,6 +87,23 @@ calendar.DateClick += (_, e) => MessageBox.Show(e.Date.ToString());
 form.Controls.Add(calendar);
 ```
 
+### WPF
+
+スタイルはライブラリに入っているので、アプリ側で読み込む必要はありません。
+
+```xml
+<!-- MainWindow.xaml -->
+<Window xmlns:cal="urn:calendarui-wpf" ...>
+  <cal:EventCalendar x:Name="Calendar" View="timeGridWeek"
+                     HeaderToolbar="prev,next today | title | dayGridMonth,timeGridWeek,listWeek" />
+</Window>
+```
+
+```csharp
+Calendar.Events = events;                  // ObservableCollection<EventInput> なら変更を追従
+Calendar.EventClick += (_, e) => MessageBox.Show(e.Event.Title);
+```
+
 ## オプション
 
 よく使うものはコントロールのプロパティです（`View`, `FirstDay`, `Culture`, `HeaderToolbar`, `CalendarTheme`,
@@ -110,6 +128,7 @@ engine.SetOptions(o =>
   オプションを設定できます。スマートタグ（右上の ▸）からはビュー・テーマなどの設定と前後移動ができます。デザイン画面上の
   ツールバーのビュー ボタンを押すと `View` が変わり、その値が保存されます。
 - **Avalonia**: オプションを XAML 属性で書けます。プレビューアにもその設定で表示されます。
+- **WPF**: 同じオプションを XAML 属性で書け、Visual Studio の XAML デザイナーとプロパティ ウィンドウでも設定できます。
 
 ```xml
 <cal:EventCalendar View="timeGridWeek" FirstDay="Monday" CalendarTheme="Dark" Culture="ja-JP"
@@ -138,7 +157,7 @@ engine.SetOptions(o =>
 ## 見た目のカスタマイズ
 
 - **テーマ**: `CalendarTheme = CalendarTheme.Dark`。色は `CalendarTheme` のプロパティ（`#RRGGBB`）を `with` で変えられます。
-  Avalonia ではツールバーと枠の色が `EcBackgroundBrush` などのリソースとしても使えます。
+  Avalonia と WPF ではツールバーと枠の色が `EcBackgroundBrush` などのリソースとしても使えます。
 - **文言**: `ButtonText`、`AllDayContent`、`NoEventsContent`、`MoreLinkContent`、`Icons`（前後ボタンの文字）。en と ja を内蔵しています。
 - **書式**: `TitleFormat`、`DayHeaderFormat`、`EventTimeFormat`、`SlotLabelFormat` ほか。`DateFormat` は .NET の書式文字列か `Func<DateTime, string>` です。
 - **ボタンの追加**: `CustomButtons` に登録した名前を `HeaderToolbar` に書きます。
@@ -150,7 +169,7 @@ calendar.CustomDrawEvent += (_, e) =>
 {
     if (e.Event.ExtendedProps.ContainsKey("important"))
     {
-        e.Graphics.FillRectangle(Brushes.Gold, e.Bounds);   // WinForms（Avalonia は e.Context）
+        e.Graphics.FillRectangle(Brushes.Gold, e.Bounds);   // WinForms（Avalonia・WPF は e.Context）
         TextRenderer.DrawText(e.Graphics, "★ " + e.Title, calendar.Font, e.Bounds, Color.Black);
         e.Handled = true;
     }
@@ -164,7 +183,7 @@ calendar.CustomDrawEvent += (_, e) =>
 ./build.ps1 -Configuration Release -Pack # NuGet パッケージを artifacts/ に作る
 ```
 
-サンプル: `samples/CalendarUI.Samples.Avalonia`、`samples/CalendarUI.Samples.WinForms`（同じデモデータで見比べられます）。
+サンプル: `samples/CalendarUI.Samples.Avalonia`、`samples/CalendarUI.Samples.WinForms`、`samples/CalendarUI.Samples.Wpf`（同じデモデータで見比べられます）。
 仕様書は [docs/spec/README.md](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/spec/README.md) から辿れます。
 
 ## ライセンス

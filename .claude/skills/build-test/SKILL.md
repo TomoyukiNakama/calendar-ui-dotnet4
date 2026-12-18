@@ -1,6 +1,6 @@
 ---
 name: build-test
-description: Build, test and run the samples of this .NET Framework 4.8 calendar solution (Core, Avalonia 11.3, WinForms) and diagnose common net48 / Avalonia build errors. Use after any code change, before reporting work as done, or when asked to build, test or launch the sample apps.
+description: Build, test and run the samples of this .NET Framework 4.8 calendar solution (Core, Avalonia 11.3, WinForms, WPF) and diagnose common net48 / Avalonia build errors. Use after any code change, before reporting work as done, or when asked to build, test or launch the sample apps.
 ---
 
 # ビルド・テスト・サンプル起動
@@ -23,6 +23,7 @@ dotnet test tests/CalendarUI.Core.Tests --filter "FullyQualifiedName~DateMath"
 ```powershell
 dotnet run --project samples/CalendarUI.Samples.Avalonia
 dotnet run --project samples/CalendarUI.Samples.WinForms
+dotnet run --project samples/CalendarUI.Samples.Wpf
 ```
 GUI を起動した場合は、確認後にウィンドウを閉じるようユーザーへ伝える（バックグラウンドで放置しない）。
 
@@ -35,6 +36,7 @@ GUI を起動した場合は、確認後にウィンドウを閉じるようユ�
 | `IsExternalInit` 重複 | PolySharp と手書き polyfill の重複。手書き側を削除 |
 | Avalonia XAML が反映されない | `AvaloniaResource` / `x:CompileBindings` 設定、`Avalonia.Build.Tasks` を確認 |
 | Avalonia テストが「使用できるテストはありません」/ 0 件検出 | `[AvaloniaFact]` を使っていないか確認。net48 では検出されない。`[Fact]` + `Headless.Run(...)` に書き換える |
+| WPF テストが失敗する / ハングする | STA スレッドで実行しているか（`Wpf.Run`）。対話型デスクトップのないセッションでは画面外ウィンドウを出せない |
 | WinForms デザイナで例外 | `DesignMode`/`LicenseManager.UsageMode` 中のタイマー・Engine 初期化を抑止 |
 
 ## 報告

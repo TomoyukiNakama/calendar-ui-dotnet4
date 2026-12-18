@@ -3,7 +3,7 @@
 ## 1. 目的
 
 - Web 版 EventCalendar と同等の操作感・オプション体系を持つデスクトップ用カレンダーコンポーネントを提供する。
-- 同じ業務ロジック（イベント配置・ドラッグ判定など）を Avalonia 版と WinForms 版で**共有**し、見た目と挙動を揃える。
+- 同じ業務ロジック（イベント配置・ドラッグ判定など）を Avalonia 版・WinForms 版・WPF 版で**共有**し、見た目と挙動を揃える。
 - 利用者は参照元ドキュメントのオプション名からほぼ機械的に C# の API を推測できること（命名は PascalCase 化）。
 
 ## 2. ソリューション構成
@@ -13,20 +13,23 @@ CalendarUI.sln
 ├─ src/
 │  ├─ CalendarUI.Core/            netstandard2.0  UI 非依存のモデル・計算・状態機械
 │  ├─ CalendarUI.Avalonia/        net48           Avalonia 11.3 コントロール (EventCalendar)
-│  └─ CalendarUI.WinForms/        net48           WinForms コントロール (EventCalendarControl)
+│  ├─ CalendarUI.WinForms/        net48           WinForms コントロール (EventCalendarControl)
+│  └─ CalendarUI.Wpf/             net48           WPF コントロール (EventCalendar、10 章)
 ├─ samples/
 │  ├─ CalendarUI.Samples.Avalonia/  net48 WinExe
-│  └─ CalendarUI.Samples.WinForms/  net48 WinExe
+│  ├─ CalendarUI.Samples.WinForms/  net48 WinExe
+│  └─ CalendarUI.Samples.Wpf/       net48 WinExe
 ├─ tests/
 │  ├─ CalendarUI.Core.Tests/        net48  xUnit 2.x
 │  ├─ CalendarUI.Avalonia.Tests/    net48  xUnit 2.x + Avalonia.Headless 11.3（HeadlessUnitTestSession）
-│  └─ CalendarUI.WinForms.Tests/    net48  xUnit 2.x（Bitmap への描画・ヒットテスト検証）
+│  ├─ CalendarUI.WinForms.Tests/    net48  xUnit 2.x（Bitmap への描画・ヒットテスト検証）
+│  └─ CalendarUI.Wpf.Tests/         net48  xUnit 2.x（STA スレッド、画面外ウィンドウ）
 ├─ Directory.Build.props          共通設定（LangVersion, Nullable, PolySharp, 警告=エラー）
 ├─ Directory.Packages.props       中央パッケージ管理（Avalonia 11.3.x を固定）
 └─ docs/spec/                     本仕様書
 ```
 
-名前空間: `CalendarUI`（Core）, `CalendarUI.Avalonia`, `CalendarUI.WinForms`。
+名前空間: `CalendarUI`（Core）, `CalendarUI.Avalonia`, `CalendarUI.WinForms`, `CalendarUI.Wpf`。
 
 ## 3. レイヤ責務
 
@@ -63,10 +66,10 @@ CalendarUI.sln
 
 ### 3.2 UI 層（共通の約束）
 
-- `EventCalendar`（Avalonia）/ `EventCalendarControl`（WinForms）は内部に `CalendarEngine` を 1 つ持ち、
+- `EventCalendar`（Avalonia・WPF）/ `EventCalendarControl`（WinForms）は内部に `CalendarEngine` を 1 つ持ち、
   `Engine` プロパティで公開する。よく使うオプション・メソッド・イベントはコントロールに直接委譲プロパティを持つ。
 - UI 層は `IHitTester`（座標 → 日付/終日フラグ/セル）を実装し、Core の操作状態機械に渡す。
-- 描画結果は両 UI で一致させる（色・寸法は `07-theme-format-locale.md` のテーマトークンを共有）。
+- 描画結果は全 UI で一致させる（色・寸法は `07-theme-format-locale.md` のテーマトークンを共有）。
 
 ## 4. 技術選定
 
@@ -75,6 +78,7 @@ CalendarUI.sln
 | Avalonia | 11.3.x（固定） | netstandard2.0 を含む最後の系列。12.x は net8.0/net10.0 のみ |
 | Avalonia テーマ | Avalonia.Themes.Fluent | 標準。カレンダー自体のスタイルは独自 ControlTheme |
 | WinForms 描画 | GDI+（System.Drawing）＋ ダブルバッファ | 追加依存なし。文字描画は `TextRenderer` を基本とする |
+| WPF 描画 | `OnRender`（DrawingContext）、既定スタイルは Themes/Generic.xaml | 追加依存なし。構成は Avalonia 版に合わせる（10 章） |
 | テスト | xUnit 2.x, Avalonia.Headless 11.3（`HeadlessUnitTestSession` を直接使用） | Avalonia.Headless.XUnit は net48 で `[AvaloniaFact]` が検出されないため不採用（08 章） |
 | 言語機能補完 | PolySharp | `init`/`record`/nullable 属性などを netstandard2.0/net48 で使うため |
 | タイムゾーン（後続） | TimeZoneConverter | net48 の `TimeZoneInfo` は Windows ID のみのため IANA 変換に必要 |
@@ -83,8 +87,8 @@ CalendarUI.sln
 
 - 対応 OS: Windows 10/11（.NET Framework 4.8）。
 - 性能目標: 1 か月 2,000 イベントで月ビュー再描画 < 100ms、ドラッグ中 60fps 相当（Core の再計算は対象範囲のみ）。
-- 高 DPI: Avalonia は標準対応。WinForms は PerMonitorV2（`app.config` + `DeviceDpi` によるスケール）。
+- 高 DPI: Avalonia・WPF は標準対応。WinForms は PerMonitorV2（`app.config` + `DeviceDpi` によるスケール）。
 - アクセシビリティ: 後続（v1.0 ではビュー内の日セル・イベントを UI オートメーションに公開しない。キーボードは Esc のみ）。
-- パッケージ: `CalendarUI.Core` / `CalendarUI.Avalonia` / `CalendarUI.WinForms` の 3 つ（`./build.ps1 -Configuration Release -Pack`
+- パッケージ: `CalendarUI.Core` / `CalendarUI.Avalonia` / `CalendarUI.WinForms` / `CalendarUI.Wpf` の 4 つ（`./build.ps1 -Configuration Release -Pack`
   で `artifacts/` に作成）。README と THIRD-PARTY-NOTICES を同梱し、Avalonia 依存は `[11.3.23, 12.0)`。
 - RTL: v1.0 は非対応（LTR のみ）。

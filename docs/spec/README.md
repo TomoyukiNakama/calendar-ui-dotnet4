@@ -1,4 +1,4 @@
-# カレンダー UI コンポーネント仕様書（.NET Framework 4.8 / Avalonia + WinForms）
+# カレンダー UI コンポーネント仕様書（.NET Framework 4.8 / Avalonia + WinForms + WPF）
 
 | 章 | 内容 |
 |---|---|
@@ -11,6 +11,7 @@
 | [07-theme-format-locale.md](07-theme-format-locale.md) | テーマ（色・寸法）、日付書式、ロケール |
 | [08-testing.md](08-testing.md) | テスト方針・参照テストの移植・受け入れ基準 |
 | [09-designer.md](09-designer.md) | UI デザイナー対応（WinForms デザイナー、Avalonia XAML / プレビューア） |
+| [10-wpf.md](10-wpf.md) | WPF 実装仕様（コントロール構成・描画・入力・テスト） |
 
 ## 参照元
 
@@ -38,6 +39,7 @@ IANA タイムゾーン、URL ベースのイベントソース。
 | P5 ✅ | インタラクション（dateClick/eventClick/hover、ドラッグ移動、リサイズ、範囲選択、制約） | `interaction.test.js` 相当が緑、手動受け入れ |
 | P6 ✅ | テーマ（ライト/ダーク）、書式・ロケール（ja-JP/en-US）、カスタム描画、ドキュメント整備、NuGet パッケージ化 | v1.0 |
 | P7 ✅ | UI デザイナー対応（WinForms のプロパティ グリッド・スマートタグ・デザイン時のツールバー操作、Avalonia の XAML 属性） | v1.1 |
+| P8 ✅ | WPF 版（`CalendarUI.Wpf`: 4 ビュー・操作・テーマ・カスタム描画・XAML 属性、サンプル、テスト） | v1.2 |
 | 後続 | リソース/タイムライン系ビュー、タイムゾーン、非同期イベントソース拡張 | — |
 
 ## 決定事項ログ
@@ -61,3 +63,4 @@ IANA タイムゾーン、URL ベースのイベントソース。
 | 2026-12-11 | P6 完了（v1.0）: ダークテーマの全面適用、customButtons / icons / eventContent、両 UI の `CustomDrawEvent`、利用者向け README、NuGet パッケージ 3 種。dayCellContent・アクセシビリティ・テンプレートは後続。 |
 | 2026-12-11 | 本プロジェクトのライセンスは MIT。GitHub（public）で公開。 |
 | 2026-12-11 | P7 完了（v1.1）: 主要オプションをデザイナー/XAML で設定可能に。`HeaderToolbar` の文字列形式は `"start \| center \| end"`、テーマは Light / Dark の名前で指定。WinForms デザイナーではツールバーの view ボタンで `View` を変更・保存できる。 |
+| 2026-12-19 | P8 完了（v1.2）: WPF 版を追加。構成は Avalonia 版に合わせ、自前描画・Core のレイアウトと操作状態機械を共有。スクロールバーが幅を取るため、縦スクロール時は幅を詰めて配置する。 |
