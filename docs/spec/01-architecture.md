@@ -14,7 +14,8 @@ CalendarUI.sln
 │  ├─ CalendarUI.Core/            netstandard2.0  UI 非依存のモデル・計算・状態機械
 │  ├─ CalendarUI.Avalonia/        net48           Avalonia 11.3 コントロール (EventCalendar)
 │  ├─ CalendarUI.WinForms/        net48           WinForms コントロール (EventCalendarControl)
-│  └─ CalendarUI.Wpf/             net48           WPF コントロール (EventCalendar、10 章)
+│  ├─ CalendarUI.Wpf/             net48           WPF コントロール (EventCalendar、10 章)
+│  └─ CalendarUI.Wpf.Design/      net48           WPF デザイナー拡張（右クリック メニュー等。Visual Studio があるときだけ中身を作る）
 ├─ samples/
 │  ├─ CalendarUI.Samples.Avalonia/  net48 WinExe
 │  ├─ CalendarUI.Samples.WinForms/  net48 WinExe

@@ -115,32 +115,32 @@ public partial class EventCalendar : Control
     public event EventHandler<SelectEventArgs>? Select;
 
     /// <summary>The events (option events). An <see cref="INotifyCollectionChanged"/> collection is followed.</summary>
-    [Category(CalendarCategory)]
+    [Category(CalendarCategory), Description("The events (option events); an ObservableCollection is followed.")]
     public IEnumerable<EventInput>? Events { get => (IEnumerable<EventInput>?)GetValue(EventsProperty); set => SetValue(EventsProperty, value); }
 
     /// <summary>The view shown (option view); a view button changes it too.</summary>
-    [Category(CalendarCategory), TypeConverter(typeof(ViewNameConverter))]
+    [Category(CalendarCategory), TypeConverter(typeof(ViewNameConverter)), Description("The view shown (option view): dayGridMonth, timeGridWeek, listWeek, …")]
     public string View { get => (string)GetValue(ViewProperty); set => SetValue(ViewProperty, value); }
 
-    [Category(CalendarCategory)]
+    [Category(CalendarCategory), Description("The first day of the week (option firstDay).")]
     public DayOfWeek FirstDay { get => (DayOfWeek)GetValue(FirstDayProperty); set => SetValue(FirstDayProperty, value); }
 
-    [Category(CalendarCategory)]
+    [Category(CalendarCategory), Description("Limit the events of a day cell to its height and show \"+N more\" (option dayMaxEvents).")]
     public bool DayMaxEvents { get => (bool)GetValue(DayMaxEventsProperty); set => SetValue(DayMaxEventsProperty, value); }
 
-    [Category(CalendarCategory)]
+    [Category(CalendarCategory), Description("Show week numbers (option weekNumbers).")]
     public bool WeekNumbers { get => (bool)GetValue(WeekNumbersProperty); set => SetValue(WeekNumbersProperty, value); }
 
     /// <summary>The culture of texts and formats; null means the current culture.</summary>
-    [Category(CalendarCategory)]
+    [Category(CalendarCategory), Description("The culture of texts and formats (option locale); empty means the current culture.")]
     public CultureInfo? Culture { get => (CultureInfo?)GetValue(CultureProperty); set => SetValue(CultureProperty, value); }
 
     /// <summary>The toolbar items; in XAML "start | center | end".</summary>
-    [Category(CalendarCategory)]
+    [Category(CalendarCategory), Description("The toolbar items (option headerToolbar) as \"start | center | end\": title, prev, next, today, view names and custom buttons; commas join a button group.")]
     public HeaderToolbar HeaderToolbar { get => (HeaderToolbar)GetValue(HeaderToolbarProperty); set => SetValue(HeaderToolbarProperty, value); }
 
     /// <summary>The colors; in XAML "Light" or "Dark".</summary>
-    [Category(CalendarCategory)]
+    [Category("Calendar Appearance"), Description("The colors: Light or Dark (other themes are set from code).")]
     public CalendarTheme CalendarTheme { get => (CalendarTheme)GetValue(CalendarThemeProperty); set => SetValue(CalendarThemeProperty, value); }
 
     // --- methods (docs/spec/02-api.md §4)

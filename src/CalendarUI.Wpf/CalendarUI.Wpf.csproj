@@ -11,4 +11,12 @@
   <ItemGroup>
     <InternalsVisibleTo Include="CalendarUI.Wpf.Tests" />
   </ItemGroup>
+
+  <!-- The design-time assembly goes to lib/net48/Design, where the Visual Studio WPF designer looks for it (docs/spec/10-wpf.md §4) -->
+  <PropertyGroup>
+    <_DesignAssembly>$(MSBuildThisFileDirectory)..\CalendarUI.Wpf.Design\bin\$(Configuration)\net48\CalendarUI.Wpf.Design.dll</_DesignAssembly>
+  </PropertyGroup>
+  <ItemGroup Condition="Exists('$(_DesignAssembly)')">
+    <None Include="$(_DesignAssembly)" Pack="true" PackagePath="lib\net48\Design" Visible="false" />
+  </ItemGroup>
 </Project>

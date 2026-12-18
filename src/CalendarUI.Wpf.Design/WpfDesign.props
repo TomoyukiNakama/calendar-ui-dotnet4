@@ -1,0 +1,23 @@
+<Project>
+  <!--
+    The WPF designer extensibility assemblies (Microsoft.Windows.Design.Extensibility / .Interaction) ship with
+    Visual Studio only. Set WpfDesignAssembliesDir to their folder, or let it be found in a Visual Studio install.
+    When they are not found, the design-time assembly is not built and the WPF package goes without it.
+  -->
+  <PropertyGroup Condition="'$(WpfDesignAssembliesDir)' == ''">
+    <_VsRoot>$(ProgramW6432)\Microsoft Visual Studio</_VsRoot>
+    <_VsRoot Condition="'$(_VsRoot)' == '\Microsoft Visual Studio'">$(ProgramFiles)\Microsoft Visual Studio</_VsRoot>
+    <WpfDesignAssembliesDir Condition="'$(DevEnvDir)' != '' and Exists('$(DevEnvDir)PublicAssemblies\Microsoft.Windows.Design.Interaction.dll')">$(DevEnvDir)PublicAssemblies\</WpfDesignAssembliesDir>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(WpfDesignAssembliesDir)' == ''">
+    <WpfDesignAssembliesDir Condition="'$(WpfDesignAssembliesDir)' == '' and Exists('$(_VsRoot)\18\Enterprise\Common7\IDE\PublicAssemblies\Microsoft.Windows.Design.Interaction.dll')">$(_VsRoot)\18\Enterprise\Common7\IDE\PublicAssemblies\</WpfDesignAssembliesDir>
+    <WpfDesignAssembliesDir Condition="'$(WpfDesignAssembliesDir)' == '' and Exists('$(_VsRoot)\18\Professional\Common7\IDE\PublicAssemblies\Microsoft.Windows.Design.Interaction.dll')">$(_VsRoot)\18\Professional\Common7\IDE\PublicAssemblies\</WpfDesignAssembliesDir>
+    <WpfDesignAssembliesDir Condition="'$(WpfDesignAssembliesDir)' == '' and Exists('$(_VsRoot)\18\Community\Common7\IDE\PublicAssemblies\Microsoft.Windows.Design.Interaction.dll')">$(_VsRoot)\18\Community\Common7\IDE\PublicAssemblies\</WpfDesignAssembliesDir>
+    <WpfDesignAssembliesDir Condition="'$(WpfDesignAssembliesDir)' == '' and Exists('$(_VsRoot)\2022\Enterprise\Common7\IDE\PublicAssemblies\Microsoft.Windows.Design.Interaction.dll')">$(_VsRoot)\2022\Enterprise\Common7\IDE\PublicAssemblies\</WpfDesignAssembliesDir>
+    <WpfDesignAssembliesDir Condition="'$(WpfDesignAssembliesDir)' == '' and Exists('$(_VsRoot)\2022\Professional\Common7\IDE\PublicAssemblies\Microsoft.Windows.Design.Interaction.dll')">$(_VsRoot)\2022\Professional\Common7\IDE\PublicAssemblies\</WpfDesignAssembliesDir>
+    <WpfDesignAssembliesDir Condition="'$(WpfDesignAssembliesDir)' == '' and Exists('$(_VsRoot)\2022\Community\Common7\IDE\PublicAssemblies\Microsoft.Windows.Design.Interaction.dll')">$(_VsRoot)\2022\Community\Common7\IDE\PublicAssemblies\</WpfDesignAssembliesDir>
+  </PropertyGroup>
+  <PropertyGroup>
+    <HasWpfDesignAssemblies Condition="'$(WpfDesignAssembliesDir)' != '' and Exists('$(WpfDesignAssembliesDir)Microsoft.Windows.Design.Interaction.dll')">true</HasWpfDesignAssemblies>
+  </PropertyGroup>
+</Project>
