@@ -122,6 +122,27 @@ public partial class EventCalendarControl
         set => Engine.SetOption(CalendarOptionKeys.Pointer, value);
     }
 
+    [Category("Calendar Resources"), DefaultValue(false), Description("In resource time grids, show the dates above the resources (option datesAboveResources).")]
+    public bool DatesAboveResources
+    {
+        get => Engine.GetOption(CalendarOptionKeys.DatesAboveResources);
+        set => Engine.SetOption(CalendarOptionKeys.DatesAboveResources, value);
+    }
+
+    [Category("Calendar Resources"), DefaultValue(false), Description("Hide the events that belong to none of the resources (option filterEventsWithResources).")]
+    public bool FilterEventsWithResources
+    {
+        get => Engine.GetOption(CalendarOptionKeys.FilterEventsWithResources);
+        set => Engine.SetOption(CalendarOptionKeys.FilterEventsWithResources, value);
+    }
+
+    [Category("Calendar Resources"), DefaultValue(false), Description("In resource views, hide the resources without events (option filterResourcesWithEvents).")]
+    public bool FilterResourcesWithEvents
+    {
+        get => Engine.GetOption(CalendarOptionKeys.FilterResourcesWithEvents);
+        set => Engine.SetOption(CalendarOptionKeys.FilterResourcesWithEvents, value);
+    }
+
     // --- appearance
 
     [Category(AppearanceCategory), DefaultValue(typeof(Color), ""), Description("The default background and border color of events (option eventColor).")]

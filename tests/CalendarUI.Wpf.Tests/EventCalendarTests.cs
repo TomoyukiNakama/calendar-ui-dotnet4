@@ -216,6 +216,39 @@ namespace CalendarUI.Wpf.Tests
         });
 
         [Fact]
+        public void DragAnEventToAnotherResource() => Wpf.Run(() =>
+        {
+            EventChangeEventArgs? drop = null;
+            var (window, calendar) = Show(c =>
+            {
+                c.View = BuiltInViews.ResourceTimeGridDay;
+                c.Editable = true;
+                c.CalendarResources = new[] { new ResourceInput { Id = "r1", Title = "Room 1" }, new ResourceInput { Id = "r2", Title = "Room 2" } };
+                c.Events = new[]
+                {
+                    new EventInput { Id = "a", Title = "A", Start = new DateTime(2026, 12, 10, 9, 0, 0), End = new DateTime(2026, 12, 10, 10, 0, 0), ResourceIds = new object[] { "r1" } },
+                };
+            });
+            calendar.EventDrop += (_, e) => drop = e;
+            var view = View<TimeGridView>(calendar);
+            Assert.Equal(new[] { "Room 1", "Room 2" }, view.Layout!.HeaderCells.Select(c => c.Text));
+            var box = view.Layout.Events.Single();
+            var from = new Point(box.Bounds.X + 5, box.Bounds.Y + 5);
+            var to = new Point(from.X + view.Layout.ColumnWidth, from.Y);
+
+            Assert.True(view.Body.PointerDown(from));
+            view.Body.PointerMove(new Point(from.X + 10, from.Y));
+            view.Body.PointerMove(to);
+            view.Body.PointerUp(to);
+            Wpf.DoEvents();
+
+            Assert.Equal("r2", drop?.NewResource?.Id);
+            Assert.Equal(new[] { "r2" }, calendar.Engine.GetEventById("a")!.ResourceIds);
+            Assert.Equal(1, view.Layout!.Events.Single().Column);
+            window.Close();
+        });
+
+        [Fact]
         public void DragAnEventInTheTimeGrid() => Wpf.Run(() =>
         {
             EventChangeEventArgs? drop = null;

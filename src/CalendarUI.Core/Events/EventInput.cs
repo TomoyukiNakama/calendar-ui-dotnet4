@@ -26,6 +26,7 @@ public sealed class EventInput
     public bool? Editable { get; set; }
     public bool? StartEditable { get; set; }
     public bool? DurationEditable { get; set; }
+    /// <summary>The ids of the resources the event belongs to (strings or numbers; turned into strings).</summary>
     public IEnumerable<object>? ResourceIds { get; set; }
     public EventDisplay? Display { get; set; }
     public object? LayoutGroup { get; set; }

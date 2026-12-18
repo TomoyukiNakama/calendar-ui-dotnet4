@@ -23,7 +23,7 @@ public sealed class CalendarEvent            // 参照 Calendar.Event（正規�
 {
     string Id;  DateTime Start;  DateTime End;  bool AllDay;
     string Title;
-    IReadOnlyList<string> ResourceIds;       // v1.0 では保持のみ
+    IReadOnlyList<string> ResourceIds;       // リソース系ビューで使う（11 章）
     bool? Editable, StartEditable, DurationEditable;
     EventDisplay Display;                    // Auto | Background | (内部用: Ghost, Preview, Pointer)
     string? LayoutGroup;
@@ -117,7 +117,9 @@ public sealed class EventInput               // 参照 Calendar.EventInput（利
 | `loading` | `Loading`（IsLoading） | ○ |
 | — | `StateChanged`（派生状態の再計算後。UI の再描画契機） | ○（追加） |
 | — | `EventSourceFailed`（Source, Exception。参照は失敗を黙って無視する） | ○（追加） |
-| `resourceExpand`, `resourceLabelDidMount` | — | 後続 |
+| `resourceExpand` | `ResourceExpandChanged`（Resource, Expanded, View。11 章） | P12 |
+| `resourceLabelDidMount` | — | × |
+| （dateClick / select / eventDrop のリソース） | `DateClickEventArgs.Resource`、`SelectEventArgs.Resource`、`EventChangeEventArgs.OldResource` / `NewResource` | P10 |
 
 ## 6. オプション対応表
 
@@ -135,7 +137,7 @@ public sealed class EventInput               // 参照 Calendar.EventInput（利
 | date | `Date` | 今日 | ○ | P1 | ✓ |
 | dateClick | `DateClick` イベント | | ○ | P5 | ✓ |
 | dateIncrement | `DateIncrement` | undefined(=duration) | ○ | P1 | ✓ |
-| datesAboveResources | — | | 後 | | |
+| datesAboveResources | `DatesAboveResources` | false | ○ | P10 | ✓ |
 | datesSet | `DatesSet` イベント | | ○ | P1 | ✓ |
 | dayCellContent | `DayCellTemplate` / `DayCellContent` Func | | 後 | | |
 | dayCellFormat | `DayCellFormat` | `{day:'numeric'}` → `"%d"` | ○ | P2 | ✓ |
@@ -163,7 +165,7 @@ public sealed class EventInput               // 参照 Calendar.EventInput（利
 | eventSources | `EventSources` | [] | ○ | P1 | ✓ |
 | eventTextColor | `EventTextColor` | | ○ | P2 | ✓ |
 | eventTimeFormat | `EventTimeFormat` | hour numeric, minute 2-digit | ○ | P3 | ✓ |
-| filterEventsWithResources / filterResourcesWithEvents | — | | 後 | | |
+| filterEventsWithResources / filterResourcesWithEvents | 同名 | false / false | ○ | P10 | ✓ |
 | firstDay | `FirstDay` (DayOfWeek) | Sunday | ○ | P1 | ✓ |
 | flexibleSlotTimeLimits | `FlexibleSlotTimeLimits` | false | ○ | P3 | ✓ |
 | headerToolbar | `HeaderToolbar`（Start/Center/End 文字列） | title / '' / 'today prev,next' | ○ | P2 | ✓ |
@@ -181,7 +183,11 @@ public sealed class EventInput               // 参照 Calendar.EventInput（利
 | nowIndicator | `NowIndicator` | false | ○ | P3 | ✓ |
 | pointer | `Pointer` | false | ○ | P5 | ✓ |
 | resizeConstraint | `ResizeConstraint` Func | | ○ | P5 | ✓ |
-| resources 系 | — | | 後 | | |
+| resources | `Resources`（`ResourceInput` の一覧。コントロールは `CalendarResources`） | [] | ○ | P10 | ✓ |
+| resources（非同期ソース）/ refetchResourcesOnNavigate | — | | 後 | | |
+| resourceLabelContent | `ResourceLabelContent` (`Func<ResourceLabelInfo, string?>`) | タイトル | ○ | P10 | ✓ |
+| resourceLabelDidMount | — | | × | | |
+| resourcesInitiallyExpanded / resourceExpand | `ResourcesInitiallyExpanded` / `ResourceExpandChanged` | true | ○ | P12 | |
 | scrollTime | `ScrollTime` | 06:00:00 | ○ | P3 | ✓ |
 | select / selectable / selectConstraint / selectMinDistance / selectBackgroundColor | 同名 | selectable=false, minDistance=5 | ○ | P5 | ✓ |
 | slotDuration | `SlotDuration` | 00:30:00 | ○ | P3 | ✓ |

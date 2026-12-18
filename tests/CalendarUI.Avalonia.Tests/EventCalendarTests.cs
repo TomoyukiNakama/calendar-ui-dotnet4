@@ -239,6 +239,41 @@ namespace CalendarUI.Avalonia.Tests
         });
 
         [Fact]
+        public void DragAnEventToAnotherResource() => Headless.Run(() =>
+        {
+            EventChangeEventArgs? drop = null;
+            var (window, calendar) = Show(c =>
+            {
+                c.View = BuiltInViews.ResourceTimeGridDay;
+                c.Engine.SetOption(CalendarOptionKeys.Editable, true);
+                c.CalendarResources = new[] { new ResourceInput { Id = "r1", Title = "Room 1" }, new ResourceInput { Id = "r2", Title = "Room 2" } };
+                c.Events = new[]
+                {
+                    new EventInput { Id = "a", Title = "A", Start = new DateTime(2026, 12, 10, 9, 0, 0), End = new DateTime(2026, 12, 10, 10, 0, 0), ResourceIds = new object[] { "r1" } },
+                };
+            });
+            calendar.EventDrop += (_, e) => drop = e;
+            var view = calendar.GetVisualDescendants().OfType<TimeGridView>().Single();
+            Assert.Equal(new[] { "Room 1", "Room 2" }, view.Layout!.HeaderCells.Select(c => c.Text));
+            var body = (Visual)view.GetVisualDescendants().OfType<ScrollViewer>().Single().Content!;
+            var box = view.Layout.Events.Single();
+            var from = new Point(box.Bounds.X + 5, box.Bounds.Y + 5);
+            var to = new Point(from.X + view.Layout.ColumnWidth, from.Y);
+            Point W(Point p) => body.TranslatePoint(p, window)!.Value;
+
+            window.MouseDown(W(from), MouseButton.Left);
+            window.MouseMove(W(new Point(from.X + 10, from.Y)));
+            window.MouseMove(W(to));
+            window.MouseUp(W(to), MouseButton.Left);
+            Dispatcher();
+
+            Assert.Equal("r2", drop?.NewResource?.Id);
+            Assert.Equal(new[] { "r2" }, calendar.Engine.GetEventById("a")!.ResourceIds);
+            Assert.Equal(1, view.Layout!.Events.Single().Column);
+            window.Close();
+        });
+
+        [Fact]
         public void SelectAndClickDaysInTheMonth() => Headless.Run(() =>
         {
             SelectEventArgs? select = null;

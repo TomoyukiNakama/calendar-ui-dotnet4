@@ -23,14 +23,21 @@ internal sealed class AllDayChunk
 internal static class AllDayChunks
 {
     /// <summary>The part of an event in a row of days (createAllDayChunks); null when it does not show there.</summary>
-    public static AllDayChunk? Create(CalendarEvent ev, IReadOnlyList<DateTime> days, int row, ValidRange validRange)
+    /// <param name="ev">The event.</param>
+    /// <param name="days">The days of the row.</param>
+    /// <param name="row">The row index given to the chunk.</param>
+    /// <param name="validRange">Days outside it get no chunk.</param>
+    /// <param name="resourceId">In resource views, the resource of the row: the event must belong to it.</param>
+    /// <param name="columnOffset">Added to the column of the chunk (the first column of the row in the grid).</param>
+    public static AllDayChunk? Create(CalendarEvent ev, IReadOnlyList<DateTime> days, int row, ValidRange validRange,
+        string? resourceId = null, int columnOffset = 0)
     {
         var chunkDates = new List<DateTime>();
         var column = -1;
         for (var c = 0; c < days.Count; c++)
         {
             var day = days[c];
-            if (!validRange.IsOutside(day) && ev.Intersects(day, day.AddDays(1)))
+            if (!validRange.IsOutside(day) && ev.Intersects(day, day.AddDays(1), resourceId))
             {
                 if (column < 0) column = c;
                 chunkDates.Add(day);
@@ -44,7 +51,7 @@ internal static class AllDayChunks
             Start = ev.Start > chunkDates[0] ? ev.Start : chunkDates[0],
             End = ev.End < lastEnd ? ev.End : lastEnd,
             Row = row,
-            Column = column,
+            Column = column + columnOffset,
             Dates = chunkDates,
         };
     }
@@ -103,11 +110,14 @@ internal static class AllDayChunks
         return (chunkStart != ev.Start, chunkEnd != ev.End);
     }
 
-    /// <summary>The background color of an event: its own, else eventBackgroundColor, else eventColor; null means the theme.</summary>
-    public static string? BackgroundColorOf(CalendarEngine engine, CalendarEvent ev) =>
-        ev.BackgroundColor ?? engine.GetOption(CalendarOptionKeys.EventBackgroundColor) ??
-        engine.GetOption(CalendarOptionKeys.EventColor);
+    /// <summary>
+    /// The background color of an event (BaseEvent.svelte): its own, else its resource's (the resource of the row or column,
+    /// else its first resource), else eventBackgroundColor, else eventColor; null means the theme.
+    /// </summary>
+    public static string? BackgroundColorOf(CalendarEngine engine, CalendarEvent ev, CalendarResource? resource = null) =>
+        ev.BackgroundColor ?? (resource ?? engine.FirstResourceOf(ev))?.EventBackgroundColor ??
+        engine.GetOption(CalendarOptionKeys.EventBackgroundColor) ?? engine.GetOption(CalendarOptionKeys.EventColor);
 
-    public static string? TextColorOf(CalendarEngine engine, CalendarEvent ev) =>
-        ev.TextColor ?? engine.GetOption(CalendarOptionKeys.EventTextColor);
+    public static string? TextColorOf(CalendarEngine engine, CalendarEvent ev, CalendarResource? resource = null) =>
+        ev.TextColor ?? (resource ?? engine.FirstResourceOf(ev))?.EventTextColor ?? engine.GetOption(CalendarOptionKeys.EventTextColor);
 }

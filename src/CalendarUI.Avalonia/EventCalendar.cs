@@ -24,6 +24,9 @@ public partial class EventCalendar : TemplatedControl
     public static readonly StyledProperty<IEnumerable<EventInput>?> EventsProperty =
         AvaloniaProperty.Register<EventCalendar, IEnumerable<EventInput>?>(nameof(Events));
 
+    public static readonly StyledProperty<IEnumerable<ResourceInput>?> CalendarResourcesProperty =
+        AvaloniaProperty.Register<EventCalendar, IEnumerable<ResourceInput>?>(nameof(CalendarResources));
+
     public static readonly StyledProperty<string> ViewProperty =
         AvaloniaProperty.Register<EventCalendar, string>(nameof(View), CalendarOptionKeys.View.DefaultValue);
 
@@ -51,6 +54,7 @@ public partial class EventCalendar : TemplatedControl
     private TimeGridView? _timeGridView;
     private ListView? _listView;
     private INotifyCollectionChanged? _observedEvents;
+    private INotifyCollectionChanged? _observedResources;
     private bool _syncingFromEngine;
 
     public EventCalendar()
@@ -110,6 +114,9 @@ public partial class EventCalendar : TemplatedControl
     public event EventHandler<SelectEventArgs>? Select;
 
     public IEnumerable<EventInput>? Events { get => GetValue(EventsProperty); set => SetValue(EventsProperty, value); }
+
+    /// <summary>The resources of the resource views (option resources; named so because the control has Resources). An <see cref="INotifyCollectionChanged"/> collection is followed.</summary>
+    public IEnumerable<ResourceInput>? CalendarResources { get => GetValue(CalendarResourcesProperty); set => SetValue(CalendarResourcesProperty, value); }
     public string View { get => GetValue(ViewProperty); set => SetValue(ViewProperty, value); }
     public DayOfWeek FirstDay { get => GetValue(FirstDayProperty); set => SetValue(FirstDayProperty, value); }
     public bool DayMaxEvents { get => GetValue(DayMaxEventsProperty); set => SetValue(DayMaxEventsProperty, value); }
@@ -164,6 +171,7 @@ public partial class EventCalendar : TemplatedControl
         if (_syncingFromEngine) return;
         var p = change.Property;
         if (p == EventsProperty) SetEvents(change.GetNewValue<IEnumerable<EventInput>?>());
+        else if (p == CalendarResourcesProperty) SetResources(change.GetNewValue<IEnumerable<ResourceInput>?>());
         else if (p == ViewProperty) Engine.SetOption(CalendarOptionKeys.View, View);
         else if (p == FirstDayProperty) Engine.SetOption(CalendarOptionKeys.FirstDay, FirstDay);
         else if (p == DayMaxEventsProperty) Engine.SetOption(CalendarOptionKeys.DayMaxEvents, DayMaxEvents);
@@ -207,6 +215,17 @@ public partial class EventCalendar : TemplatedControl
         if (_observedEvents != null) _observedEvents.CollectionChanged += OnEventsCollectionChanged;
         Engine.SetOption(CalendarOptionKeys.Events, events?.ToArray() ?? Array.Empty<EventInput>());
     }
+
+    private void SetResources(IEnumerable<ResourceInput>? resources)
+    {
+        if (_observedResources != null) _observedResources.CollectionChanged -= OnResourcesCollectionChanged;
+        _observedResources = resources as INotifyCollectionChanged;
+        if (_observedResources != null) _observedResources.CollectionChanged += OnResourcesCollectionChanged;
+        Engine.SetOption(CalendarOptionKeys.Resources, resources?.ToArray() ?? Array.Empty<ResourceInput>());
+    }
+
+    private void OnResourcesCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) =>
+        Engine.SetOption(CalendarOptionKeys.Resources, ((IEnumerable)sender!).Cast<ResourceInput>().ToArray());
 
     private void OnEventsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) =>
         Engine.SetOption(CalendarOptionKeys.Events, ((IEnumerable)sender!).Cast<EventInput>().ToArray());

@@ -10,7 +10,8 @@ API と見た目は [EventCalendar](https://github.com/vkurko/calendar)（vkurko
 | `CalendarUI.WinForms` | net48 | `EventCalendarControl` コントロール（オーナードロー） |
 | `CalendarUI.Wpf` | net48 | `EventCalendar` コントロール（v1.2 から） |
 
-ビュー: `dayGridMonth` / `dayGridWeek` / `dayGridDay`、`timeGridWeek` / `timeGridDay`、`listDay` / `listWeek` / `listMonth` / `listYear`。
+ビュー: `dayGridMonth` / `dayGridWeek` / `dayGridDay`、`timeGridWeek` / `timeGridDay`、`listDay` / `listWeek` / `listMonth` / `listYear`、
+リソース（会議室・担当者など）ごとの `resourceTimeGridDay` / `resourceTimeGridWeek`。
 
 ## インストール
 
@@ -143,6 +144,39 @@ engine.SetOptions(o =>
 参照実装のオプションとの対応は [docs/spec/02-api.md](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/spec/02-api.md) の対応表にあります。
 
 日時は **壁時計時刻**（`DateTime`, `Kind=Unspecified`）として扱います。タイムゾーンの変換はしません。
+
+## リソース（会議室・担当者など）
+
+v1.4 から、時間グリッドをリソースごとの列に分けて表示できます（`resourceTimeGridDay` / `resourceTimeGridWeek`）。
+リソースをコントロールの `CalendarResources` に渡し、イベントの `ResourceIds` に属するリソースの `Id` を書きます。
+
+```csharp
+using CalendarUI;
+...
+calendar.CalendarResources = new[]
+{
+    new ResourceInput { Id = "a", Title = "Room A", EventBackgroundColor = "#0984E3" },
+    new ResourceInput { Id = "b", Title = "Room B" },
+};
+calendar.Events = new[]   // WinForms は CalendarEvents
+{
+    new EventInput { Title = "Review", Start = new DateTime(2026, 12, 10, 13, 0, 0),
+                     End = new DateTime(2026, 12, 10, 14, 0, 0), ResourceIds = new object[] { "a" } },
+};
+calendar.View = BuiltInViews.ResourceTimeGridDay;
+```
+
+- 色を指定していないイベントは、属するリソースの `EventBackgroundColor` / `EventTextColor` で表示されます。
+- 週表示では、リソースの下に日付が並びます。`DatesAboveResources = true` で日付の下にリソースを並べます。
+- `ResourceIds` が空のイベントはリソースのビューには出ません。`FilterEventsWithResources = true` にすると、
+  どのリソースにも属さないイベントを全ビューで隠します。`FilterResourcesWithEvents = true` にすると、表示期間にイベントのない
+  リソースを隠します。
+- ドラッグでイベントを別のリソースの列へ移すと `ResourceIds` が変わり、`EventDrop` の `OldResource` / `NewResource` に
+  移動前後のリソースが入ります。範囲選択とリサイズは始めたリソースの中だけで動き、`Select` と `DateClick` の `Resource` に
+  リソースが入ります。
+- リソース名の表示は `Engine.SetOption(CalendarOptionKeys.ResourceLabelContent, info => ...)` で変えられます。
+- ツールバーのボタン名は既定で期間名（「Day」「Week」）なので、普通のビューと並べるときは `ButtonText` で名前を付けてください
+  （サンプルでは「Rooms」）。
 
 ## 操作（ドラッグ・リサイズ・選択）
 

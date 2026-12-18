@@ -27,6 +27,9 @@ public partial class EventCalendar : Control
     public static readonly DependencyProperty EventsProperty = DependencyProperty.Register(
         nameof(Events), typeof(IEnumerable<EventInput>), typeof(EventCalendar), new PropertyMetadata(null, OnOptionPropertyChanged));
 
+    public static readonly DependencyProperty CalendarResourcesProperty = DependencyProperty.Register(
+        nameof(CalendarResources), typeof(IEnumerable<ResourceInput>), typeof(EventCalendar), new PropertyMetadata(null, OnOptionPropertyChanged));
+
     public static readonly DependencyProperty ViewProperty = DependencyProperty.Register(
         nameof(View), typeof(string), typeof(EventCalendar),
         new FrameworkPropertyMetadata(CalendarOptionKeys.View.DefaultValue, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnOptionPropertyChanged));
@@ -55,6 +58,7 @@ public partial class EventCalendar : Control
     private TimeGridView? _timeGridView;
     private ListView? _listView;
     private INotifyCollectionChanged? _observedEvents;
+    private INotifyCollectionChanged? _observedResources;
     private bool _syncingFromEngine;
 
     static EventCalendar()
@@ -117,6 +121,10 @@ public partial class EventCalendar : Control
     /// <summary>The events (option events). An <see cref="INotifyCollectionChanged"/> collection is followed.</summary>
     [Category(CalendarCategory), Description("The events (option events); an ObservableCollection is followed.")]
     public IEnumerable<EventInput>? Events { get => (IEnumerable<EventInput>?)GetValue(EventsProperty); set => SetValue(EventsProperty, value); }
+
+    /// <summary>The resources of the resource views (option resources; named so because the control has Resources). An <see cref="INotifyCollectionChanged"/> collection is followed.</summary>
+    [Category("Calendar Resources"), Description("The resources of the resource views (option resources); an ObservableCollection is followed.")]
+    public IEnumerable<ResourceInput>? CalendarResources { get => (IEnumerable<ResourceInput>?)GetValue(CalendarResourcesProperty); set => SetValue(CalendarResourcesProperty, value); }
 
     /// <summary>The view shown (option view); a view button changes it too.</summary>
     [Category(CalendarCategory), TypeConverter(typeof(ViewNameConverter)), Description("The view shown (option view): dayGridMonth, timeGridWeek, listWeek, …")]
@@ -214,6 +222,7 @@ public partial class EventCalendar : Control
         if (_syncingFromEngine) return;
         var p = e.Property;
         if (p == EventsProperty) SetEvents((IEnumerable<EventInput>?)e.NewValue);
+        else if (p == CalendarResourcesProperty) SetResources((IEnumerable<ResourceInput>?)e.NewValue);
         else if (p == ViewProperty) Engine.SetOption(CalendarOptionKeys.View, View);
         else if (p == FirstDayProperty) Engine.SetOption(CalendarOptionKeys.FirstDay, FirstDay);
         else if (p == DayMaxEventsProperty) Engine.SetOption(CalendarOptionKeys.DayMaxEvents, DayMaxEvents);
@@ -262,6 +271,17 @@ public partial class EventCalendar : Control
         if (_observedEvents != null) _observedEvents.CollectionChanged += OnEventsCollectionChanged;
         Engine.SetOption(CalendarOptionKeys.Events, events?.ToArray() ?? Array.Empty<EventInput>());
     }
+
+    private void SetResources(IEnumerable<ResourceInput>? resources)
+    {
+        if (_observedResources != null) _observedResources.CollectionChanged -= OnResourcesCollectionChanged;
+        _observedResources = resources as INotifyCollectionChanged;
+        if (_observedResources != null) _observedResources.CollectionChanged += OnResourcesCollectionChanged;
+        Engine.SetOption(CalendarOptionKeys.Resources, resources?.ToArray() ?? Array.Empty<ResourceInput>());
+    }
+
+    private void OnResourcesCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) =>
+        Engine.SetOption(CalendarOptionKeys.Resources, ((IEnumerable)sender!).Cast<ResourceInput>().ToArray());
 
     private void OnEventsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) =>
         Engine.SetOption(CalendarOptionKeys.Events, ((IEnumerable)sender!).Cast<EventInput>().ToArray());

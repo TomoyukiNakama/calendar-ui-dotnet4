@@ -9,6 +9,9 @@ public enum ViewFamily
     DayGrid,
     TimeGrid,
     List,
+
+    /// <summary>Time (or days) laid out horizontally, one row per resource (plugins/timeline, resource-timeline).</summary>
+    Timeline,
 }
 
 /// <summary>
@@ -18,16 +21,20 @@ public enum ViewFamily
 public sealed class ViewDefinition
 {
     internal ViewDefinition(string name, ViewFamily family, OptionSet defaults,
-        Func<CalendarEngine, DateRange, DateRange>? activeRange = null)
+        Func<CalendarEngine, DateRange, DateRange>? activeRange = null, bool hasResources = false)
     {
         Name = name;
         Family = family;
+        HasResources = hasResources;
         Defaults = defaults;
         ActiveRange = activeRange;
     }
 
     public string Name { get; }
     public ViewFamily Family { get; }
+
+    /// <summary>The view shows resources (resourceTimeGrid…, resourceTimeline…).</summary>
+    public bool HasResources { get; }
     internal OptionSet Defaults { get; }
     internal Func<CalendarEngine, DateRange, DateRange>? ActiveRange { get; }
 }
@@ -43,6 +50,8 @@ public static class BuiltInViews
     public const string ListWeek = "listWeek";
     public const string ListMonth = "listMonth";
     public const string ListYear = "listYear";
+    public const string ResourceTimeGridDay = "resourceTimeGridDay";
+    public const string ResourceTimeGridWeek = "resourceTimeGridWeek";
 
     private static readonly Dictionary<string, ViewDefinition> Definitions = Create();
 
@@ -56,12 +65,12 @@ public static class BuiltInViews
         var result = new Dictionary<string, ViewDefinition>(StringComparer.Ordinal);
 
         void Add(string name, ViewFamily family, CalendarDuration duration, Action<OptionSet>? configure = null,
-            Func<CalendarEngine, DateRange, DateRange>? activeRange = null)
+            Func<CalendarEngine, DateRange, DateRange>? activeRange = null, bool resources = false)
         {
             var defaults = new OptionSet();
             defaults.Set(CalendarOptionKeys.Duration, duration);
             configure?.Invoke(defaults);
-            result.Add(name, new ViewDefinition(name, family, defaults, activeRange));
+            result.Add(name, new ViewDefinition(name, family, defaults, activeRange, resources));
         }
 
         // plugins/day-grid/index.js
@@ -95,6 +104,14 @@ public static class BuiltInViews
             o => o.Set(CalendarOptionKeys.TitleFormat, DateFormat.YearMonth));
         Add(ListYear, ViewFamily.List, CalendarDuration.FromYears(1),
             o => o.Set(CalendarOptionKeys.TitleFormat, DateFormat.Year));
+
+        // plugins/resource-time-grid/index.js (createTimeGridViews with the 'resourceTimeGrid' prefix)
+        Add(ResourceTimeGridWeek, ViewFamily.TimeGrid, CalendarDuration.FromWeeks(1), activeRange: TimeGridActiveRange, resources: true);
+        Add(ResourceTimeGridDay, ViewFamily.TimeGrid, CalendarDuration.FromDays(1), o =>
+        {
+            o.Set(CalendarOptionKeys.DayHeaderFormat, DateFormat.WeekdayLong);
+            o.Set(CalendarOptionKeys.TitleFormat, DateFormat.LongDate);
+        }, TimeGridActiveRange, resources: true);
 
         return result;
     }

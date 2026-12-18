@@ -26,6 +26,8 @@ public partial class EventCalendarControl : Control
     private readonly ToolTip _toolTip = new();
     private IEnumerable<EventInput>? _events;
     private INotifyCollectionChanged? _observedEvents;
+    private IEnumerable<ResourceInput>? _resourcesInput;
+    private INotifyCollectionChanged? _observedResources;
     private CalendarTheme _theme = CalendarTheme.Light;
 
     // Layout of the last pass, in client coordinates
@@ -123,6 +125,24 @@ public partial class EventCalendarControl : Control
             Engine.SetOption(CalendarOptionKeys.Events, value?.ToArray() ?? Array.Empty<EventInput>());
         }
     }
+
+    /// <summary>The resources of the resource views (option resources; named as <see cref="CalendarEvents"/>). An <see cref="INotifyCollectionChanged"/> collection is followed.</summary>
+    [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public IEnumerable<ResourceInput>? CalendarResources
+    {
+        get => _resourcesInput;
+        set
+        {
+            if (_observedResources != null) _observedResources.CollectionChanged -= OnResourcesCollectionChanged;
+            _resourcesInput = value;
+            _observedResources = value as INotifyCollectionChanged;
+            if (_observedResources != null) _observedResources.CollectionChanged += OnResourcesCollectionChanged;
+            Engine.SetOption(CalendarOptionKeys.Resources, value?.ToArray() ?? Array.Empty<ResourceInput>());
+        }
+    }
+
+    private void OnResourcesCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) =>
+        Engine.SetOption(CalendarOptionKeys.Resources, ((IEnumerable)sender!).Cast<ResourceInput>().ToArray());
 
     [Category("Calendar"), DefaultValue("dayGridMonth"), TypeConverter(typeof(ViewNameConverter))]
     [Description("The view shown (option view): dayGridMonth, timeGridWeek, listWeek, …")]
