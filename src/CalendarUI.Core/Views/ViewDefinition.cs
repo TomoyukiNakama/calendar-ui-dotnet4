@@ -50,8 +50,26 @@ public static class BuiltInViews
     public const string ListWeek = "listWeek";
     public const string ListMonth = "listMonth";
     public const string ListYear = "listYear";
+    /// <summary>timeGridDay with a column per resource.</summary>
     public const string ResourceTimeGridDay = "resourceTimeGridDay";
+    /// <summary>timeGridWeek with a column per resource (or per day under each resource, option datesAboveResources).</summary>
     public const string ResourceTimeGridWeek = "resourceTimeGridWeek";
+    /// <summary>A day of time slots laid out horizontally.</summary>
+    public const string TimelineDay = "timelineDay";
+    /// <summary>A week of time slots laid out horizontally.</summary>
+    public const string TimelineWeek = "timelineWeek";
+    /// <summary>A month laid out horizontally, a column per day.</summary>
+    public const string TimelineMonth = "timelineMonth";
+    /// <summary>A year laid out horizontally, a column per day, with a month row.</summary>
+    public const string TimelineYear = "timelineYear";
+    /// <summary>timelineDay with a row per resource.</summary>
+    public const string ResourceTimelineDay = "resourceTimelineDay";
+    /// <summary>timelineWeek with a row per resource.</summary>
+    public const string ResourceTimelineWeek = "resourceTimelineWeek";
+    /// <summary>timelineMonth with a row per resource.</summary>
+    public const string ResourceTimelineMonth = "resourceTimelineMonth";
+    /// <summary>timelineYear with a row per resource.</summary>
+    public const string ResourceTimelineYear = "resourceTimelineYear";
 
     private static readonly Dictionary<string, ViewDefinition> Definitions = Create();
 
@@ -112,6 +130,31 @@ public static class BuiltInViews
             o.Set(CalendarOptionKeys.DayHeaderFormat, DateFormat.WeekdayLong);
             o.Set(CalendarOptionKeys.TitleFormat, DateFormat.LongDate);
         }, TimeGridActiveRange, resources: true);
+
+        // plugins/timeline/options.js createTimelineViews ('timeline' and 'resourceTimeline' prefixes)
+        foreach (var (prefix, resources) in new[] { ("timeline", false), ("resourceTimeline", true) })
+        {
+            Add(prefix + "Day", ViewFamily.Timeline, CalendarDuration.FromDays(1), o =>
+            {
+                o.Set(CalendarOptionKeys.DisplayEventEnd, false);
+                o.Set(CalendarOptionKeys.DayHeaderFormat, DateFormat.WeekdayLong);
+                o.Set(CalendarOptionKeys.TitleFormat, DateFormat.LongDate);
+            }, TimeGridActiveRange, resources);
+            Add(prefix + "Week", ViewFamily.Timeline, CalendarDuration.FromWeeks(1),
+                o => o.Set(CalendarOptionKeys.DisplayEventEnd, false), TimeGridActiveRange, resources);
+            // The month and year views have a slot per day (monthViewOptions)
+            void Month(OptionSet o, DateFormat title)
+            {
+                o.Set(CalendarOptionKeys.DisplayEventEnd, false);
+                o.Set(CalendarOptionKeys.DayHeaderFormat, DateFormat.WeekdayShortDay);
+                o.Set(CalendarOptionKeys.SlotDuration, CalendarDuration.FromDays(1));
+                o.Set(CalendarOptionKeys.TitleFormat, title);
+            }
+            Add(prefix + "Month", ViewFamily.Timeline, CalendarDuration.FromMonths(1), o => Month(o, DateFormat.YearMonth),
+                resources: resources);
+            Add(prefix + "Year", ViewFamily.Timeline, CalendarDuration.FromYears(1), o => Month(o, DateFormat.Year),
+                resources: resources);
+        }
 
         return result;
     }

@@ -209,6 +209,7 @@ public sealed class TimeGridLayout
         var validRange = e.GetOption(CalendarOptionKeys.ValidRange);
         var highlighted = e.GetOption(CalendarOptionKeys.HighlightedDates);
         var slotDuration = e.GetOption(CalendarOptionKeys.SlotDuration);
+        if (slotDuration.Seconds <= 0) slotDuration = CalendarDuration.FromSeconds(1800);   // a duration in days only (timeline months)
         var slotHeight = e.GetOption(CalendarOptionKeys.SlotHeight);
         var labelFormat = e.GetOption(CalendarOptionKeys.SlotLabelFormat);
         var overlap = e.GetOption(CalendarOptionKeys.SlotEventOverlap);
@@ -527,7 +528,7 @@ public sealed class TimeGridLayout
     }
 
     /// <summary>lib/slots.js createSlotTimeLimits.</summary>
-    private static (CalendarDuration Min, CalendarDuration Max) SlotTimeLimits(CalendarEngine e, IReadOnlyList<DateTime> dates)
+    internal static (CalendarDuration Min, CalendarDuration Max) SlotTimeLimits(CalendarEngine e, IReadOnlyList<DateTime> dates)
     {
         const long day = 86400;
         long min = e.GetOption(CalendarOptionKeys.SlotMinTime).Seconds;
@@ -654,7 +655,7 @@ public sealed class TimeGridLayout
         var column = ColumnAt(x);
         if (column == null || y < 0 || y >= BodyHeight) return null;
         var slotHeight = Engine.GetOption(CalendarOptionKeys.SlotHeight);
-        var slot = Engine.GetOption(CalendarOptionKeys.SlotDuration).Seconds;
+        var slot = Math.Max(1, Engine.GetOption(CalendarOptionKeys.SlotDuration).Seconds);
         var snap = Engine.Interaction.SnapDuration;
         var ratio = (double)snap.Seconds / slot;
         var steps = Math.Floor(y / (slotHeight * ratio));

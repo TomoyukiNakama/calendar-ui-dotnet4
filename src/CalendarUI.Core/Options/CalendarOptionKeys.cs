@@ -134,9 +134,12 @@ public static class CalendarOptionKeys
     /// <summary>Label of the all-day row; null means the built-in text ("All-day" / "終日").</summary>
     public static readonly CalendarOption<string?> AllDayContent = new("allDayContent", null);
 
-    /// <summary>Length of a slot (reference toSeconds: only <see cref="CalendarDuration.Seconds"/> count).</summary>
+    /// <summary>
+    /// Length of a slot (reference toSeconds: only <see cref="CalendarDuration.Seconds"/> count). A duration in days only
+    /// (as in timelineMonth / timelineYear) makes timeline slots of a day; time grids then use 30 minutes.
+    /// </summary>
     public static readonly CalendarOption<CalendarDuration> SlotDuration =
-        new("slotDuration", CalendarDuration.FromSeconds(1800), d => d.Seconds > 0 ? d : CalendarDuration.FromSeconds(1800));
+        new("slotDuration", CalendarDuration.FromSeconds(1800), d => d.Seconds > 0 || !d.IsZero ? d : CalendarDuration.FromSeconds(1800));
 
     /// <summary>Height of a slot in DIP.</summary>
     public static readonly CalendarOption<double> SlotHeight = new("slotHeight", 24, h => h > 0 ? h : 24);
@@ -272,4 +275,12 @@ public static class CalendarOptionKeys
 
     /// <summary>In resource timelines, whether resources with children start expanded (unless the resource says otherwise).</summary>
     public static readonly CalendarOption<bool> ResourcesInitiallyExpanded = new("resourcesInitiallyExpanded", true);
+
+    // --- Timeline (plugins/timeline, resource-timeline) ------------------------------------------------
+
+    /// <summary>The width of a time slot in timelines, in DIP (option slotWidth); not positive means 32.</summary>
+    public static readonly CalendarOption<double> SlotWidth = new("slotWidth", 32, w => w > 0 ? w : 32);
+
+    /// <summary>The month row of timelineMonth / timelineYear headers (option monthHeaderFormat).</summary>
+    public static readonly CalendarOption<DateFormat> MonthHeaderFormat = new("monthHeaderFormat", DateFormat.MonthLong);
 }

@@ -56,7 +56,9 @@ public sealed class InteractionController
 
     /// <summary>The step of drags, resizes and selections in time grids: snapDuration, else slotDuration.</summary>
     public CalendarDuration SnapDuration =>
-        _engine.GetOption(CalendarOptionKeys.SnapDuration) ?? _engine.GetOption(CalendarOptionKeys.SlotDuration);
+        _engine.GetOption(CalendarOptionKeys.SnapDuration) is { Seconds: > 0 } snap ? snap
+        : _engine.GetOption(CalendarOptionKeys.SlotDuration) is { Seconds: > 0 } slot ? slot
+        : CalendarDuration.FromSeconds(1800);   // slots of whole days: times move by the time grid default
 
     public bool CanDrag(CalendarEvent ev) => InteractionActions.IsDraggable(ev,
         _engine.GetOption(CalendarOptionKeys.EventStartEditable), _engine.GetOption(CalendarOptionKeys.Editable));

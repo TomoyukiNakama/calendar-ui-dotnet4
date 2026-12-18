@@ -35,7 +35,7 @@ namespace CalendarUI.WinForms.Tests
 
             /// <summary>A point of the body layout in control coordinates.</summary>
             public Point Body(double x, double y) =>
-                new((int)Math.Round(BodyBounds.X + x), (int)Math.Round(BodyBounds.Y + y - ScrollOffset));
+                new((int)Math.Round(BodyBounds.X + x - ScrollOffsetX), (int)Math.Round(BodyBounds.Y + y - ScrollOffset));
         }
 
         private static TestControl Create(int width = 900, int height = 700, Action<TestControl>? setup = null)
@@ -232,6 +232,63 @@ namespace CalendarUI.WinForms.Tests
             Assert.Equal("r2", drop?.NewResource?.Id);
             Assert.Equal(new[] { "r2" }, control.Engine.GetEventById("a")!.ResourceIds);
             Assert.Equal(1, control.TimeGridLayout!.Events.Single().Column);
+        }
+
+        [Fact]
+        public void TimelineScrollsToScrollTimeAndDragsAlongTheTime()
+        {
+            EventChangeEventArgs? drop = null;
+            using var control = Create(setup: c =>
+            {
+                c.Engine.SetOption(CalendarOptionKeys.View, BuiltInViews.TimelineDay);
+                c.Engine.SetOption(CalendarOptionKeys.Editable, true);
+                c.CalendarEvents = new[]
+                {
+                    new EventInput { Id = "a", Title = "A", Start = new DateTime(2026, 12, 10, 9, 0, 0), End = new DateTime(2026, 12, 10, 10, 0, 0) },
+                };
+            });
+            control.EventDrop += (_, e) => drop = e;
+            var layout = control.TimelineLayout!;
+            var slot = control.Engine.GetOption(CalendarOptionKeys.SlotWidth);
+            Assert.Equal(48 * slot, layout.GridWidth);
+            Assert.Equal(12 * (int)slot, control.ScrollOffsetX);   // scrollTime 6:00
+            var box = layout.Events.Single();
+            double x = box.Bounds.X + 5, y = box.Bounds.Y + 5;
+
+            control.Down(control.Body(x, y));
+            control.MoveTo(control.Body(x + 10, y));
+            control.MoveTo(control.Body(x + 2 * slot, y));
+            control.Up(control.Body(x + 2 * slot, y));
+            control.PerformCalendarLayout();
+
+            Assert.Equal(new DateTime(2026, 12, 10, 10, 0, 0), drop?.Event.Start);
+            Assert.Equal(20 * slot, control.TimelineLayout!.Events.Single().Bounds.X);
+        }
+
+        [Fact]
+        public void ResourceTimelineCollapsesNestedResources()
+        {
+            using var control = Create(setup: c =>
+            {
+                c.Engine.SetOption(CalendarOptionKeys.View, BuiltInViews.ResourceTimelineWeek);
+                c.CalendarResources = new[]
+                {
+                    new ResourceInput
+                    {
+                        Id = "b", Title = "Building",
+                        Children = new[] { new ResourceInput { Id = "r1", Title = "Room 1" }, new ResourceInput { Id = "r2", Title = "Room 2" } },
+                    },
+                };
+            });
+            var layout = control.TimelineLayout!;
+            Assert.Equal(new[] { "Building", "Room 1", "Room 2" }, layout.Rows.Select(r => r.Label));
+            var expander = layout.Rows[0].ExpanderBounds!.Value;
+            var sidebarX = control.BodyBounds.X - (int)Math.Ceiling(layout.SidebarWidth);
+
+            control.ClickAt(new Point(sidebarX + (int)(expander.X + expander.Width / 2), control.BodyBounds.Y + (int)(expander.Y + expander.Height / 2)));
+            control.PerformCalendarLayout();
+
+            Assert.Equal(new[] { "Building" }, control.TimelineLayout!.Rows.Select(r => r.Label));
         }
 
         [Fact]

@@ -26,6 +26,7 @@ internal sealed class CalendarDrawing
         SmallLineHeight = Measure("Ag", SmallFontSize).Height;
         Metrics = DayGridMetrics.FromFont(FontSize, LineHeight, SmallLineHeight);
         TimeMetrics = TimeGridMetrics.FromFont(FontSize, LineHeight, SmallLineHeight);
+        TimelineMetrics = TimelineMetrics.FromFont(FontSize, LineHeight, SmallLineHeight);
         ListMetrics = ListMetrics.FromFont(FontSize, LineHeight);
         BorderPen = Freeze(new Pen(Brush(theme.Border), 1));
     }
@@ -42,6 +43,7 @@ internal sealed class CalendarDrawing
     public Brush Foreground { get; }
     public DayGridMetrics Metrics { get; }
     public TimeGridMetrics TimeMetrics { get; }
+    public TimelineMetrics TimelineMetrics { get; }
     public ListMetrics ListMetrics { get; }
     public Pen BorderPen { get; }
 

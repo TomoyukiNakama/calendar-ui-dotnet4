@@ -57,6 +57,7 @@ public partial class EventCalendar : Control
     private DayGridView? _dayGridView;
     private TimeGridView? _timeGridView;
     private ListView? _listView;
+    private TimelineView? _timelineView;
     private INotifyCollectionChanged? _observedEvents;
     private INotifyCollectionChanged? _observedResources;
     private bool _syncingFromEngine;
@@ -196,6 +197,7 @@ public partial class EventCalendar : Control
         _dayGridView?.Refresh();
         _timeGridView?.Refresh();
         _listView?.Refresh();
+        _timelineView?.Refresh();
     }
 
     public override void OnApplyTemplate()
@@ -240,6 +242,7 @@ public partial class EventCalendar : Control
             _dayGridView?.SetTheme(CalendarTheme);
             _timeGridView?.SetTheme(CalendarTheme);
             _listView?.SetTheme(CalendarTheme);
+            _timelineView?.SetTheme(CalendarTheme);
         }
         else if (OptionSetters.TryGetValue(p, out var setOption)) setOption(this);
     }
@@ -322,6 +325,11 @@ public partial class EventCalendar : Control
                 _timeGridView ??= new TimeGridView(Engine, CalendarTheme) { CustomDraw = RaiseDrawEvent };
                 _timeGridView.Refresh();
                 view = _timeGridView;
+                break;
+            case ViewFamily.Timeline:
+                _timelineView ??= new TimelineView(Engine, CalendarTheme) { CustomDraw = RaiseDrawEvent };
+                _timelineView.Refresh();
+                view = _timelineView;
                 break;
             default:
                 _listView ??= new ListView(Engine, CalendarTheme) { CustomDraw = RaiseDrawEvent };

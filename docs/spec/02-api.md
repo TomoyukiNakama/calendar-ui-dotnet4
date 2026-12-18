@@ -177,7 +177,7 @@ public sealed class EventInput               // 参照 Calendar.EventInput（利
 | listDayFormat / listDaySideFormat | 同名 | weekday long / y-M-d long | ○ | P4 | ✓ |
 | loading | `Loading` イベント | | ○ | P1 | ✓ |
 | locale | `Culture` (CultureInfo) | CurrentCulture | ○ | P6 | ✓ |
-| monthHeaderFormat | — | （timeline 用） | 後 | | |
+| monthHeaderFormat | `MonthHeaderFormat` | month long | ○ | P11 | ✓ |
 | moreLinkContent | `MoreLinkContent` Func / テンプレート | `+{n} more` | ○ | P2 | ✓ |
 | noEventsClick / noEventsContent | `NoEventsClick` / `NoEventsContent` | 'No events' | ○ | P4 | ✓ |
 | nowIndicator | `NowIndicator` | false | ○ | P3 | ✓ |
@@ -195,7 +195,7 @@ public sealed class EventInput               // 参照 Calendar.EventInput（利
 | slotHeight | `SlotHeight` (DIP) | 24 | ○ | P3 | ✓ |
 | slotLabelFormat / slotLabelInterval | 同名 | hour numeric, minute 2-digit / 自動 | ○ | P3 | ✓ |
 | slotMinTime / slotMaxTime | 同名 | 00:00 / 24:00 | ○ | P3 | ✓ |
-| slotWidth | — | （timeline 用） | 後 | | |
+| slotWidth | `SlotWidth` (DIP) | 32 | ○ | P11 | ✓ |
 | snapDuration | `SnapDuration` | slotDuration | ○ | P5 | ✓ |
 | theme | 各 UI の `CalendarTheme`（07 章のトークン、Light/Dark） | | △ | P6 | ✓ |
 | timeZone | `TimeZone` | 'local' | 後 | | |

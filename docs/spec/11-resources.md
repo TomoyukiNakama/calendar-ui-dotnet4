@@ -1,7 +1,7 @@
 # 11. リソースとリソース系ビュー
 
-参照: `plugins/resource-time-grid`、`plugins/resource-timeline`、`lib/resources.js`、`lib/events.js eventIntersects`、
-`plugins/interaction/Action.svelte`（リソースをまたぐドラッグ）。
+参照: `plugins/resource-time-grid`、`plugins/timeline`、`plugins/resource-timeline`、`lib/resources.js`、
+`lib/events.js eventIntersects`、`plugins/interaction/Action.svelte`（リソースをまたぐドラッグ）。
 
 ## 1. データ
 
@@ -61,10 +61,58 @@ WinForms も `CalendarEvents` に合わせた）と、`DatesAboveResources` / `F
   リソースが上の週表示ではリソースごとに 1 本）。`TimeGridLayout.NowIndicators`（`NowIndicator` はその先頭）。
 - 列の最小幅はなく、表示幅を列数で割る（参照の横スクロールと `datesAboveResources` 時の横方向の scrollTime は対象外）。
 
-## 5. テスト
+## 5. timelineDay / Week / Month / Year（P11）
+
+参照: `plugins/timeline/{index.js,derived.js,lib.js,View.svelte,Event.svelte,NowIndicator.svelte}`、`styles/timeline.css`。
+
+- **ビュー定義**（`ViewFamily.Timeline`、すべて `displayEventEnd=false`）:
+
+  | ビュー | Duration | 主な既定 |
+  |---|---|---|
+  | timelineDay | 1 日 | dayHeaderFormat=weekday long、titleFormat=年月日、有効範囲の延長あり |
+  | timelineWeek | 1 週 | 有効範囲の延長あり |
+  | timelineMonth | 1 月 | slotDuration={days:1}、dayHeaderFormat=`WeekdayShortDay`（"10 Thu" / "10日(木)"）、titleFormat=年月 |
+  | timelineYear | 1 年 | timelineMonth と同じ、titleFormat=年 |
+
+  月・年表示は週の境界に揃えない（`ActiveRange` = `CurrentRange`）。`SlotDuration` が日数だけの値も受け付ける
+  （時間グリッドでは 30 分として扱い、`SnapDuration` の既定も 30 分になる）。
+- **オプション**: `SlotWidth`（既定 32 DIP、スロット 1 つの幅。0 以下は 32）、`MonthHeaderFormat`（既定 `MonthLong`、月の段）。
+  コントロールのプロパティは `SlotWidth`（分類「Calendar Timeline」）。
+- **月表示か**（`TimelineLayout.IsMonthView`）: `SlotDuration` に時刻の部分がない（`Seconds == 0`）とき。スロットは 1 日。
+- **列（日）**: 日ごとに `slotMinTime`〜`slotMaxTime`（`flexibleSlotTimeLimits` を含め、時間グリッドと同じ計算を日ごとに行う）の
+  スロット数 × `SlotWidth` の幅。月表示は表示幅を日数で割った幅（最小 `MinDayWidth` = 4em）。横にはみ出す分はスクロールする。
+- **ヘッダーの段**（上から）: 月（月・年表示で、表示範囲がちょうど 1 か月なら省く）、週番号（`WeekNumbers`。ちょうど 1 週なら省く）、
+  日、スロットの時刻（月表示以外）。時刻のラベルは `slotLabelInterval`（なければスロットが 1 時間未満で 2 つおき、それ以外は毎回）
+  ごとで、最後のラベルは残りのスロットだけの幅。縦線はラベルの境と日の境だけに引く。
+- **行**: 1 つ（リソース タイムラインはリソースごと、§6）。高さは中のイベントに合わせ（最小 `MinRowHeight`）、最後の行は
+  表示の残りを埋める。
+- **イベント**（lib.js createChunks）: 行ごとに、交わる日について見える時間を足した長さ（日の間の非表示時間は詰める）。
+  X = 最初の日の左 + (見える開始 − その日の開始) ÷ スロット長 × `SlotWidth`。月表示では日単位で、幅は日数分 − 余白。
+  縦は lib.js prepareChunks / layoutChunks: `LayoutGroup` が同じものを 1 単位にまとめ、先に置いたもので重なるものの
+  一番上の隙間に置く（行の上端から 1、間隔 `EventGap`）。イベントの高さは一定（時刻とタイトルを 1 行）。リサイザーは左右。
+- **背景イベント**: 行の高さいっぱい。月表示では終日の背景イベントだけ。
+- **選択・プレビュー**: 選択は行の高さいっぱい。ドラッグ中のプレビューは同じ行の元イベント（ゴースト）と同じ高さに置く。
+- **当たり判定**（Day.svelte dateFromPoint）: 月表示はその日（終日）、それ以外は日の開始 + snap × floor((x − 日の左) ÷
+  (`SlotWidth` × snap ÷ スロット長))。`DateHit.Resource` は行のリソース。
+- **現在時刻**: 月表示以外で、今日の列の位置に全行を貫く縦線と、ヘッダー下端の三角。
+- **scrollTime**: 横方向。今日を表示していれば今日、そうでなければ最初の日の `scrollTime`（`slotMinTime`〜`slotMaxTime` に収める）
+  の位置。月表示は今日の列。
+- **UI**: ヘッダーは本体の横スクロールに追従し、リソースの見出し（§6）は縦スクロールに追従する。日・月・週の見出しは見えている
+  範囲の中央に文字を置く（参照の sticky 相当）。ドラッグ中の自動スクロールは縦横両方。WinForms は横スクロールバーを持ち、
+  Shift + ホイール（縦スクロールバーがなければホイールだけ）で横に動く（`ScrollOffsetX`）。
+
+## 6. resourceTimelineDay / Week / Month / Year（P12）
+
+（P12 で記述する）
+
+## 7. テスト
 
 - Core（`ResourceTests`）: 正規化（木・平らな順・Id の文字列化）、色の継承、`FilterEventsWithResources`、
   `ViewResources`（フィルター・プレースホルダー・リソース系以外は空）、`ResourceLabelContent`、日表示・週表示・
   `DatesAboveResources` の列とヘッダーと終日の段と現在時刻の線、リソースをまたぐドラッグと `Revert`、同じリソース内のドラッグ、
   選択がリソースに留まること、`DateClick` と `pointer` のリソース、ビュー定義。
+- Core（`TimelineLayoutTests`）: ビュー定義と既定値、日の幅とスロットのラベルと縦線、slotMin/MaxTime と最後のラベル、
+  時刻による配置と重なりの積み上げと日の始まりでの切り取り、行の伸び、`LayoutGroup` の単位、月・年表示（日の幅・月の段の有無・
+  終日の当たり）、週番号の段、snap した当たり判定、現在時刻と scrollTime、背景イベント・ドラッグのプレビュー・選択。
 - 各 UI: リソース日表示でイベントを隣のリソースへドラッグすると `ResourceIds` と `NewResource` が変わる。
+  タイムラインの日表示が scrollTime まで横にスクロールし、イベントを 1 時間右へドラッグできる。

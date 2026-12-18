@@ -59,6 +59,7 @@ public partial class EventCalendarControl : Control
         _dragScrollTimer.Tick += DragScrollTick;
         _scrollBar.ValueChanged += (_, _) => Invalidate();
         Controls.Add(_scrollBar);
+        InitTimeline();
         Engine.StateChanged += (_, _) => OnEngineStateChanged();
         Engine.DatesSet += (_, e) => DatesSet?.Invoke(this, e);
         Engine.DateClick += (_, e) => DateClick?.Invoke(this, e);
@@ -328,9 +329,19 @@ public partial class EventCalendarControl : Control
         {
             LayoutList(d, Rectangle.Inflate(_viewBounds, -1, -1));
         }
+        else if (Engine.ViewDefinition.Family == ViewFamily.Timeline && _viewBounds.Width > 2 && _viewBounds.Height > 2)
+        {
+            LayoutTimeline(d, Rectangle.Inflate(_viewBounds, -1, -1));
+        }
         else
         {
             _scrollBar.Visible = false;
+        }
+        if (Engine.ViewDefinition.Family != ViewFamily.Timeline)
+        {
+            TimelineLayout = null;
+            _hScrollBar.Visible = false;
+            _hScrollBar.Value = 0;
         }
         if (Engine.ViewDefinition.Family != ViewFamily.TimeGrid) TimeGridLayout = null;
         if (Engine.ViewDefinition.Family != ViewFamily.List) ListLayout = null;
@@ -495,6 +506,10 @@ public partial class EventCalendarControl : Control
         else if (ListLayout is { } listLayout)
         {
             PaintList(g, d, listLayout);
+        }
+        else if (TimelineLayout is { } timelineLayout)
+        {
+            PaintTimeline(g, d, timelineLayout);
         }
         else if (_viewBounds.Height > 0)
         {
@@ -705,7 +720,7 @@ public partial class EventCalendarControl : Control
         }
         var clickable = (hit != null && hit.Item.IsEnabled) || (!_popupBounds.Contains(e.Location) && MoreLinkAt(e.Location) != null) ||
                         _popupCloseBounds.Contains(e.Location) && !_popupBounds.IsEmpty;
-        clickable |= PopupEventAt(e.Location) != null;
+        clickable |= PopupEventAt(e.Location) != null || IsTimelineExpanderAt(e.Location);
         Cursor = hoverCursor ?? (clickable ? Cursors.Hand : Cursors.Default);
     }
 
@@ -747,6 +762,7 @@ public partial class EventCalendarControl : Control
             OpenPopup(cell.Date);
             return;
         }
+        if (TimelineSidebarClick(e.Location)) return;
         if (InteractionMouseDown(e.Location)) return;
         if (ListLayout is { } list && _bodyViewport.Contains(e.Location))
         {
@@ -769,6 +785,12 @@ public partial class EventCalendarControl : Control
     protected override void OnMouseWheel(MouseEventArgs e)
     {
         base.OnMouseWheel(e);
+        // Shift + wheel, or the wheel without a vertical scroll bar, scrolls a timeline along the time
+        if (_hScrollBar.Visible && (ModifierKeys.HasFlag(Keys.Shift) || !_scrollBar.Visible))
+        {
+            _hScrollBar.Value = Math.Max(0, Math.Min(MaxScrollX, _hScrollBar.Value + _hScrollBar.SmallChange * 3 * -Math.Sign(e.Delta)));
+            return;
+        }
         if (!_scrollBar.Visible) return;
         var step = _scrollBar.SmallChange * 3 * -Math.Sign(e.Delta);
         var max = Math.Max(0, _scrollBar.Maximum - _scrollBar.LargeChange + 1);
@@ -831,6 +853,7 @@ public partial class EventCalendarControl : Control
         {
             _toolTip.Dispose();
             _nowTimer.Dispose();
+            _hScrollBar.Dispose();
             _dragScrollTimer.Dispose();
             if (_observedEvents != null) _observedEvents.CollectionChanged -= OnEventsCollectionChanged;
         }

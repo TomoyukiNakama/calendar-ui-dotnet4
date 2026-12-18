@@ -64,10 +64,10 @@ en-US / ja-JP はゴールデンテストで固定し、その他のカルチャ
 | キー | en | ja |
 |---|---|---|
 | today | Today | 今日 |
-| dayGridMonth / listMonth | Month | 月 |
-| timeGridWeek / dayGridWeek / listWeek | Week | 週 |
-| timeGridDay / dayGridDay / listDay | Day | 日 |
-| listYear | Year | 年 |
+| dayGridMonth / listMonth / timelineMonth | Month | 月 |
+| timeGridWeek / dayGridWeek / listWeek / timelineWeek / resourceTimeGridWeek | Week | 週 |
+| timeGridDay / dayGridDay / listDay / timelineDay / resourceTimeGridDay | Day | 日 |
+| listYear / timelineYear | Year | 年 |
 | close | Close | 閉じる |
 | allDay | All-day | 終日 |
 | noEvents | No events | 予定はありません |

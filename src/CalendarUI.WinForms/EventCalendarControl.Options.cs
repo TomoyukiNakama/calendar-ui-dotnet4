@@ -36,6 +36,14 @@ public partial class EventCalendarControl
         set => Engine.SetOption(CalendarOptionKeys.SlotHeight, value);
     }
 
+    /// <summary>The width of a time slot in the timeline views, in pixels at 96 DPI (option slotWidth).</summary>
+    [Category("Calendar Timeline"), DefaultValue(32d), Description("The width of a time slot in the timeline views, in pixels at 96 DPI (option slotWidth).")]
+    public double SlotWidth
+    {
+        get => Engine.GetOption(CalendarOptionKeys.SlotWidth);
+        set => Engine.SetOption(CalendarOptionKeys.SlotWidth, value);
+    }
+
     [Category(TimeGridCategory), DefaultValue(typeof(TimeSpan), "00:00:00"), Description("The first time shown (option slotMinTime).")]
     public TimeSpan SlotMinTime
     {
