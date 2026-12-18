@@ -325,7 +325,7 @@ namespace CalendarUI.Avalonia.Tests
                     },
                 };
             });
-            calendar.Engine.ResourceExpandChanged += (_, e) => expand = e;
+            calendar.ResourceExpandChanged += (_, e) => expand = e;
             Dispatcher();
             var view = calendar.GetVisualDescendants().OfType<TimelineView>().Single();
             Assert.Equal(new[] { "Building", "Room 1", "Room 2" }, view.Layout!.Rows.Select(r => r.Label));

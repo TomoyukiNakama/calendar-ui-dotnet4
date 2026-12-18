@@ -103,7 +103,22 @@ WinForms も `CalendarEvents` に合わせた）と、`DatesAboveResources` / `F
 
 ## 6. resourceTimelineDay / Week / Month / Year（P12）
 
-（P12 で記述する）
+参照: `plugins/resource-timeline/{index.js,View.svelte,Expander.svelte,lib.js,derived.js}`、`styles/sidebar.css`。
+
+- **ビュー定義**: timelineDay / Week / Month / Year と同じ既定値で `HasResources`（§5 の表）。レイアウトは `TimelineLayout`。
+- **行**: `ViewResources`（§3）ごとに 1 行。閉じた親の子孫は行にならない。イベントは §3 の所属の規則で行に置き、
+  色は行のリソースから継ぐ。当たり判定の `Resource` は行のリソース。
+- **サイドバー**（`TimelineLayout.SidebarWidth`）: 行ごとのリソース名（`ResourceLabelContent`）。幅は一番長い見出しに合わせる
+  （表示幅の半分まで）。入れ子 1 段ごとに `IndentWidth`（1.25em のボタン + .25em）だけ字下げし、どれかのリソースに子があれば
+  全行に開閉ボタンの場所を取る（derived.js nestedResources: 判定は全リソース）。`TimelineRow.LabelX` が見出しの左端。
+- **開閉ボタン**（Expander.svelte）: 子を持つリソースの行に、1.25em 角のボタン（`TimelineRow.ExpanderBounds`）。表示は
+  `icons.expand` / `icons.collapse`（既定 "+" / "−"、`TimelineRow.ExpanderText`）、ツールチップは `buttonText.expand` /
+  `buttonText.collapse`（既定 "Expand" / "Collapse"、ja は「展開」/「折りたたむ」、`ExpanderToolTip`）。押すと
+  `SetResourceExpanded` で開閉し、`ResourceExpandChanged`（コントロールにも同名の通知）が起きる。
+- **初期状態**（lib.js isExpanded）: リソースの `Expanded`（`ResourceInput.Expanded`）があればそれ、なければ
+  `ResourcesInitiallyExpanded`（既定 true）。開閉の状態は新しいリソースの一覧を渡すと初期状態に戻る。
+  時間グリッドのリソース ビューは開閉に関係なく全リソースを列にする。
+- **UI**: サイドバーは本体の縦スクロールに追従する。コントロールのプロパティ `ResourcesInitiallyExpanded`（分類「Calendar Resources」）。
 
 ## 7. テスト
 
@@ -116,3 +131,7 @@ WinForms も `CalendarEvents` に合わせた）と、`DatesAboveResources` / `F
   終日の当たり）、週番号の段、snap した当たり判定、現在時刻と scrollTime、背景イベント・ドラッグのプレビュー・選択。
 - 各 UI: リソース日表示でイベントを隣のリソースへドラッグすると `ResourceIds` と `NewResource` が変わる。
   タイムラインの日表示が scrollTime まで横にスクロールし、イベントを 1 時間右へドラッグできる。
+  リソース タイムラインで親の開閉ボタンを押すと子の行が消える。
+- Core（`TimelineLayoutTests` の resourceTimeline の節）: 行と見出し・字下げ・サイドバーの幅・開閉ボタンとツールチップ、
+  行ごとのイベントと色と当たり判定、開閉と通知、`ResourcesInitiallyExpanded` と `Expanded`、入れ子のないときの見出し位置と
+  文言の上書き・日本語、行をまたぐドラッグでリソースが変わること。

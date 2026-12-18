@@ -246,4 +246,137 @@ public class TimelineLayoutTests
         var selection = Assert.Single(Layout(engine).Selection);
         Assert.Equal(new LayoutRect(28 * 32, 0, 3 * 32, 400 - 60 - 1), selection);
     }
+
+    // --- resourceTimeline (P12, docs/spec/11-resources.md §6)
+
+    private static ResourceInput[] Nested() => new[]
+    {
+        new ResourceInput
+        {
+            Id = "b", Title = "Building",
+            Children = new[]
+            {
+                new ResourceInput { Id = "r1", Title = "Room 1", EventBackgroundColor = "#111111" },
+                new ResourceInput { Id = "f", Title = "Floor", Children = new[] { new ResourceInput { Id = "r2", Title = "Room 2" } } },
+            },
+        },
+        new ResourceInput { Id = "x", Title = "Other" },
+    };
+
+    private static EventInput In(EventInput e, params object[] ids)
+    {
+        e.ResourceIds = ids;
+        return e;
+    }
+
+    [Fact]
+    public void ResourceTimelineHasARowPerResourceWithLabelsAndExpanders()
+    {
+        var engine = Engine(BuiltInViews.ResourceTimelineDay, o => o.Resources = Nested(),
+            In(Ev("a", "2026-12-10T09:00", "2026-12-10T10:00"), "r1"),
+            In(Ev("b", "2026-12-10T09:30", "2026-12-10T10:30"), "r1", "x"),
+            Ev("none", "2026-12-10T09:00", "2026-12-10T10:00"));
+        var layout = Layout(engine);
+        Assert.True(layout.HasResources);
+        Assert.Equal(new[] { "Building", "Room 1", "Floor", "Room 2", "Other" }, layout.Rows.Select(r => r.Label));
+        // Labels: padding, a level of indentation (16) each, and the room of the expanders on every row (any nesting)
+        Assert.Equal(new[] { 26.0, 42, 42, 58, 26 }, layout.Rows.Select(r => r.LabelX));
+        // The widest label (50) at level 2 with the expander room, padding on both sides, the border
+        Assert.Equal(2 * 16 + 16 + 50 + 2 * 10 + 1, layout.SidebarWidth);
+        var building = layout.Rows[0];
+        Assert.True(building.HasChildren && building.IsExpanded);
+        Assert.Equal(("\u2212", "Collapse"), (building.ExpanderText, building.ExpanderToolTip));
+        Assert.Equal(10, building.ExpanderBounds!.Value.X);
+        Assert.Null(layout.Rows[1].ExpanderBounds);
+
+        // Events in the rows of their resources, colored by the row's resource; not those without resources
+        Assert.Equal(new[] { ("a", 1), ("b", 1), ("b", 4) }, layout.Events.Select(b => (b.Event.Id!, b.Row)));
+        Assert.Equal("#111111", layout.Events.First(b => b.Event.Id == "a").BackgroundColor);
+        // Two overlapping events make row 1 higher; the last row fills the view
+        Assert.Equal(Math.Ceiling(1 + 10 + 1 + 10 + 5 + 1.0), layout.Rows[1].Bounds.Height);
+        Assert.Equal(400 - 60, layout.BodyHeight);
+        // The hit is in the row's resource
+        var row4 = layout.Rows[4].Bounds;
+        Assert.Equal("x", layout.HitAt(18 * 32, row4.Y + 2)!.Value.Resource!.Id);
+    }
+
+    [Fact]
+    public void CollapsingAResourceHidesItsDescendants()
+    {
+        var engine = Engine(BuiltInViews.ResourceTimelineWeek, o => o.Resources = Nested());
+        ResourceExpandEventArgs? args = null;
+        engine.ResourceExpandChanged += (_, e) => args = e;
+        var layout = Layout(engine);
+        Assert.Equal(new[] { "Building", "Room 1", "Floor", "Room 2", "Other" }, layout.Rows.Select(r => r.Label));
+
+        engine.SetResourceExpanded(layout.Rows[2].Resource!, false);
+        layout = Layout(engine);
+        Assert.Equal(new[] { "Building", "Room 1", "Floor", "Other" }, layout.Rows.Select(r => r.Label));
+        Assert.Equal(("+", "Expand"), (layout.Rows[2].ExpanderText, layout.Rows[2].ExpanderToolTip));
+        Assert.Equal(("f", false, BuiltInViews.ResourceTimelineWeek), (args!.Resource.Id, args.Expanded, args.View.Type));
+
+        engine.SetResourceExpanded(layout.Rows[0].Resource!, false);
+        Assert.Equal(new[] { "Building", "Other" }, Layout(engine).Rows.Select(r => r.Label));
+        // Time grids show all resources
+        engine.SetOption(CalendarOptionKeys.View, BuiltInViews.ResourceTimeGridDay);
+        Assert.Equal(5, engine.ViewResources.Count);
+    }
+
+    [Fact]
+    public void ResourcesCanStartCollapsed()
+    {
+        var resources = Nested();
+        resources[0].Children!.OfType<ResourceInput>().Last().Expanded = true;   // Floor
+        var engine = Engine(BuiltInViews.ResourceTimelineWeek, o =>
+        {
+            o.Resources = resources;
+            o.ResourcesInitiallyExpanded = false;
+        });
+        Assert.Equal(new[] { "Building", "Other" }, Layout(engine).Rows.Select(r => r.Label));
+        engine.SetResourceExpanded(engine.ViewResources[0], true);
+        // Floor was given expanded: Room 2 shows with it
+        Assert.Equal(new[] { "Building", "Room 1", "Floor", "Room 2", "Other" }, Layout(engine).Rows.Select(r => r.Label));
+    }
+
+    [Fact]
+    public void FlatResourcesHaveNoExpanderRoomAndTheTextsAreLocalized()
+    {
+        var engine = Engine(BuiltInViews.ResourceTimelineMonth, o =>
+        {
+            o.Resources = new[] { new ResourceInput { Id = "a", Title = "A" } };
+            o.ButtonText = new System.Collections.Generic.Dictionary<string, string> { ["collapse"] = "Close" };
+        });
+        var layout = Layout(engine);
+        Assert.Equal(10, layout.Rows.Single().LabelX);
+        Assert.True(layout.IsMonthView);
+        engine.SetOption(CalendarOptionKeys.Resources, Nested());
+        Assert.Equal("Close", Layout(engine).Rows[0].ExpanderToolTip);
+        engine.SetOption(CalendarOptionKeys.Culture, CultureInfo.GetCultureInfo("ja-JP"));
+        engine.SetOption(CalendarOptionKeys.ButtonText, new System.Collections.Generic.Dictionary<string, string>());
+        engine.SetResourceExpanded(engine.ViewResources[0], false);
+        Assert.Equal("展開", Layout(engine).Rows[0].ExpanderToolTip);
+    }
+
+    [Fact]
+    public void DraggingToAnotherRowMovesTheEventToItsResource()
+    {
+        var engine = Engine(BuiltInViews.ResourceTimelineDay, o =>
+        {
+            o.Resources = Nested();
+            o.Editable = true;
+        }, In(Ev("a", "2026-12-10T09:00", "2026-12-10T10:00"), "r1"));
+        var layout = Layout(engine);
+        var from = layout.HitAt(18 * 32 + 5, layout.Rows[1].Bounds.Y + 3)!.Value;
+        var to = layout.HitAt(18 * 32 + 5, layout.Rows[3].Bounds.Y + 3)!.Value;
+        var ia = engine.Interaction;
+        ia.PointerDownOnEvent(engine.GetEventById("a")!, from, new PointerPoint(0, 0));
+        ia.PointerMove(new PointerPoint(0, 50), to);
+        var preview = Layout(engine).Events.Single(b => b.IsPreview);
+        Assert.Equal(3, preview.Row);
+        EventChangeEventArgs? drop = null;
+        engine.EventDrop += (_, e) => drop = e;
+        ia.PointerUp(new PointerPoint(0, 50), to);
+        Assert.Equal(new[] { "r2" }, engine.GetEventById("a")!.ResourceIds);
+        Assert.Equal(("r1", "r2"), (drop!.OldResource!.Id, drop.NewResource!.Id));
+    }
 }

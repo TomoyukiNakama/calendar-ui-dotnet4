@@ -116,6 +116,7 @@ public sealed class CalendarOptions : OptionSet
     public double SlotWidth { get => Get(CalendarOptionKeys.SlotWidth); set => Set(CalendarOptionKeys.SlotWidth, value); }
     /// <summary>The format of the month row of timelineMonth / timelineYear (option monthHeaderFormat, default month long).</summary>
     public DateFormat MonthHeaderFormat { get => Get(CalendarOptionKeys.MonthHeaderFormat); set => Set(CalendarOptionKeys.MonthHeaderFormat, value); }
+    /// <summary>In resource timelines, show the children of resources with children at first (option resourcesInitiallyExpanded, default true).</summary>
     public bool ResourcesInitiallyExpanded { get => Get(CalendarOptionKeys.ResourcesInitiallyExpanded); set => Set(CalendarOptionKeys.ResourcesInitiallyExpanded, value); }
     public DateFormat ListDayFormat { get => Get(CalendarOptionKeys.ListDayFormat); set => Set(CalendarOptionKeys.ListDayFormat, value); }
     public DateFormat ListDaySideFormat { get => Get(CalendarOptionKeys.ListDaySideFormat); set => Set(CalendarOptionKeys.ListDaySideFormat, value); }

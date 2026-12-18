@@ -25,8 +25,11 @@ public sealed record TimelineMetrics
     /// <summary>Horizontal padding of the resource labels in the sidebar (.75rem).</summary>
     public double SidebarPadding { get; init; } = 12;
 
-    /// <summary>Indentation of a level of nested resources in the sidebar, also the width of the expander.</summary>
-    public double IndentWidth { get; init; } = 18;
+    /// <summary>Indentation of a level of nested resources in the sidebar: an expander and its margin (1.25em + .25em).</summary>
+    public double IndentWidth { get; init; } = 21;
+
+    /// <summary>The size of the square expander button of a resource with children (1.25em).</summary>
+    public double ExpanderSize { get; init; } = 18;
 
     /// <summary>The sizes for a UI font: header rows and events like the day grid, rows and day widths in em.</summary>
     /// <param name="fontSize">The font size in DIP.</param>
@@ -43,7 +46,8 @@ public sealed record TimelineMetrics
             MinRowHeight = Math.Ceiling(Math.Max(lineHeight, fontSize * 1.5) + 2 * Math.Round(fontSize * 0.375) + 1),
             MinDayWidth = Math.Ceiling(fontSize * 4),
             SidebarPadding = Math.Round(fontSize * 0.75),
-            IndentWidth = Math.Ceiling(fontSize * 1.25),
+            IndentWidth = Math.Ceiling(fontSize * 1.5),
+            ExpanderSize = Math.Ceiling(fontSize * 1.25),
         };
     }
 }
@@ -112,6 +116,12 @@ public sealed record TimelineRow(LayoutRect Bounds, int Index, CalendarResource?
 
     /// <summary>The expander of the row, in sidebar coordinates (Y relative to the body), when the resource has children.</summary>
     public LayoutRect? ExpanderBounds { get; init; }
+
+    /// <summary>The icon of the expander: "+" to expand, "−" to collapse (options icons.expand / icons.collapse).</summary>
+    public string ExpanderText { get; init; } = "";
+
+    /// <summary>The tooltip of the expander: "Expand" or "Collapse" (options buttonText.expand / buttonText.collapse).</summary>
+    public string ExpanderToolTip { get; init; } = "";
 
     /// <summary>The left of the label in the sidebar, after the indentation of nested resources and the expander.</summary>
     public double LabelX { get; init; }
@@ -277,7 +287,8 @@ public sealed class TimelineLayout
         IReadOnlyList<CalendarResource?> resources = HasResources
             ? e.ViewResources.Cast<CalendarResource?>().ToArray()
             : new CalendarResource?[] { null };
-        var withExpanders = HasResources && e.ViewResources.Any(r => r.Children.Count > 0);
+        // Expanders (and their room) on every row as soon as a resource has children (derived.js nestedResources)
+        var withExpanders = HasResources && e.Resources.Any(r => r.Children.Count > 0);
         if (HasResources)
         {
             var widest = e.ViewResources
@@ -435,14 +446,16 @@ public sealed class TimelineLayout
             {
                 var indent = m.SidebarPadding + resource.Level * m.IndentWidth;
                 var hasChildren = resource.Children.Count > 0;
+                var expanded = hasChildren && e.IsResourceExpanded(resource);
+                var lineTop = top + (Math.Min(rowHeights[r], m.MinRowHeight) - m.ExpanderSize) / 2;
                 row = row with
                 {
                     Label = e.ResourceLabelText(resource),
                     HasChildren = hasChildren,
-                    IsExpanded = hasChildren && e.IsResourceExpanded(resource),
-                    ExpanderBounds = hasChildren
-                        ? new LayoutRect(indent, top, m.IndentWidth, Math.Min(rowHeights[r], m.MinRowHeight))
-                        : null,
+                    IsExpanded = expanded,
+                    ExpanderBounds = hasChildren ? new LayoutRect(indent, Math.Round(lineTop), m.ExpanderSize, m.ExpanderSize) : null,
+                    ExpanderText = !hasChildren ? "" : expanded ? e.IconOf(CalendarTexts.Collapse, "\u2212") : e.IconOf(CalendarTexts.Expand, "+"),
+                    ExpanderToolTip = !hasChildren ? "" : e.GetButtonText(expanded ? CalendarTexts.Collapse : CalendarTexts.Expand),
                     LabelX = indent + (withExpanders ? m.IndentWidth : 0),
                 };
             }

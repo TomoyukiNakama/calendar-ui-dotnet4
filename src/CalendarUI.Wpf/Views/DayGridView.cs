@@ -324,9 +324,12 @@ internal sealed class DayGridBody : InteractiveSurface
         }
     }
 
-    /// <summary>An event bar: rounded background, then the time and the title on one line.</summary>
+    /// <summary>
+    /// An event bar: rounded background, then the time and the title on one line; the text starts at
+    /// <paramref name="textLeft"/> at the earliest (timelines keep it in sight, events.css sticky .ec-event-title).
+    /// </summary>
     internal static void DrawEvent(DrawingContext context, CalendarDrawing d, Rect r, CalendarEvent ev, string title, string timeText,
-        bool startClipped, bool endClipped, string? backgroundColor, string? textColor)
+        bool startClipped, bool endClipped, string? backgroundColor, string? textColor, double textLeft = double.NegativeInfinity)
     {
         if (r.Width <= 0) return;
         var background = d.TryBrush(backgroundColor) ?? d.Brush(d.Theme.EventBackground);
@@ -335,8 +338,8 @@ internal sealed class DayGridBody : InteractiveSurface
         context.DrawRoundedRectangle(background, null, r, CalendarDrawing.EventCorners(startClipped, endClipped));
         using (context.PushClipScope(r))
         {
-            var x = r.X + 2;
-            var available = r.Width - 4;
+            var x = Math.Max(r.X, textLeft) + 2;
+            var available = r.Right - 2 - x;
             if (timeText.Length > 0)
             {
                 var time = d.Text(timeText, d.SmallFontSize, available, foreground);

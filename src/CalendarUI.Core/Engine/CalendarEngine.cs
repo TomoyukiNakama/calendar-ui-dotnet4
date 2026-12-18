@@ -522,7 +522,7 @@ public sealed partial class CalendarEngine
         return new ToolbarModel(Section(toolbar.Start), Section(toolbar.Center), Section(toolbar.End));
     }
 
-    private string IconOf(string name, string fallback) =>
+    internal string IconOf(string name, string fallback) =>
         GetOption(CalendarOptionKeys.Icons).TryGetValue(name, out var icon) && icon != null ? icon : fallback;
 
     private bool IsKnownView(string name) =>

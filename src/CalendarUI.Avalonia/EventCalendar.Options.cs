@@ -63,6 +63,9 @@ public partial class EventCalendar
     public static readonly StyledProperty<bool> FilterEventsWithResourcesProperty =
         AvaloniaProperty.Register<EventCalendar, bool>(nameof(FilterEventsWithResources), CalendarOptionKeys.FilterEventsWithResources.DefaultValue);
 
+    public static readonly StyledProperty<bool> ResourcesInitiallyExpandedProperty =
+        AvaloniaProperty.Register<EventCalendar, bool>(nameof(ResourcesInitiallyExpanded), CalendarOptionKeys.ResourcesInitiallyExpanded.DefaultValue);
+
     public static readonly StyledProperty<bool> FilterResourcesWithEventsProperty =
         AvaloniaProperty.Register<EventCalendar, bool>(nameof(FilterResourcesWithEvents), CalendarOptionKeys.FilterResourcesWithEvents.DefaultValue);
 
@@ -108,6 +111,9 @@ public partial class EventCalendar
     public bool FilterEventsWithResources { get => GetValue(FilterEventsWithResourcesProperty); set => SetValue(FilterEventsWithResourcesProperty, value); }
     /// <summary>In resource views, hide the resources without events (option filterResourcesWithEvents).</summary>
     public bool FilterResourcesWithEvents { get => GetValue(FilterResourcesWithEventsProperty); set => SetValue(FilterResourcesWithEventsProperty, value); }
+
+    /// <summary>In resource timelines, show the children of resources with children at first; a resource's own Expanded wins (option resourcesInitiallyExpanded).</summary>
+    public bool ResourcesInitiallyExpanded { get => GetValue(ResourcesInitiallyExpandedProperty); set => SetValue(ResourcesInitiallyExpandedProperty, value); }
     public string? EventColor { get => GetValue(EventColorProperty); set => SetValue(EventColorProperty, value); }
     public string? EventTextColor { get => GetValue(EventTextColorProperty); set => SetValue(EventTextColorProperty, value); }
     public string? SelectBackgroundColor { get => GetValue(SelectBackgroundColorProperty); set => SetValue(SelectBackgroundColorProperty, value); }
@@ -158,6 +164,7 @@ public partial class EventCalendar
         Option(DatesAboveResourcesProperty, CalendarOptionKeys.DatesAboveResources);
         Option(FilterEventsWithResourcesProperty, CalendarOptionKeys.FilterEventsWithResources);
         Option(FilterResourcesWithEventsProperty, CalendarOptionKeys.FilterResourcesWithEvents);
+        Option(ResourcesInitiallyExpandedProperty, CalendarOptionKeys.ResourcesInitiallyExpanded);
         return setters;
     }
 

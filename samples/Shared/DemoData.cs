@@ -6,11 +6,18 @@ namespace CalendarUI.Samples;
 /// <summary>Demo events around today, shared by both sample apps so they can be compared.</summary>
 internal static class DemoData
 {
-    /// <summary>Meeting rooms for the resource views; events name them in ResourceIds.</summary>
+    /// <summary>Meeting rooms for the resource views (two of them in a building); events name them in ResourceIds.</summary>
     public static IReadOnlyList<ResourceInput> Resources() => new[]
     {
-        new ResourceInput { Id = "a", Title = "Room A", EventBackgroundColor = "#0984E3" },
-        new ResourceInput { Id = "b", Title = "Room B", EventBackgroundColor = "#00B894" },
+        new ResourceInput
+        {
+            Id = "main", Title = "Main building", EventBackgroundColor = "#636E72",
+            Children = new[]
+            {
+                new ResourceInput { Id = "a", Title = "Room A", EventBackgroundColor = "#0984E3" },
+                new ResourceInput { Id = "b", Title = "Room B", EventBackgroundColor = "#00B894" },
+            },
+        },
         new ResourceInput { Id = "c", Title = "Room C", EventBackgroundColor = "#E17055" },
     };
 
@@ -33,6 +40,7 @@ internal static class DemoData
             In(Timed("workshop", "Workshop", today.AddHours(10), 150), "c"),
             In(Timed("call", "Customer call", today.AddHours(15), 60), "a"),
             In(Timed("planning", "Sprint planning", today.AddDays(1).AddHours(9).AddMinutes(30), 90), "b"),
+            In(Timed("drill", "Fire drill", today.AddHours(11), 30), "main"),
             new EventInput
             {
                 Id = "focus", Title = "Focus week", Start = monday.AddDays(14), End = monday.AddDays(19),
@@ -79,6 +87,7 @@ internal static class DemoInteraction
         {
             [CalendarUI.BuiltInViews.ResourceTimeGridDay] = "Rooms",
             [CalendarUI.BuiltInViews.TimelineWeek] = "Timeline",
+            [CalendarUI.BuiltInViews.ResourceTimelineWeek] = "Room timeline",
             [CalendarUI.BuiltInViews.ListWeek] = "List",
         });
     }

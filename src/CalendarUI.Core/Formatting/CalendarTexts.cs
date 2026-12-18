@@ -16,12 +16,20 @@ public static class CalendarTexts
     public const string AllDay = "allDay";
     public const string NoEvents = "noEvents";
 
+    /// <summary>The key of the tooltip of a collapsed resource's expander (buttonText.expand).</summary>
+    public const string Expand = "expand";
+
+    /// <summary>The key of the tooltip of an expanded resource's expander (buttonText.collapse).</summary>
+    public const string Collapse = "collapse";
+
     private static readonly Dictionary<string, string> English = new()
     {
         [Today] = "Today",
         [Close] = "Close",
         [AllDay] = "All-day",
         [NoEvents] = "No events",
+        [Expand] = "Expand",
+        [Collapse] = "Collapse",
         ["day"] = "Day",
         ["week"] = "Week",
         ["month"] = "Month",
@@ -43,6 +51,8 @@ public static class CalendarTexts
         [Close] = "閉じる",
         [AllDay] = "終日",
         [NoEvents] = "予定はありません",
+        [Expand] = "展開",
+        [Collapse] = "折りたたむ",
         ["day"] = "日",
         ["week"] = "週",
         ["month"] = "月",

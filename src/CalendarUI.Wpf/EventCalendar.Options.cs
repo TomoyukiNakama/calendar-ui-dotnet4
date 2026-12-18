@@ -76,17 +76,27 @@ public partial class EventCalendar
     public static readonly DependencyProperty FilterEventsWithResourcesProperty = DependencyProperty.Register(
         nameof(FilterEventsWithResources), typeof(bool), typeof(EventCalendar), new PropertyMetadata(CalendarOptionKeys.FilterEventsWithResources.DefaultValue, OnOptionPropertyChanged));
 
+    public static readonly DependencyProperty ResourcesInitiallyExpandedProperty = DependencyProperty.Register(
+        nameof(ResourcesInitiallyExpanded), typeof(bool), typeof(EventCalendar), new PropertyMetadata(CalendarOptionKeys.ResourcesInitiallyExpanded.DefaultValue, OnOptionPropertyChanged));
+
     public static readonly DependencyProperty FilterResourcesWithEventsProperty = DependencyProperty.Register(
         nameof(FilterResourcesWithEvents), typeof(bool), typeof(EventCalendar), new PropertyMetadata(CalendarOptionKeys.FilterResourcesWithEvents.DefaultValue, OnOptionPropertyChanged));
 
+    /// <summary>In resource time grids, show the dates above the resources (option datesAboveResources).</summary>
     [Category("Calendar Resources"), Description("In resource time grids, show the dates above the resources (option datesAboveResources).")]
     public bool DatesAboveResources { get => (bool)GetValue(DatesAboveResourcesProperty); set => SetValue(DatesAboveResourcesProperty, value); }
 
+    /// <summary>Hide the events that belong to none of the resources (option filterEventsWithResources).</summary>
     [Category("Calendar Resources"), Description("Hide the events that belong to none of the resources (option filterEventsWithResources).")]
     public bool FilterEventsWithResources { get => (bool)GetValue(FilterEventsWithResourcesProperty); set => SetValue(FilterEventsWithResourcesProperty, value); }
 
+    /// <summary>In resource views, hide the resources without events (option filterResourcesWithEvents).</summary>
     [Category("Calendar Resources"), Description("In resource views, hide the resources without events (option filterResourcesWithEvents).")]
     public bool FilterResourcesWithEvents { get => (bool)GetValue(FilterResourcesWithEventsProperty); set => SetValue(FilterResourcesWithEventsProperty, value); }
+
+    /// <summary>In resource timelines, show the children of resources with children at first; a resource's own Expanded wins (option resourcesInitiallyExpanded).</summary>
+    [Category("Calendar Resources"), Description("In resource timelines, show the children of resources with children at first; a resource's own Expanded wins (option resourcesInitiallyExpanded).")]
+    public bool ResourcesInitiallyExpanded { get => (bool)GetValue(ResourcesInitiallyExpandedProperty); set => SetValue(ResourcesInitiallyExpandedProperty, value); }
 
     [Category("Calendar Time Grid"), Description("Show the all-day row (option allDaySlot).")]
     public bool AllDaySlot { get => (bool)GetValue(AllDaySlotProperty); set => SetValue(AllDaySlotProperty, value); }
@@ -194,6 +204,7 @@ public partial class EventCalendar
         Option(DatesAboveResourcesProperty, CalendarOptionKeys.DatesAboveResources);
         Option(FilterEventsWithResourcesProperty, CalendarOptionKeys.FilterEventsWithResources);
         Option(FilterResourcesWithEventsProperty, CalendarOptionKeys.FilterResourcesWithEvents);
+        Option(ResourcesInitiallyExpandedProperty, CalendarOptionKeys.ResourcesInitiallyExpanded);
         return setters;
     }
 

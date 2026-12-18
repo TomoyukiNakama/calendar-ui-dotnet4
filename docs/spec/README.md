@@ -44,7 +44,7 @@ resourceTimeGrid / timeline / resourceTimeline とリソース関連オプショ
 | P9 ✅ | WPF のデザイナー対応（デザイン時アセンブリ: 右クリック メニュー、ツールボックス、プロパティの説明） | v1.3 |
 | P10 ✅ | リソース（データ・オプション・フィルター・リソースをまたぐドラッグ）と resourceTimeGridDay / Week | v1.4 |
 | P11 ✅ | timelineDay / Week / Month / Year | v1.4 |
-| P12 | resourceTimelineDay / Week / Month / Year（リソースの入れ子と開閉） | v1.4 |
+| P12 ✅ | resourceTimelineDay / Week / Month / Year（リソースの入れ子と開閉） | v1.4 |
 | 後続 | タイムゾーン、非同期イベントソース拡張、リソースの非同期ソース | — |
 
 ## 決定事項ログ
@@ -71,3 +71,5 @@ resourceTimeGrid / timeline / resourceTimeline とリソース関連オプショ
 | 2026-12-19 | P8 完了（v1.2）: WPF 版を追加。構成は Avalonia 版に合わせ、自前描画・Core のレイアウトと操作状態機械を共有。スクロールバーが幅を取るため、縦スクロール時は幅を詰めて配置する。 |
 | 2026-12-19 | P9 完了（v1.3）: WPF のデザイン時アセンブリ `CalendarUI.Wpf.Design`（Microsoft.Windows.Design 4.3、Visual Studio から参照）を `lib/net48/Design` に同梱。右クリック メニューで View / Theme を XAML に書き、Previous / Next / Today はプレビューのみ。 |
 | 2026-12-19 | P10 完了: リソース（11 章）と resourceTimeGridDay / Week。コントロールのプロパティ名は `CalendarResources`（Avalonia / WPF の `Resources` と衝突するため、3 UI でそろえた）。リソース系ビューに `ResourceIds` のないイベントは出さない（参照と同じ）。P10〜P12 をまとめて v1.4 とする。 |
+| 2026-12-19 | P11 完了: timelineDay / Week / Month / Year（`TimelineLayout`、`SlotWidth` / `MonthHeaderFormat`）。タイムラインは縦横にスクロールし、ヘッダーとサイドバーが追従する。日数だけの `SlotDuration` を受け付ける（時間グリッドでは 30 分扱い）。 |
+| 2026-12-19 | P12 完了（v1.4）: resourceTimelineDay / Week / Month / Year、リソースの入れ子の字下げと開閉ボタン、`ResourceExpandChanged` を各コントロールにも追加。 |

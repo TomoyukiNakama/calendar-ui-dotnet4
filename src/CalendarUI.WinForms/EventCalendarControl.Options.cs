@@ -130,6 +130,7 @@ public partial class EventCalendarControl
         set => Engine.SetOption(CalendarOptionKeys.Pointer, value);
     }
 
+    /// <summary>In resource time grids, show the dates above the resources (option datesAboveResources).</summary>
     [Category("Calendar Resources"), DefaultValue(false), Description("In resource time grids, show the dates above the resources (option datesAboveResources).")]
     public bool DatesAboveResources
     {
@@ -137,6 +138,7 @@ public partial class EventCalendarControl
         set => Engine.SetOption(CalendarOptionKeys.DatesAboveResources, value);
     }
 
+    /// <summary>Hide the events that belong to none of the resources (option filterEventsWithResources).</summary>
     [Category("Calendar Resources"), DefaultValue(false), Description("Hide the events that belong to none of the resources (option filterEventsWithResources).")]
     public bool FilterEventsWithResources
     {
@@ -144,11 +146,20 @@ public partial class EventCalendarControl
         set => Engine.SetOption(CalendarOptionKeys.FilterEventsWithResources, value);
     }
 
+    /// <summary>In resource views, hide the resources without events (option filterResourcesWithEvents).</summary>
     [Category("Calendar Resources"), DefaultValue(false), Description("In resource views, hide the resources without events (option filterResourcesWithEvents).")]
     public bool FilterResourcesWithEvents
     {
         get => Engine.GetOption(CalendarOptionKeys.FilterResourcesWithEvents);
         set => Engine.SetOption(CalendarOptionKeys.FilterResourcesWithEvents, value);
+    }
+
+    /// <summary>In resource timelines, show the children of resources with children at first; a resource's own Expanded wins (option resourcesInitiallyExpanded).</summary>
+    [Category("Calendar Resources"), DefaultValue(true), Description("In resource timelines, show the children of resources with children at first; a resource's own Expanded wins (option resourcesInitiallyExpanded).")]
+    public bool ResourcesInitiallyExpanded
+    {
+        get => Engine.GetOption(CalendarOptionKeys.ResourcesInitiallyExpanded);
+        set => Engine.SetOption(CalendarOptionKeys.ResourcesInitiallyExpanded, value);
     }
 
     // --- appearance
