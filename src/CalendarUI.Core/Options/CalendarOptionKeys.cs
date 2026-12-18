@@ -251,4 +251,25 @@ public static class CalendarOptionKeys
 
     /// <summary>Sort order of events; null means by start, all-day events first.</summary>
     public static readonly CalendarOption<Comparison<CalendarEvent>?> EventOrder = new("eventOrder", null);
+
+    // --- Resources (plugins/resource-time-grid, resource-timeline) -------------------------------------
+
+    /// <summary>The resources of the resource views, in tree order. Assign a new list to change them.</summary>
+    public static readonly CalendarOption<IReadOnlyList<ResourceInput>> Resources =
+        new("resources", Array.Empty<ResourceInput>(), r => r ?? Array.Empty<ResourceInput>());
+
+    /// <summary>In resource time grids, dates in the upper header row and resources below them (default: resources above dates).</summary>
+    public static readonly CalendarOption<bool> DatesAboveResources = new("datesAboveResources", false);
+
+    /// <summary>Hide the events that belong to none of the resources (in every view).</summary>
+    public static readonly CalendarOption<bool> FilterEventsWithResources = new("filterEventsWithResources", false);
+
+    /// <summary>In resource views, hide the resources that have no events in the shown range.</summary>
+    public static readonly CalendarOption<bool> FilterResourcesWithEvents = new("filterResourcesWithEvents", false);
+
+    /// <summary>The text of a resource label; null (or a null result) means the resource title.</summary>
+    public static readonly CalendarOption<Func<ResourceLabelInfo, string?>?> ResourceLabelContent = new("resourceLabelContent", null);
+
+    /// <summary>In resource timelines, whether resources with children start expanded (unless the resource says otherwise).</summary>
+    public static readonly CalendarOption<bool> ResourcesInitiallyExpanded = new("resourcesInitiallyExpanded", true);
 }

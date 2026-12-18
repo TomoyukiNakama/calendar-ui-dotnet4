@@ -107,6 +107,12 @@ public sealed class CalendarOptions : OptionSet
     public bool FlexibleSlotTimeLimits { get => Get(CalendarOptionKeys.FlexibleSlotTimeLimits); set => Set(CalendarOptionKeys.FlexibleSlotTimeLimits, value); }
     public bool NowIndicator { get => Get(CalendarOptionKeys.NowIndicator); set => Set(CalendarOptionKeys.NowIndicator, value); }
     public bool SlotEventOverlap { get => Get(CalendarOptionKeys.SlotEventOverlap); set => Set(CalendarOptionKeys.SlotEventOverlap, value); }
+    public IReadOnlyList<ResourceInput> Resources { get => Get(CalendarOptionKeys.Resources); set => Set(CalendarOptionKeys.Resources, value); }
+    public bool DatesAboveResources { get => Get(CalendarOptionKeys.DatesAboveResources); set => Set(CalendarOptionKeys.DatesAboveResources, value); }
+    public bool FilterEventsWithResources { get => Get(CalendarOptionKeys.FilterEventsWithResources); set => Set(CalendarOptionKeys.FilterEventsWithResources, value); }
+    public bool FilterResourcesWithEvents { get => Get(CalendarOptionKeys.FilterResourcesWithEvents); set => Set(CalendarOptionKeys.FilterResourcesWithEvents, value); }
+    public Func<ResourceLabelInfo, string?>? ResourceLabelContent { get => Get(CalendarOptionKeys.ResourceLabelContent); set => Set(CalendarOptionKeys.ResourceLabelContent, value); }
+    public bool ResourcesInitiallyExpanded { get => Get(CalendarOptionKeys.ResourcesInitiallyExpanded); set => Set(CalendarOptionKeys.ResourcesInitiallyExpanded, value); }
     public DateFormat ListDayFormat { get => Get(CalendarOptionKeys.ListDayFormat); set => Set(CalendarOptionKeys.ListDayFormat, value); }
     public DateFormat ListDaySideFormat { get => Get(CalendarOptionKeys.ListDaySideFormat); set => Set(CalendarOptionKeys.ListDaySideFormat, value); }
     public string? NoEventsContent { get => Get(CalendarOptionKeys.NoEventsContent); set => Set(CalendarOptionKeys.NoEventsContent, value); }

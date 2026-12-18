@@ -204,6 +204,37 @@ namespace CalendarUI.WinForms.Tests
         }
 
         [Fact]
+        public void DragAnEventToAnotherResource()
+        {
+            EventChangeEventArgs? drop = null;
+            using var control = Create(setup: c =>
+            {
+                c.Engine.SetOption(CalendarOptionKeys.View, BuiltInViews.ResourceTimeGridDay);
+                c.Engine.SetOption(CalendarOptionKeys.Editable, true);
+                c.CalendarResources = new[] { new ResourceInput { Id = "r1", Title = "Room 1" }, new ResourceInput { Id = "r2", Title = "Room 2" } };
+                c.CalendarEvents = new[]
+                {
+                    new EventInput { Id = "a", Title = "A", Start = new DateTime(2026, 12, 10, 9, 0, 0), End = new DateTime(2026, 12, 10, 10, 0, 0), ResourceIds = new object[] { "r1" } },
+                };
+            });
+            control.EventDrop += (_, e) => drop = e;
+            var layout = control.TimeGridLayout!;
+            Assert.Equal(new[] { "Room 1", "Room 2" }, layout.HeaderCells.Select(c => c.Text));
+            var box = layout.Events.Single();
+            double x = box.Bounds.X + 5, y = box.Bounds.Y + 5;
+
+            control.Down(control.Body(x, y));
+            control.MoveTo(control.Body(x + 10, y));
+            control.MoveTo(control.Body(x + layout.ColumnWidth, y));
+            control.Up(control.Body(x + layout.ColumnWidth, y));
+            control.PerformCalendarLayout();
+
+            Assert.Equal("r2", drop?.NewResource?.Id);
+            Assert.Equal(new[] { "r2" }, control.Engine.GetEventById("a")!.ResourceIds);
+            Assert.Equal(1, control.TimeGridLayout!.Events.Single().Column);
+        }
+
+        [Fact]
         public void DragAnEventInTheTimeGrid()
         {
             EventChangeEventArgs? drop = null;

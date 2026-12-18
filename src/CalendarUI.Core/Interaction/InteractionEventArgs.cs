@@ -6,7 +6,8 @@ namespace CalendarUI;
 /// <param name="Date">The day, or the start of the snapped time step.</param>
 /// <param name="AllDay">Whether the hit is in a grid of days.</param>
 /// <param name="IsDisabled">The day is outside validRange.</param>
-public readonly record struct DateHit(DateTime Date, bool AllDay, bool IsDisabled = false);
+/// <param name="Resource">In resource views, the resource of the column or row under the pointer.</param>
+public readonly record struct DateHit(DateTime Date, bool AllDay, bool IsDisabled = false, CalendarResource? Resource = null);
 
 /// <summary>A point in UI coordinates (DIP or pixels, only the distance between points matters).</summary>
 public readonly record struct PointerPoint(double X, double Y);
@@ -25,6 +26,9 @@ public sealed class DateClickEventArgs : EventArgs
     public string DateStr => DateMath.ToIsoString(Date);
     public bool AllDay { get; }
     public CalendarView View { get; }
+
+    /// <summary>In resource views, the resource of the clicked column or row.</summary>
+    public CalendarResource? Resource { get; init; }
 }
 
 /// <summary>eventClick, eventDragStart/Stop, eventResizeStart/Stop.</summary>
@@ -74,6 +78,12 @@ public sealed class EventChangeEventArgs : EventArgs
     public CalendarDuration EndDelta { get; }
     public CalendarView View { get; }
 
+    /// <summary>In resource views, the resource the event was dragged from, when it was dragged to another one.</summary>
+    public CalendarResource? OldResource { get; init; }
+
+    /// <summary>In resource views, the resource the event was dragged to, when it is not the one it was dragged from.</summary>
+    public CalendarResource? NewResource { get; init; }
+
     /// <summary>Put the event back to its old dates.</summary>
     public void Revert() => _revert?.Invoke();
 }
@@ -95,4 +105,7 @@ public sealed class SelectEventArgs : EventArgs
     public string EndStr => DateMath.ToIsoString(End);
     public bool AllDay { get; }
     public CalendarView View { get; }
+
+    /// <summary>In resource views, the resource the selection was made in.</summary>
+    public CalendarResource? Resource { get; init; }
 }

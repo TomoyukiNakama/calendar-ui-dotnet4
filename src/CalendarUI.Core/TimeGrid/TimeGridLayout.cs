@@ -46,7 +46,14 @@ public sealed record TimeGridColumn(
     bool IsToday,
     bool IsDisabled,
     bool IsHighlighted,
-    bool IsLastColumn);
+    bool IsLastColumn)
+{
+    /// <summary>In resource views, the resource of the column.</summary>
+    public CalendarResource? Resource { get; init; }
+
+    /// <summary>The column ends a group (a resource, or a date with datesAboveResources): a stronger line follows.</summary>
+    public bool EndsGroup { get; init; }
+}
 
 /// <summary>A horizontal line of the body: solid at a label, dotted between the slots of a label group.</summary>
 public readonly record struct TimeGridSlotLine(double Y, bool IsMajor);
@@ -109,8 +116,17 @@ public sealed class TimeGridLayout
 
     // --- header (fixed): weekday row then the all-day row
 
-    /// <summary>Weekday header cells; bounds relative to the top of the view.</summary>
+    /// <summary>
+    /// Header cells; bounds relative to the top of the view. In resource views there are two rows when a group has
+    /// several columns: resources above dates (or dates above resources with datesAboveResources).
+    /// </summary>
     public IReadOnlyList<DayGridHeaderCell> HeaderCells { get; private set; } = Array.Empty<DayGridHeaderCell>();
+
+    /// <summary>Height of the header rows (one or two rows of <see cref="TimeGridMetrics.HeaderHeight"/>).</summary>
+    public double HeaderHeight { get; private set; }
+
+    /// <summary>The view shows resources (resourceTimeGridWeek/Day).</summary>
+    public bool HasResources { get; private set; }
 
     /// <summary>Whether the all-day row is shown.</summary>
     public bool HasAllDay { get; private set; }
@@ -151,8 +167,14 @@ public sealed class TimeGridLayout
 
     public string? SelectionColor { get; private set; }
 
-    /// <summary>The now indicator line (Y and column bounds), null when hidden or not today.</summary>
-    public LayoutRect? NowIndicator { get; private set; }
+    /// <summary>The now indicator line (Y and column bounds), null when hidden or not today. The first of <see cref="NowIndicators"/>.</summary>
+    public LayoutRect? NowIndicator => NowIndicators.Count > 0 ? NowIndicators[0] : null;
+
+    /// <summary>
+    /// The now indicator lines: one over today's column, or in resource views one over each run of adjacent
+    /// today's columns (NowIndicator.svelte with span).
+    /// </summary>
+    public IReadOnlyList<LayoutRect> NowIndicators { get; private set; } = Array.Empty<LayoutRect>();
 
     /// <summary>The scroll offset showing scrollTime (View.svelte scrollToTime), clamped to zero.</summary>
     public double InitialScrollY { get; private set; }
@@ -194,8 +216,30 @@ public sealed class TimeGridLayout
         var step = (double)slotDuration.Seconds;
         var today = e.Today;
 
-        Columns = dates.Count;
-        if (Columns == 0) return;
+        // --- the grid: a column per date, or per date and resource (resource-time-grid/derived.js grid)
+        HasResources = e.ViewDefinition.HasResources;
+        var datesAbove = HasResources && e.GetOption(CalendarOptionKeys.DatesAboveResources);
+        var cells = new List<(DateTime Date, CalendarResource? Resource)>();
+        var groupSize = dates.Count;
+        if (!HasResources)
+        {
+            cells.AddRange(dates.Select(d => (d, (CalendarResource?)null)));
+        }
+        else
+        {
+            var resources = e.ViewResources;
+            groupSize = datesAbove ? resources.Count : dates.Count;
+            if (datesAbove)
+            {
+                foreach (var date in dates) cells.AddRange(resources.Select(r => (date, (CalendarResource?)r)));
+            }
+            else
+            {
+                foreach (var resource in resources) cells.AddRange(dates.Select(d => (d, (CalendarResource?)resource)));
+            }
+        }
+        Columns = cells.Count;
+        if (Columns == 0 || groupSize == 0) return;
 
         // --- slots (lib/slots.js createSlotTimeLimits, createSlots; derived.js slotLabelPeriodicity)
         var (min, max) = SlotTimeLimits(e, dates);
@@ -238,19 +282,79 @@ public sealed class TimeGridLayout
 
         // --- columns (derived.js grid, chunks.js createDay)
         var columns = new List<TimeGridColumn>();
-        for (var c = 0; c < dates.Count; c++)
+        for (var c = 0; c < cells.Count; c++)
         {
-            var date = dates[c];
+            var (date, resource) = cells[c];
             columns.Add(new TimeGridColumn(new LayoutRect(X(c), 0, colWidth, BodyHeight), date, c,
                 DateMath.AddDuration(date, min), DateMath.AddDuration(date, max), date == today,
-                validRange.IsOutside(date), highlighted.Contains(date), c == dates.Count - 1));
+                validRange.IsOutside(date), highlighted.Contains(date), c == cells.Count - 1)
+            {
+                Resource = resource,
+                EndsGroup = HasResources && groupSize > 1 && (c + 1) % groupSize == 0 && c < cells.Count - 1,
+            });
         }
         DayColumns = columns;
 
-        // --- header
+        // --- header (resource-time-grid/View.svelte: a row of groups, then a row of columns when groups have several)
         var dayHeaderFormat = e.GetOption(CalendarOptionKeys.DayHeaderFormat);
-        HeaderCells = dates.Select((date, c) => new DayGridHeaderCell(
-            new LayoutRect(X(c), 0, colWidth, m.HeaderHeight), date, dayHeaderFormat.Format(date, culture), false)).ToArray();
+        var header = new List<DayGridHeaderCell>();
+        if (!HasResources)
+        {
+            header.AddRange(dates.Select((date, c) => new DayGridHeaderCell(
+                new LayoutRect(X(c), 0, colWidth, m.HeaderHeight), date, dayHeaderFormat.Format(date, culture), false)));
+            HeaderHeight = m.HeaderHeight;
+        }
+        else
+        {
+            var twoRows = groupSize > 1;
+            HeaderHeight = twoRows ? 2 * m.HeaderHeight : m.HeaderHeight;
+            for (var g = 0; g * groupSize < columns.Count; g++)
+            {
+                var first = columns[g * groupSize];
+                var text = datesAbove
+                    ? dayHeaderFormat.Format(first.Date, culture)
+                    : e.ResourceLabelText(first.Resource!);
+                header.Add(new DayGridHeaderCell(new LayoutRect(X(g * groupSize), 0, groupSize * colWidth, m.HeaderHeight),
+                    first.Date, text, false) { Resource = datesAbove ? null : first.Resource });
+                if (!twoRows) continue;
+                for (var i = 0; i < groupSize; i++)
+                {
+                    var column = columns[g * groupSize + i];
+                    var cellText = datesAbove
+                        ? e.ResourceLabelText(column.Resource!, column.Date)
+                        : dayHeaderFormat.Format(column.Date, culture);
+                    header.Add(new DayGridHeaderCell(new LayoutRect(column.Bounds.X, m.HeaderHeight, colWidth, m.HeaderHeight),
+                        column.Date, cellText, false) { Resource = datesAbove ? column.Resource : null });
+                }
+            }
+        }
+        HeaderCells = header;
+
+        // All-day chunks of an event, per group of the grid (time-grid/derived.js: createAllDayChunks for each row of days)
+        IEnumerable<AllDayChunk> AllDayChunksOf(CalendarEvent ev)
+        {
+            if (!HasResources)
+            {
+                if (AllDayChunks.Create(ev, dates, 0, validRange) is { } chunk) yield return chunk;
+            }
+            else if (!datesAbove)
+            {
+                for (var start = 0; start < columns.Count; start += groupSize)
+                {
+                    if (AllDayChunks.Create(ev, dates, 0, validRange, columns[start].Resource!.Id, start) is { } chunk) yield return chunk;
+                }
+            }
+            else
+            {
+                foreach (var column in columns)
+                {
+                    if (AllDayChunks.Create(ev, new[] { column.Date }, 0, validRange, column.Resource!.Id, column.Column) is { } chunk)
+                    {
+                        yield return chunk;
+                    }
+                }
+            }
+        }
 
         // --- chunks (derived.js eventChunks)
         var timed = new List<TimedChunk>();
@@ -264,7 +368,7 @@ public sealed class TimeGridLayout
             {
                 foreach (var column in columns)
                 {
-                    if (column.IsDisabled || !ev.Intersects(column.Start, column.End)) continue;
+                    if (column.IsDisabled || !ev.Intersects(column.Start, column.End, column.Resource?.Id)) continue;
                     var chunk = new TimedChunk
                     {
                         Event = ev,
@@ -280,10 +384,11 @@ public sealed class TimeGridLayout
             }
             if (ev.AllDay && HasAllDay)
             {
-                var chunk = AllDayChunks.Create(ev, dates, 0, validRange);
-                if (chunk == null) continue;
-                chunk.Height = m.EventHeight;
-                (isBackground ? allDayBackground : allDay).Add(chunk);
+                foreach (var chunk in AllDayChunksOf(ev))
+                {
+                    chunk.Height = m.EventHeight;
+                    (isBackground ? allDayBackground : allDay).Add(chunk);
+                }
             }
         }
         GroupChunks(timed);
@@ -297,8 +402,8 @@ public sealed class TimeGridLayout
             // index.css: .ec-all-day { min-block-size: var(--ec-slot-height) }; the bottom border of the row adds 1
             allDayHeight = Math.Ceiling(Math.Max(slotHeight, Math.Max(content, m.LabelHeight + 2 * Math.Round(m.EventColumnGap)))) + 1;
         }
-        AllDayBounds = new LayoutRect(0, m.HeaderHeight, Width, allDayHeight);
-        FixedHeight = m.HeaderHeight + allDayHeight;
+        AllDayBounds = new LayoutRect(0, HeaderHeight, Width, allDayHeight);
+        FixedHeight = HeaderHeight + allDayHeight;
         AllDayEvents = allDay.Select(c => ToBox(c, new LayoutRect(X(c.Column), AllDayBounds.Y + c.Top,
             Math.Max(0, c.Span * colWidth - m.EventColumnGap), c.Height))).ToArray();
         AllDayBackgroundEvents = allDayBackground.Select(c => ToBox(c, new LayoutRect(X(c.Column), AllDayBounds.Y,
@@ -342,17 +447,19 @@ public sealed class TimeGridLayout
             if (ev.AllDay)
             {
                 if (!HasAllDay) continue;
-                var chunk = AllDayChunks.Create(ev, dates, 0, validRange);
-                if (chunk == null) continue;
                 var ghost = allDay.FirstOrDefault(c => e.IsGhost(c.Event));
-                chunk.Top = ghost?.Top ?? 1;
-                chunk.Height = m.EventHeight;
-                extraAllDay.Add(ToBox(chunk, new LayoutRect(X(chunk.Column), AllDayBounds.Y + chunk.Top,
-                    Math.Max(0, chunk.Span * colWidth - m.EventColumnGap), chunk.Height)) with { IsPreview = ev.Display == EventDisplay.Preview });
+                foreach (var chunk in AllDayChunksOf(ev))
+                {
+                    chunk.Top = ghost?.Top ?? 1;
+                    chunk.Height = m.EventHeight;
+                    extraAllDay.Add(ToBox(chunk, new LayoutRect(X(chunk.Column), AllDayBounds.Y + chunk.Top,
+                        Math.Max(0, chunk.Span * colWidth - m.EventColumnGap), chunk.Height)) with { IsPreview = ev.Display == EventDisplay.Preview });
+                }
                 continue;
             }
             foreach (var column in columns)
             {
+                if (column.Resource != null && !ev.ResourceIds.Contains(column.Resource.Id)) continue;
                 if (column.IsDisabled || !ev.Intersects(column.Start, column.End) && !(ev.Start == ev.End && ev.Start >= column.Start && ev.Start < column.End)) continue;
                 var start = ev.Start > column.Start ? ev.Start : column.Start;
                 var end = ev.End < column.End ? ev.End : column.End;
@@ -371,16 +478,17 @@ public sealed class TimeGridLayout
             SelectionColor = selection.BackgroundColor;
             if (selection.AllDay)
             {
-                var chunk = AllDayChunks.Create(selection, dates, 0, validRange);
-                if (chunk != null && HasAllDay)
+                if (HasAllDay)
                 {
-                    AllDaySelection = new[] { new LayoutRect(X(chunk.Column), AllDayBounds.Y, chunk.Span * colWidth, Math.Max(0, allDayHeight - 1)) };
+                    AllDaySelection = AllDayChunksOf(selection)
+                        .Select(chunk => new LayoutRect(X(chunk.Column), AllDayBounds.Y, chunk.Span * colWidth, Math.Max(0, allDayHeight - 1)))
+                        .ToArray();
                 }
             }
             else
             {
                 Selection = columns
-                    .Where(c => !c.IsDisabled && selection.Intersects(c.Start, c.End))
+                    .Where(c => !c.IsDisabled && selection.Intersects(c.Start, c.End, c.Resource?.Id))
                     .Select(c =>
                     {
                         var start = selection.Start > c.Start ? selection.Start : c.Start;
@@ -395,11 +503,22 @@ public sealed class TimeGridLayout
         if (e.GetOption(CalendarOptionKeys.NowIndicator))
         {
             var now = e.Now;
-            var column = columns.FirstOrDefault(c => c.Date == today);
-            if (column != null && now >= column.Start && now <= column.End)
+            var nowLines = new List<LayoutRect>();
+            foreach (var column in columns)
             {
-                NowIndicator = new LayoutRect(column.Bounds.X, Px((now - column.Start).TotalSeconds), colWidth, 0);
+                if (column.Date != today || now < column.Start || now > column.End) continue;
+                var y = Px((now - column.Start).TotalSeconds);
+                var last = nowLines.Count - 1;
+                if (last >= 0 && Math.Abs(nowLines[last].Right - column.Bounds.X) < 0.01)
+                {
+                    nowLines[last] = new LayoutRect(nowLines[last].X, y, nowLines[last].Width + colWidth, 0);  // adjacent: one line
+                }
+                else
+                {
+                    nowLines.Add(new LayoutRect(column.Bounds.X, y, colWidth, 0));
+                }
             }
+            NowIndicators = nowLines;
         }
 
         // --- scrollTime (View.svelte scrollToTime)
@@ -492,20 +611,24 @@ public sealed class TimeGridLayout
         public Group? Group;
     }
 
+    private CalendarResource? ResourceOf(int column) => column >= 0 && column < DayColumns.Count ? DayColumns[column].Resource : null;
+
     private TimeGridEventBox ToBox(TimedChunk c, LayoutRect bounds, int groupColumns)
     {
         var (startClipped, endClipped) = AllDayChunks.Clipping(c.Event, c.Start, c.End);
+        var resource = ResourceOf(c.Column);
         return new TimeGridEventBox(c.Event, c.Start, c.End, c.Column, bounds, Engine.EventTimeText(c.Event, c.Start, c.End),
-            startClipped, endClipped, AllDayChunks.BackgroundColorOf(Engine, c.Event), AllDayChunks.TextColorOf(Engine, c.Event),
+            startClipped, endClipped, AllDayChunks.BackgroundColorOf(Engine, c.Event, resource), AllDayChunks.TextColorOf(Engine, c.Event, resource),
             c.GroupColumn, groupColumns) { IsGhost = Engine.IsGhost(c.Event), Content = Engine.EventContentText(c.Event, c.Start, c.End) };
     }
 
     private DayGridEventBox ToBox(AllDayChunk c, LayoutRect bounds)
     {
         var (startClipped, endClipped) = AllDayChunks.Clipping(c.Event, c.Start, c.End);
+        var resource = ResourceOf(c.Column);
         return new DayGridEventBox(c.Event, c.Start, c.End, 0, c.Column, c.Span, bounds,
             Engine.EventTimeText(c.Event, c.Start, c.End), startClipped, endClipped,
-            AllDayChunks.BackgroundColorOf(Engine, c.Event), AllDayChunks.TextColorOf(Engine, c.Event))
+            AllDayChunks.BackgroundColorOf(Engine, c.Event, resource), AllDayChunks.TextColorOf(Engine, c.Event, resource))
         {
             IsGhost = Engine.IsGhost(c.Event), Content = Engine.EventContentText(c.Event, c.Start, c.End),
         };
@@ -535,7 +658,7 @@ public sealed class TimeGridLayout
         var snap = Engine.Interaction.SnapDuration;
         var ratio = (double)snap.Seconds / slot;
         var steps = Math.Floor(y / (slotHeight * ratio));
-        return new DateHit(DateMath.AddDuration(column.Start, snap, (int)steps), false, column.IsDisabled);
+        return new DateHit(DateMath.AddDuration(column.Start, snap, (int)steps), false, column.IsDisabled, column.Resource);
     }
 
     /// <summary>The day under a point of the all-day row (only its X matters).</summary>
@@ -544,7 +667,7 @@ public sealed class TimeGridLayout
         if (!HasAllDay || DayColumns.Count == 0) return null;
         if (clamp) x = Math.Max(SidebarWidth, Math.Min(Width - 0.01, x));
         var column = ColumnAt(x);
-        return column == null ? null : new DateHit(column.Date, true, column.IsDisabled);
+        return column == null ? null : new DateHit(column.Date, true, column.IsDisabled, column.Resource);
     }
 
     /// <summary>The time of the slot at a point of the body.</summary>

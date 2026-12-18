@@ -67,6 +67,24 @@ public partial class EventCalendar
     public static readonly DependencyProperty NoEventsContentProperty = DependencyProperty.Register(
         nameof(NoEventsContent), typeof(string), typeof(EventCalendar), new PropertyMetadata(CalendarOptionKeys.NoEventsContent.DefaultValue, OnOptionPropertyChanged));
 
+    public static readonly DependencyProperty DatesAboveResourcesProperty = DependencyProperty.Register(
+        nameof(DatesAboveResources), typeof(bool), typeof(EventCalendar), new PropertyMetadata(CalendarOptionKeys.DatesAboveResources.DefaultValue, OnOptionPropertyChanged));
+
+    public static readonly DependencyProperty FilterEventsWithResourcesProperty = DependencyProperty.Register(
+        nameof(FilterEventsWithResources), typeof(bool), typeof(EventCalendar), new PropertyMetadata(CalendarOptionKeys.FilterEventsWithResources.DefaultValue, OnOptionPropertyChanged));
+
+    public static readonly DependencyProperty FilterResourcesWithEventsProperty = DependencyProperty.Register(
+        nameof(FilterResourcesWithEvents), typeof(bool), typeof(EventCalendar), new PropertyMetadata(CalendarOptionKeys.FilterResourcesWithEvents.DefaultValue, OnOptionPropertyChanged));
+
+    [Category("Calendar Resources"), Description("In resource time grids, show the dates above the resources (option datesAboveResources).")]
+    public bool DatesAboveResources { get => (bool)GetValue(DatesAboveResourcesProperty); set => SetValue(DatesAboveResourcesProperty, value); }
+
+    [Category("Calendar Resources"), Description("Hide the events that belong to none of the resources (option filterEventsWithResources).")]
+    public bool FilterEventsWithResources { get => (bool)GetValue(FilterEventsWithResourcesProperty); set => SetValue(FilterEventsWithResourcesProperty, value); }
+
+    [Category("Calendar Resources"), Description("In resource views, hide the resources without events (option filterResourcesWithEvents).")]
+    public bool FilterResourcesWithEvents { get => (bool)GetValue(FilterResourcesWithEventsProperty); set => SetValue(FilterResourcesWithEventsProperty, value); }
+
     [Category("Calendar Time Grid"), Description("Show the all-day row (option allDaySlot).")]
     public bool AllDaySlot { get => (bool)GetValue(AllDaySlotProperty); set => SetValue(AllDaySlotProperty, value); }
 
@@ -165,6 +183,9 @@ public partial class EventCalendar
         Text(EventTextColorProperty, CalendarOptionKeys.EventTextColor);
         Text(SelectBackgroundColorProperty, CalendarOptionKeys.SelectBackgroundColor);
         Text(NoEventsContentProperty, CalendarOptionKeys.NoEventsContent);
+        Option(DatesAboveResourcesProperty, CalendarOptionKeys.DatesAboveResources);
+        Option(FilterEventsWithResourcesProperty, CalendarOptionKeys.FilterEventsWithResources);
+        Option(FilterResourcesWithEventsProperty, CalendarOptionKeys.FilterResourcesWithEvents);
         return setters;
     }
 

@@ -54,6 +54,15 @@ public partial class EventCalendar
     public static readonly StyledProperty<bool> DragScrollProperty =
         AvaloniaProperty.Register<EventCalendar, bool>(nameof(DragScroll), CalendarOptionKeys.DragScroll.DefaultValue);
 
+    public static readonly StyledProperty<bool> DatesAboveResourcesProperty =
+        AvaloniaProperty.Register<EventCalendar, bool>(nameof(DatesAboveResources), CalendarOptionKeys.DatesAboveResources.DefaultValue);
+
+    public static readonly StyledProperty<bool> FilterEventsWithResourcesProperty =
+        AvaloniaProperty.Register<EventCalendar, bool>(nameof(FilterEventsWithResources), CalendarOptionKeys.FilterEventsWithResources.DefaultValue);
+
+    public static readonly StyledProperty<bool> FilterResourcesWithEventsProperty =
+        AvaloniaProperty.Register<EventCalendar, bool>(nameof(FilterResourcesWithEvents), CalendarOptionKeys.FilterResourcesWithEvents.DefaultValue);
+
     public static readonly StyledProperty<bool> PointerProperty =
         AvaloniaProperty.Register<EventCalendar, bool>(nameof(Pointer), CalendarOptionKeys.Pointer.DefaultValue);
 
@@ -86,6 +95,12 @@ public partial class EventCalendar
     public bool UnselectAuto { get => GetValue(UnselectAutoProperty); set => SetValue(UnselectAutoProperty, value); }
     public bool DragScroll { get => GetValue(DragScrollProperty); set => SetValue(DragScrollProperty, value); }
     public bool Pointer { get => GetValue(PointerProperty); set => SetValue(PointerProperty, value); }
+    /// <summary>In resource time grids, show the dates above the resources (option datesAboveResources).</summary>
+    public bool DatesAboveResources { get => GetValue(DatesAboveResourcesProperty); set => SetValue(DatesAboveResourcesProperty, value); }
+    /// <summary>Hide the events that belong to none of the resources (option filterEventsWithResources).</summary>
+    public bool FilterEventsWithResources { get => GetValue(FilterEventsWithResourcesProperty); set => SetValue(FilterEventsWithResourcesProperty, value); }
+    /// <summary>In resource views, hide the resources without events (option filterResourcesWithEvents).</summary>
+    public bool FilterResourcesWithEvents { get => GetValue(FilterResourcesWithEventsProperty); set => SetValue(FilterResourcesWithEventsProperty, value); }
     public string? EventColor { get => GetValue(EventColorProperty); set => SetValue(EventColorProperty, value); }
     public string? EventTextColor { get => GetValue(EventTextColorProperty); set => SetValue(EventTextColorProperty, value); }
     public string? SelectBackgroundColor { get => GetValue(SelectBackgroundColorProperty); set => SetValue(SelectBackgroundColorProperty, value); }
@@ -132,6 +147,9 @@ public partial class EventCalendar
         Text(EventTextColorProperty, CalendarOptionKeys.EventTextColor);
         Text(SelectBackgroundColorProperty, CalendarOptionKeys.SelectBackgroundColor);
         Text(NoEventsContentProperty, CalendarOptionKeys.NoEventsContent);
+        Option(DatesAboveResourcesProperty, CalendarOptionKeys.DatesAboveResources);
+        Option(FilterEventsWithResourcesProperty, CalendarOptionKeys.FilterEventsWithResources);
+        Option(FilterResourcesWithEventsProperty, CalendarOptionKeys.FilterResourcesWithEvents);
         return setters;
     }
 

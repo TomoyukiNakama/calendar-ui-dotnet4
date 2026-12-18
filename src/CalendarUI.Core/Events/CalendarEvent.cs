@@ -14,6 +14,7 @@ public sealed record CalendarEvent
     public DateTime End { get; init; }
     public bool AllDay { get; init; }
     public string Title { get; init; } = "";
+    /// <summary>The ids of the resources the event belongs to; resource views show it in their columns or rows.</summary>
     public IReadOnlyList<string> ResourceIds { get; init; } = Array.Empty<string>();
     public bool? Editable { get; init; }
     public bool? StartEditable { get; init; }

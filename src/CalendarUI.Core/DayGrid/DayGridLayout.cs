@@ -61,7 +61,11 @@ public sealed record DayGridMetrics
 }
 
 /// <summary>A weekday header cell.</summary>
-public sealed record DayGridHeaderCell(LayoutRect Bounds, DateTime Date, string Text, bool IsToday);
+public sealed record DayGridHeaderCell(LayoutRect Bounds, DateTime Date, string Text, bool IsToday)
+{
+    /// <summary>In resource views, the resource the cell is the label of (null for a date cell).</summary>
+    public CalendarResource? Resource { get; init; }
+}
 
 /// <summary>A day cell of the grid. Bounds are relative to the body (below the header).</summary>
 public sealed record DayGridCell(

@@ -199,16 +199,20 @@ internal sealed class TimeGridHeader : InteractiveSurface
 
         // Sidebar
         context.DrawLine(d.BorderPen, new Point(layout.SidebarWidth - 0.5, 0), new Point(layout.SidebarWidth - 0.5, Bounds.Height));
-        context.DrawLine(d.BorderPen, new Point(0, m.HeaderHeight - 0.5), new Point(Bounds.Width, m.HeaderHeight - 0.5));
+        context.DrawLine(d.BorderPen, new Point(0, layout.HeaderHeight - 0.5), new Point(Bounds.Width, layout.HeaderHeight - 0.5));
 
         foreach (var cell in layout.HeaderCells)
         {
             var r = CalendarDrawing.ToRect(cell.Bounds);
             var text = d.Text(cell.Text, d.FontSize, r.Width - 6);
             context.DrawText(text, new Point(r.X + (r.Width - text.Width) / 2, r.Y + (r.Height - 1 - text.Height) / 2));
-            if (cell != layout.HeaderCells[layout.HeaderCells.Count - 1])
+            if (r.Right < layout.Width - 0.5)
             {
                 context.DrawLine(d.BorderPen, new Point(r.Right - 0.5, r.Y), new Point(r.Right - 0.5, r.Bottom));
+            }
+            if (r.Bottom < layout.HeaderHeight - 0.5)
+            {
+                context.DrawLine(d.BorderPen, new Point(r.X, r.Bottom - 0.5), new Point(r.Right, r.Bottom - 0.5));
             }
         }
 
@@ -338,7 +342,7 @@ internal sealed class TimeGridBody : InteractiveSurface
             }
         }
 
-        if (layout.NowIndicator is { } now)
+        foreach (var now in layout.NowIndicators)
         {
             var brush = d.Brush(theme.NowIndicator);
             context.FillRectangle(brush, new Rect(now.X, now.Y - 1, now.Width, 2));

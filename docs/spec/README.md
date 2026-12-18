@@ -12,6 +12,7 @@
 | [08-testing.md](08-testing.md) | テスト方針・参照テストの移植・受け入れ基準 |
 | [09-designer.md](09-designer.md) | UI デザイナー対応（WinForms デザイナー、Avalonia XAML / プレビューア） |
 | [10-wpf.md](10-wpf.md) | WPF 実装仕様（コントロール構成・描画・入力・テスト） |
+| [11-resources.md](11-resources.md) | リソースとリソース系ビュー（resourceTimeGrid / timeline / resourceTimeline） |
 
 ## 参照元
 
@@ -24,8 +25,8 @@
 対象ビュー: **dayGridMonth / timeGridWeek / timeGridDay / list（listDay/listWeek/listMonth/listYear）**
 （dayGridWeek / dayGridDay は dayGrid の duration 違いで追加コストがほぼ無いため同梱する）
 
-対象外（後続フェーズ）: resourceTimeGrid / timeline / resourceTimeline、リソース関連オプション、
-IANA タイムゾーン、URL ベースのイベントソース。
+resourceTimeGrid / timeline / resourceTimeline とリソース関連オプションは当初の対象外だったが、P10〜P12 で追加する（11 章）。
+対象外（後続フェーズ）: IANA タイムゾーン、URL ベースのイベントソース。
 
 ## ロードマップ
 
@@ -41,7 +42,10 @@ IANA タイムゾーン、URL ベースのイベントソース。
 | P7 ✅ | UI デザイナー対応（WinForms のプロパティ グリッド・スマートタグ・デザイン時のツールバー操作、Avalonia の XAML 属性） | v1.1 |
 | P8 ✅ | WPF 版（`CalendarUI.Wpf`: 4 ビュー・操作・テーマ・カスタム描画・XAML 属性、サンプル、テスト） | v1.2 |
 | P9 ✅ | WPF のデザイナー対応（デザイン時アセンブリ: 右クリック メニュー、ツールボックス、プロパティの説明） | v1.3 |
-| 後続 | リソース/タイムライン系ビュー、タイムゾーン、非同期イベントソース拡張 | — |
+| P10 ✅ | リソース（データ・オプション・フィルター・リソースをまたぐドラッグ）と resourceTimeGridDay / Week | v1.4 |
+| P11 | timelineDay / Week / Month / Year | v1.4 |
+| P12 | resourceTimelineDay / Week / Month / Year（リソースの入れ子と開閉） | v1.4 |
+| 後続 | タイムゾーン、非同期イベントソース拡張、リソースの非同期ソース | — |
 
 ## 決定事項ログ
 
@@ -66,3 +70,4 @@ IANA タイムゾーン、URL ベースのイベントソース。
 | 2026-12-11 | P7 完了（v1.1）: 主要オプションをデザイナー/XAML で設定可能に。`HeaderToolbar` の文字列形式は `"start \| center \| end"`、テーマは Light / Dark の名前で指定。WinForms デザイナーではツールバーの view ボタンで `View` を変更・保存できる。 |
 | 2026-12-19 | P8 完了（v1.2）: WPF 版を追加。構成は Avalonia 版に合わせ、自前描画・Core のレイアウトと操作状態機械を共有。スクロールバーが幅を取るため、縦スクロール時は幅を詰めて配置する。 |
 | 2026-12-19 | P9 完了（v1.3）: WPF のデザイン時アセンブリ `CalendarUI.Wpf.Design`（Microsoft.Windows.Design 4.3、Visual Studio から参照）を `lib/net48/Design` に同梱。右クリック メニューで View / Theme を XAML に書き、Previous / Next / Today はプレビューのみ。 |
+| 2026-12-19 | P10 完了: リソース（11 章）と resourceTimeGridDay / Week。コントロールのプロパティ名は `CalendarResources`（Avalonia / WPF の `Resources` と衝突するため、3 UI でそろえた）。リソース系ビューに `ResourceIds` のないイベントは出さない（参照と同じ）。P10〜P12 をまとめて v1.4 とする。 |

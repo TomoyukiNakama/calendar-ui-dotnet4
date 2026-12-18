@@ -79,7 +79,7 @@ public partial class EventCalendarControl
         g.SetClip(_timeFixedBounds);
         g.TranslateTransform(origin.X, origin.Y);
         g.DrawLine(borderPen, sidebar - 1, 0, sidebar - 1, _timeFixedBounds.Height);
-        var headerBottom = (int)m.HeaderHeight - 1;
+        var headerBottom = (int)layout.HeaderHeight - 1;
         g.DrawLine(borderPen, 0, headerBottom, _timeFixedBounds.Width, headerBottom);
         for (var i = 0; i < layout.HeaderCells.Count; i++)
         {
@@ -87,7 +87,8 @@ public partial class EventCalendarControl
             var r = GdiDrawing.ToRectangle(cell.Bounds);
             GdiDrawing.DrawText(g, cell.Text, Font, new Rectangle(r.X + 3, r.Y, r.Width - 6, r.Height - 1), d.Text,
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
-            if (i < layout.HeaderCells.Count - 1) g.DrawLine(borderPen, r.Right - 1, r.Y, r.Right - 1, r.Bottom);
+            if (r.Right < layout.Width - 0.5) g.DrawLine(borderPen, r.Right - 1, r.Y, r.Right - 1, r.Bottom);
+            if (r.Bottom < layout.HeaderHeight - 0.5) g.DrawLine(borderPen, r.X, r.Bottom - 1, r.Right, r.Bottom - 1);
         }
         if (layout.HasAllDay)
         {
@@ -154,7 +155,7 @@ public partial class EventCalendarControl
         {
             DrawTimedEvent(g, d, GdiDrawing.ToRectangle(box.Bounds), box, OpacityOf(box.IsGhost, box.IsPreview, box.IsPointer));
         }
-        if (layout.NowIndicator is { } now)
+        foreach (var now in layout.NowIndicators)
         {
             using var brush = new SolidBrush(d.ColorOf(theme.NowIndicator));
             var y = (float)now.Y;

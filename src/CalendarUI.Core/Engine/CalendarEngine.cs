@@ -269,6 +269,7 @@ public sealed partial class CalendarEngine
             }
             _ = LoadEvents();
             FilteredEvents = FilterEvents();
+            ViewResources = ComputeViewResources();
             Toolbar = BuildToolbar();
         }
         finally
@@ -386,6 +387,7 @@ public sealed partial class CalendarEngine
     private void OnEventsChanged()
     {
         FilteredEvents = FilterEvents();
+        ViewResources = ComputeViewResources();
         StateChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -398,6 +400,11 @@ public sealed partial class CalendarEngine
         {
             var all = _events.ToArray();
             result = all.Where((e, index) => filter(new EventFilterInfo(e, index, all, View)));
+        }
+        if (GetOption(CalendarOptionKeys.FilterEventsWithResources))
+        {
+            var resources = Resources;
+            result = result.Where(e => resources.Any(r => e.ResourceIds.Contains(r.Id)));
         }
         var order = GetOption(CalendarOptionKeys.EventOrder);
         // OrderBy is stable, like Array.prototype.sort

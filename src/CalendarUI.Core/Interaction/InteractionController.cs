@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace CalendarUI;
 
@@ -36,6 +38,8 @@ public sealed class InteractionController
     private CalendarDuration? _extraDuration;
     private CalendarDuration _selectStep;
     private CalendarEvent? _hoverEvent;
+    private CalendarResource? _resource;    // the resource the interaction started in (resource views)
+    private CalendarResource? _newResource; // the resource under the pointer while dragging
 
     internal InteractionController(CalendarEngine engine) => _engine = engine;
 
@@ -69,6 +73,16 @@ public sealed class InteractionController
         if (ev is null) throw new ArgumentNullException(nameof(ev));
         Begin(CanDrag(ev) ? InteractionKind.Drag : InteractionKind.EventClick, hit, point);
         _event = _engine.GetEventById(ev.Id) ?? ev;
+    }
+
+    /// <summary>The resource ids of an event dragged from one resource to another (actions.js dragCandidate).</summary>
+    public static IReadOnlyList<string> MoveResource(IReadOnlyList<string> resourceIds, CalendarResource? from, CalendarResource? to)
+    {
+        if (resourceIds is null) throw new ArgumentNullException(nameof(resourceIds));
+        if (from == null || to == null || from.Id == to.Id) return resourceIds;
+        var result = resourceIds.Where(id => id != from.Id).ToList();
+        if (!result.Contains(to.Id)) result.Add(to.Id);
+        return result;
     }
 
     /// <summary>The pointer went down on the resizer of an event part.</summary>
@@ -109,6 +123,7 @@ public sealed class InteractionController
                 End = DateMath.AddDuration(hit.Date, _selectStep),
                 Display = EventDisplay.Preview,
                 BackgroundColor = _engine.GetOption(CalendarOptionKeys.SelectBackgroundColor),
+                ResourceIds = hit.Resource != null ? new[] { hit.Resource.Id } : Array.Empty<string>(),
             };
         }
     }
@@ -119,6 +134,7 @@ public sealed class InteractionController
         _from = point;
         _date = hit.Date;
         _allDay = hit.AllDay;
+        _resource = _newResource = hit.Resource;
         _interacting = _refused = false;
         _preview = null;
         _delta = CalendarDuration.Zero;
@@ -153,8 +169,14 @@ public sealed class InteractionController
             }
         }
 
+        // A selection or a resize stays in the resource it started in (Action.svelte findPayload)
+        if (hit is { Resource: { } r } && (Kind == InteractionKind.Select || Resizing) && !_event!.ResourceIds.Contains(r.Id))
+        {
+            hit = null;
+        }
         if (hit is { } h && !h.IsDisabled && h.AllDay == _allDay)
         {
+            IReadOnlyList<string>? resourceIds = null;
             _delta = CalendarDuration.FromSeconds((long)(h.Date - _date).TotalSeconds);
             DateTime start, end;
             var ev = _event!;
@@ -165,14 +187,22 @@ public sealed class InteractionController
             else if (Kind == InteractionKind.Drag)
             {
                 (start, end) = InteractionActions.DragCandidate(ev, _delta);
+                if (_resource != null && h.Resource != null)
+                {
+                    resourceIds = MoveResource(ev.ResourceIds, _resource, h.Resource);
+                }
             }
             else
             {
                 (start, end, _delta) = InteractionActions.ResizeCandidate(_preview!.Start, _preview.End, ev, _delta,
                     Kind == InteractionKind.ResizeStart, _minResize, _extraDuration);
             }
-            _refused = !Allowed(start, end);
-            if (!_refused) _preview = _preview! with { Start = start, End = end };
+            _refused = !Allowed(start, end, resourceIds ?? ev.ResourceIds, h.Resource);
+            if (!_refused)
+            {
+                _preview = _preview! with { Start = start, End = end, ResourceIds = resourceIds ?? _preview!.ResourceIds };
+                if (Kind == InteractionKind.Drag && h.Resource != null) _newResource = h.Resource;
+            }
         }
         Publish();
     }
@@ -191,7 +221,10 @@ public sealed class InteractionController
         }
         else if (Kind is InteractionKind.DateClick or InteractionKind.Select)
         {
-            if (hit is { IsDisabled: false } h) _engine.RaiseDateClick(new DateClickEventArgs(h.Date, h.AllDay, _engine.View));
+            if (hit is { IsDisabled: false } h)
+            {
+                _engine.RaiseDateClick(new DateClickEventArgs(h.Date, h.AllDay, _engine.View) { Resource = h.Resource });
+            }
         }
         else if (Kind is InteractionKind.EventClick or InteractionKind.Drag or InteractionKind.ResizeEnd or InteractionKind.ResizeStart)
         {
@@ -224,6 +257,7 @@ public sealed class InteractionController
                 Start = h.Date,
                 End = DateMath.AddDuration(h.Date, SnapDuration),
                 Display = EventDisplay.Pointer,
+                ResourceIds = h.Resource != null ? new[] { h.Resource.Id } : Array.Empty<string>(),
             };
         }
         _engine.SetInteractionState(_engine.InteractionPreview, _engine.GhostEventId, _engine.Selection, pointer);
@@ -246,25 +280,31 @@ public sealed class InteractionController
         if (Kind == InteractionKind.None) _engine.RaiseEventClick(ev);
     }
 
-    private bool Allowed(DateTime start, DateTime end)
+    private bool Allowed(DateTime start, DateTime end, IReadOnlyList<string> resourceIds, CalendarResource? resource)
     {
         if (Kind == InteractionKind.Select)
         {
             var constraint = _engine.GetOption(CalendarOptionKeys.SelectConstraint);
-            return constraint == null || constraint(new SelectEventArgs(start, end, _allDay, _engine.View));
+            return constraint == null || constraint(new SelectEventArgs(start, end, _allDay, _engine.View) { Resource = _resource });
         }
         var fn = _engine.GetOption(Kind == InteractionKind.Drag ? CalendarOptionKeys.DragConstraint : CalendarOptionKeys.ResizeConstraint);
-        return fn == null || fn(ChangeArgs(_event! with { Start = start, End = end }, _event!, null));
+        return fn == null || fn(ChangeArgs(_event! with { Start = start, End = end, ResourceIds = resourceIds }, _event!, null,
+            Kind == InteractionKind.Drag ? resource ?? _newResource : _newResource));
     }
 
-    private EventChangeEventArgs ChangeArgs(CalendarEvent ev, CalendarEvent oldEvent, Action? revert)
+    private EventChangeEventArgs ChangeArgs(CalendarEvent ev, CalendarEvent oldEvent, Action? revert, CalendarResource? newResource)
     {
         var zero = CalendarDuration.Zero;
         return Kind switch
         {
             InteractionKind.ResizeStart => new EventChangeEventArgs(ev, oldEvent, zero, _delta, zero, _engine.View, revert),
             InteractionKind.ResizeEnd => new EventChangeEventArgs(ev, oldEvent, zero, zero, _delta, _engine.View, revert),
-            _ => new EventChangeEventArgs(ev, oldEvent, _delta, zero, zero, _engine.View, revert),
+            _ => new EventChangeEventArgs(ev, oldEvent, _delta, zero, zero, _engine.View, revert)
+            {
+                // Action.svelte createCallbackInfo: only when the resource changed
+                OldResource = _resource != null && newResource != null && newResource.Id != _resource.Id ? _resource : null,
+                NewResource = _resource != null && newResource != null && newResource.Id != _resource.Id ? newResource : null,
+            },
         };
     }
 
@@ -280,7 +320,7 @@ public sealed class InteractionController
             {
                 _selected = true;
                 _engine.SetInteractionState(null, null, _preview, _engine.PointerEvent);
-                _engine.RaiseSelect(new SelectEventArgs(_preview.Start, _preview.End, _allDay, _engine.View));
+                _engine.RaiseSelect(new SelectEventArgs(_preview.Start, _preview.End, _allDay, _engine.View) { Resource = _resource });
             }
             return;
         }
@@ -289,8 +329,9 @@ public sealed class InteractionController
         _engine.RaiseDragOrResizeStop(oldEvent, Resizing);
         _engine.SetInteractionState(null, null, _engine.Selection, _engine.PointerEvent);
         if (_refused || _preview == null) return;
-        var updated = _engine.UpdateEvent(oldEvent with { Start = _preview.Start, End = _preview.End }) ?? oldEvent;
-        _engine.RaiseDropOrResize(ChangeArgs(updated, oldEvent, () => _engine.UpdateEvent(oldEvent)), Resizing);
+        var updated = _engine.UpdateEvent(oldEvent with { Start = _preview.Start, End = _preview.End, ResourceIds = _preview.ResourceIds })
+            ?? oldEvent;
+        _engine.RaiseDropOrResize(ChangeArgs(updated, oldEvent, () => _engine.UpdateEvent(oldEvent), _newResource), Resizing);
     }
 
     private void Publish()
@@ -319,5 +360,6 @@ public sealed class InteractionController
         _interacting = _refused = false;
         _event = _preview = null;
         _extraDuration = null;
+        _resource = _newResource = null;
     }
 }
