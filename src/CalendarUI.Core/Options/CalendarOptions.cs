@@ -112,6 +112,10 @@ public sealed class CalendarOptions : OptionSet
     public bool FilterEventsWithResources { get => Get(CalendarOptionKeys.FilterEventsWithResources); set => Set(CalendarOptionKeys.FilterEventsWithResources, value); }
     public bool FilterResourcesWithEvents { get => Get(CalendarOptionKeys.FilterResourcesWithEvents); set => Set(CalendarOptionKeys.FilterResourcesWithEvents, value); }
     public Func<ResourceLabelInfo, string?>? ResourceLabelContent { get => Get(CalendarOptionKeys.ResourceLabelContent); set => Set(CalendarOptionKeys.ResourceLabelContent, value); }
+    /// <summary>The width of a time slot in timelines, in DIP (option slotWidth, default 32).</summary>
+    public double SlotWidth { get => Get(CalendarOptionKeys.SlotWidth); set => Set(CalendarOptionKeys.SlotWidth, value); }
+    /// <summary>The format of the month row of timelineMonth / timelineYear (option monthHeaderFormat, default month long).</summary>
+    public DateFormat MonthHeaderFormat { get => Get(CalendarOptionKeys.MonthHeaderFormat); set => Set(CalendarOptionKeys.MonthHeaderFormat, value); }
     public bool ResourcesInitiallyExpanded { get => Get(CalendarOptionKeys.ResourcesInitiallyExpanded); set => Set(CalendarOptionKeys.ResourcesInitiallyExpanded, value); }
     public DateFormat ListDayFormat { get => Get(CalendarOptionKeys.ListDayFormat); set => Set(CalendarOptionKeys.ListDayFormat, value); }
     public DateFormat ListDaySideFormat { get => Get(CalendarOptionKeys.ListDaySideFormat); set => Set(CalendarOptionKeys.ListDaySideFormat, value); }

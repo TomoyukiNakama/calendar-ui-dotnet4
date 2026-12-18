@@ -39,6 +39,8 @@ activeRange の各日から `HiddenDays` を除いた列。全日が非表示で
 | timeGridWeek | 1 週 | — |
 | timeGridDay | 1 日 | dayHeaderFormat=weekday long, titleFormat=年月日 |
 | listDay/Week/Month/Year | 1 日/週/月/年 | listDayFormat=weekday long, listDaySideFormat=年月日 long |
+| resourceTimeGridDay/Week | 1 日/週 | timeGridDay/Week と同じ（11 章 §4） |
+| timelineDay/Week/Month/Year、resourceTimeline… | 1 日/週/月/年 | 11 章 §5 |
 
 組み込み既定ビューは `dayGridMonth`（参照はプラグイン登録順で決まるが、本実装は固定）。
 

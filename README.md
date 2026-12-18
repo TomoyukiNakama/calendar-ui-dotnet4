@@ -11,6 +11,7 @@ API と見た目は [EventCalendar](https://github.com/vkurko/calendar)（vkurko
 | `CalendarUI.Wpf` | net48 | `EventCalendar` コントロール（v1.2 から） |
 
 ビュー: `dayGridMonth` / `dayGridWeek` / `dayGridDay`、`timeGridWeek` / `timeGridDay`、`listDay` / `listWeek` / `listMonth` / `listYear`、
+時間を横に並べる `timelineDay` / `timelineWeek` / `timelineMonth` / `timelineYear`、
 リソース（会議室・担当者など）ごとの `resourceTimeGridDay` / `resourceTimeGridWeek`。
 
 ## インストール
@@ -144,6 +145,21 @@ engine.SetOptions(o =>
 参照実装のオプションとの対応は [docs/spec/02-api.md](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/spec/02-api.md) の対応表にあります。
 
 日時は **壁時計時刻**（`DateTime`, `Kind=Unspecified`）として扱います。タイムゾーンの変換はしません。
+
+## タイムライン
+
+v1.4 から、時間を横軸に並べるタイムライン表示（`timelineDay` / `timelineWeek` / `timelineMonth` / `timelineYear`）を使えます。
+
+```csharp
+calendar.View = BuiltInViews.TimelineWeek;
+calendar.SlotWidth = 40;   // 時間の枠 1 つの幅（既定 32）
+```
+
+- 日・週表示はスロット（`SlotDuration`、既定 30 分）ごとに `SlotWidth` の幅で並び、横にスクロールします。最初は `ScrollTime`
+  （既定 6:00）の位置まで横にスクロールします。表示する時間帯は `SlotMinTime` / `SlotMaxTime` で絞れます。
+- 月・年表示は 1 日が 1 列で、表示幅に合わせて広がります（狭いときは横にスクロール）。年表示には月の段が付きます。
+- 重なったイベントは下に積まれ、行が伸びます。ドラッグで時間を動かし、右端で長さを変えられます。
+- WinForms では Shift キーを押しながらホイールを回すと横にスクロールします。
 
 ## リソース（会議室・担当者など）
 

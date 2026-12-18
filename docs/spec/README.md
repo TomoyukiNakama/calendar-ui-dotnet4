@@ -43,7 +43,7 @@ resourceTimeGrid / timeline / resourceTimeline とリソース関連オプショ
 | P8 ✅ | WPF 版（`CalendarUI.Wpf`: 4 ビュー・操作・テーマ・カスタム描画・XAML 属性、サンプル、テスト） | v1.2 |
 | P9 ✅ | WPF のデザイナー対応（デザイン時アセンブリ: 右クリック メニュー、ツールボックス、プロパティの説明） | v1.3 |
 | P10 ✅ | リソース（データ・オプション・フィルター・リソースをまたぐドラッグ）と resourceTimeGridDay / Week | v1.4 |
-| P11 | timelineDay / Week / Month / Year | v1.4 |
+| P11 ✅ | timelineDay / Week / Month / Year | v1.4 |
 | P12 | resourceTimelineDay / Week / Month / Year（リソースの入れ子と開閉） | v1.4 |
 | 後続 | タイムゾーン、非同期イベントソース拡張、リソースの非同期ソース | — |
 

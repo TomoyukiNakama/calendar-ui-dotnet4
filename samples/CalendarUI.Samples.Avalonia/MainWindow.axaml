@@ -14,7 +14,7 @@
     </StackPanel>
     <!-- Options can be set as XAML attributes (docs/spec/09-designer.md §3); the rest are set in code. -->
     <cal:EventCalendar x:Name="Calendar"
-                       HeaderToolbar="prev,next today | title | dayGridMonth,timeGridWeek,timeGridDay,listWeek resourceTimeGridDay"
+                       HeaderToolbar="prev,next today | title | dayGridMonth,timeGridWeek,timeGridDay,listWeek timelineWeek resourceTimeGridDay"
                        NowIndicator="True" />
   </DockPanel>
 </Window>

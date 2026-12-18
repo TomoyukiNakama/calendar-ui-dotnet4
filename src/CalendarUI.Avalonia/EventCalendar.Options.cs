@@ -19,6 +19,9 @@ public partial class EventCalendar
     public static readonly StyledProperty<double> SlotHeightProperty =
         AvaloniaProperty.Register<EventCalendar, double>(nameof(SlotHeight), CalendarOptionKeys.SlotHeight.DefaultValue);
 
+    public static readonly StyledProperty<double> SlotWidthProperty =
+        AvaloniaProperty.Register<EventCalendar, double>(nameof(SlotWidth), CalendarOptionKeys.SlotWidth.DefaultValue);
+
     public static readonly StyledProperty<TimeSpan> SlotMinTimeProperty =
         AvaloniaProperty.Register<EventCalendar, TimeSpan>(nameof(SlotMinTime), ToTimeSpan(CalendarOptionKeys.SlotMinTime.DefaultValue));
 
@@ -83,6 +86,10 @@ public partial class EventCalendar
     public bool AllDaySlot { get => GetValue(AllDaySlotProperty); set => SetValue(AllDaySlotProperty, value); }
     public TimeSpan SlotDuration { get => GetValue(SlotDurationProperty); set => SetValue(SlotDurationProperty, value); }
     public double SlotHeight { get => GetValue(SlotHeightProperty); set => SetValue(SlotHeightProperty, value); }
+
+    /// <summary>The width of a time slot in the timeline views, in pixels at 96 DPI (option slotWidth).</summary>
+    public double SlotWidth { get => GetValue(SlotWidthProperty); set => SetValue(SlotWidthProperty, value); }
+
     public TimeSpan SlotMinTime { get => GetValue(SlotMinTimeProperty); set => SetValue(SlotMinTimeProperty, value); }
     public TimeSpan SlotMaxTime { get => GetValue(SlotMaxTimeProperty); set => SetValue(SlotMaxTimeProperty, value); }
     public TimeSpan ScrollTime { get => GetValue(ScrollTimeProperty); set => SetValue(ScrollTimeProperty, value); }
@@ -131,6 +138,7 @@ public partial class EventCalendar
         Option(AllDaySlotProperty, CalendarOptionKeys.AllDaySlot);
         Time(SlotDurationProperty, CalendarOptionKeys.SlotDuration);
         Option(SlotHeightProperty, CalendarOptionKeys.SlotHeight);
+        Option(SlotWidthProperty, CalendarOptionKeys.SlotWidth);
         Time(SlotMinTimeProperty, CalendarOptionKeys.SlotMinTime);
         Time(SlotMaxTimeProperty, CalendarOptionKeys.SlotMaxTime);
         Time(ScrollTimeProperty, CalendarOptionKeys.ScrollTime);

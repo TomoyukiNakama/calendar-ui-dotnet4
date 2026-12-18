@@ -78,6 +78,8 @@ internal static class DemoInteraction
         engine.SetOption(CalendarUI.CalendarOptionKeys.ButtonText, new Dictionary<string, string>
         {
             [CalendarUI.BuiltInViews.ResourceTimeGridDay] = "Rooms",
+            [CalendarUI.BuiltInViews.TimelineWeek] = "Timeline",
+            [CalendarUI.BuiltInViews.ListWeek] = "List",
         });
     }
 

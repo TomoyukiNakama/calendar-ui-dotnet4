@@ -249,6 +249,65 @@ namespace CalendarUI.Wpf.Tests
         });
 
         [Fact]
+        public void TimelineScrollsToScrollTimeAndDragsAlongTheTime() => Wpf.Run(() =>
+        {
+            EventChangeEventArgs? drop = null;
+            var (window, calendar) = Show(c =>
+            {
+                c.View = BuiltInViews.TimelineDay;
+                c.Editable = true;
+                c.Events = new[]
+                {
+                    new EventInput { Id = "a", Title = "A", Start = new DateTime(2026, 12, 10, 9, 0, 0), End = new DateTime(2026, 12, 10, 10, 0, 0) },
+                };
+            });
+            calendar.EventDrop += (_, e) => drop = e;
+            Wpf.DoEvents();
+            var view = View<TimelineView>(calendar);
+            Assert.Equal(48 * 32, view.Layout!.GridWidth);
+            Assert.Equal(12 * 32, view.ScrollOffset.X);   // scrollTime 6:00
+            var box = view.Layout.Events.Single();
+            var from = new Point(box.Bounds.X + 5, box.Bounds.Y + 5);
+            var to = new Point(from.X + 2 * 32, from.Y);
+
+            Assert.True(view.Body.PointerDown(from));
+            view.Body.PointerMove(new Point(from.X + 10, from.Y));
+            view.Body.PointerMove(to);
+            view.Body.PointerUp(to);
+            Wpf.DoEvents();
+
+            Assert.Equal(new DateTime(2026, 12, 10, 10, 0, 0), drop?.Event.Start);
+            Assert.Equal(20 * 32, view.Layout!.Events.Single().Bounds.X);
+            window.Close();
+        });
+
+        [Fact]
+        public void ResourceTimelineCollapsesNestedResources() => Wpf.Run(() =>
+        {
+            var (window, calendar) = Show(c =>
+            {
+                c.View = BuiltInViews.ResourceTimelineWeek;
+                c.CalendarResources = new[]
+                {
+                    new ResourceInput
+                    {
+                        Id = "b", Title = "Building",
+                        Children = new[] { new ResourceInput { Id = "r1", Title = "Room 1" }, new ResourceInput { Id = "r2", Title = "Room 2" } },
+                    },
+                };
+            });
+            var view = View<TimelineView>(calendar);
+            Assert.Equal(new[] { "Building", "Room 1", "Room 2" }, view.Layout!.Rows.Select(r => r.Label));
+            var expander = view.Layout.Rows[0].ExpanderBounds!.Value;
+
+            Assert.True(view.Sidebar.Click(new Point(expander.X + expander.Width / 2, expander.Y + expander.Height / 2)));
+            Wpf.DoEvents();
+
+            Assert.Equal(new[] { "Building" }, view.Layout!.Rows.Select(r => r.Label));
+            window.Close();
+        });
+
+        [Fact]
         public void DragAnEventInTheTimeGrid() => Wpf.Run(() =>
         {
             EventChangeEventArgs? drop = null;

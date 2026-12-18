@@ -89,6 +89,16 @@ public sealed class DateFormat
     /// <summary>{weekday: 'long'}: "Thursday", "木曜日".</summary>
     public static DateFormat WeekdayLong { get; } = new((d, c) => c.DateTimeFormat.GetDayName(d.DayOfWeek));
 
+    /// <summary>{month: 'long'}: "December", "12月" (the default monthHeaderFormat of timelines).</summary>
+    public static DateFormat MonthLong { get; } = new((d, c) => IsJa(c) ? d.ToString("M'月'", c) : c.DateTimeFormat.GetMonthName(d.Month));
+
+    /// <summary>{weekday: 'short', day: 'numeric'}: "10 Thu", "10日(木)" (the day headers of timelineMonth / timelineYear).</summary>
+    public static DateFormat WeekdayShortDay { get; } = new((d, c) =>
+    {
+        var weekday = c.DateTimeFormat.GetAbbreviatedDayName(d.DayOfWeek);
+        return IsJa(c) ? d.ToString("d'日'", c) + $"({weekday})" : $"{d.Day.ToString(c)} {weekday}";
+    });
+
     /// <summary>{day: 'numeric'}: "10", "10日".</summary>
     public static DateFormat DayNumber { get; } = new((d, c) => d.ToString(IsJa(c) ? "d'日'" : "%d", c));
 

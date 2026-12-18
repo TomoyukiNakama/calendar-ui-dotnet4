@@ -206,16 +206,19 @@ internal abstract class InteractiveSurface : FrameworkElement
         {
             return;
         }
-        var inViewport = _lastPoint.Y - scroll.VerticalOffset;
-        var delta = InteractionActions.ScrollNearEdges(inViewport, 0, scroll.ViewportHeight);
-        if (delta == 0) return;
-        var max = Math.Max(0, scroll.ExtentHeight - scroll.ViewportHeight);
-        var target = Math.Max(0, Math.Min(max, scroll.VerticalOffset + delta));
-        var moved = target - scroll.VerticalOffset;
-        if (moved == 0) return;
-        scroll.ScrollToVerticalOffset(target);
+        // Both directions: timelines also scroll horizontally
+        var dy = InteractionActions.ScrollNearEdges(_lastPoint.Y - scroll.VerticalOffset, 0, scroll.ViewportHeight);
+        var dx = InteractionActions.ScrollNearEdges(_lastPoint.X - scroll.HorizontalOffset, 0, scroll.ViewportWidth);
+        if (dx == 0 && dy == 0) return;
+        var targetY = Math.Max(0, Math.Min(Math.Max(0, scroll.ExtentHeight - scroll.ViewportHeight), scroll.VerticalOffset + dy));
+        var targetX = Math.Max(0, Math.Min(Math.Max(0, scroll.ExtentWidth - scroll.ViewportWidth), scroll.HorizontalOffset + dx));
+        var movedY = targetY - scroll.VerticalOffset;
+        var movedX = targetX - scroll.HorizontalOffset;
+        if (movedX == 0 && movedY == 0) return;
+        scroll.ScrollToVerticalOffset(targetY);
+        scroll.ScrollToHorizontalOffset(targetX);
         // The pointer stays where it is on the screen, so it moved on the content
-        _lastPoint = new Point(_lastPoint.X, _lastPoint.Y + moved);
+        _lastPoint = new Point(_lastPoint.X + movedX, _lastPoint.Y + movedY);
         ia.PointerMove(new PointerPoint(_lastPoint.X, _lastPoint.Y), HitAt(_lastPoint, true));
     }
 

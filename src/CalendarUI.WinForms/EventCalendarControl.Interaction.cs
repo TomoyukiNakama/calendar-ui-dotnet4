@@ -16,6 +16,7 @@ public partial class EventCalendarControl
         TimeGridBody,
         AllDayRow,
         ListBody,
+        TimelineBody,
     }
 
     private readonly Timer _dragScrollTimer = new() { Interval = 16 };
@@ -33,6 +34,7 @@ public partial class EventCalendarControl
             if (DayGridLayout != null && _viewIsDayGrid) return Surface.DayGridBody;
             if (TimeGridLayout != null && _viewIsTimeGrid) return Surface.TimeGridBody;
             if (ListLayout != null) return Surface.ListBody;
+            if (TimelineLayout != null && Engine.ViewDefinition.Family == ViewFamily.Timeline) return Surface.TimelineBody;
         }
         if (TimeGridLayout is { HasAllDay: true } t && _viewIsTimeGrid && _timeFixedBounds.Contains(p) &&
             p.Y - _timeFixedBounds.Y >= t.AllDayBounds.Y)
@@ -50,6 +52,7 @@ public partial class EventCalendarControl
     private PointF ToLayout(Surface surface, Point p) => surface switch
     {
         Surface.AllDayRow => new PointF(p.X - _timeFixedBounds.X, p.Y - _timeFixedBounds.Y),
+        Surface.TimelineBody => new PointF(p.X - _bodyViewport.X + ScrollX, p.Y - _bodyViewport.Y + ScrollY),
         _ => new PointF(p.X - _bodyViewport.X, p.Y - _bodyViewport.Y + ScrollY),
     };
 
@@ -63,6 +66,8 @@ public partial class EventCalendarControl
                 return (b.Event, b.Bounds, b.Start == b.End);
             case Surface.AllDayRow when TimeGridLayout?.AllDayEventAt(p.X, p.Y) is { } b:
                 return (b.Event, b.Bounds, b.Start == b.End);
+            case Surface.TimelineBody when TimelineLayout?.EventAt(p.X, p.Y) is { } b:
+                return (b.Event, b.Bounds, b.Start == b.End);
             case Surface.ListBody when ListLayout?.EventAt(p.X, p.Y) is { } row:
                 return (row.Event, row.Bounds, false);
             default:
@@ -75,6 +80,7 @@ public partial class EventCalendarControl
         Surface.DayGridBody => DayGridLayout?.HitAt(p.X, p.Y, clamp),
         Surface.TimeGridBody => TimeGridLayout?.HitAt(p.X, p.Y, clamp),
         Surface.AllDayRow => TimeGridLayout?.AllDayHitAt(p.X, clamp),
+        Surface.TimelineBody => TimelineLayout?.HitAt(p.X, p.Y, clamp),
         _ => null,
     };
 
@@ -186,17 +192,29 @@ public partial class EventCalendarControl
     private void DragScrollTick(object? sender, EventArgs e)
     {
         var ia = Interaction;
-        if (_pressedSurface == Surface.None || !ia.IsInteracting || !_scrollBar.Visible ||
+        if (_pressedSurface == Surface.None || !ia.IsInteracting || !(_scrollBar.Visible || _hScrollBar.Visible) ||
             !Engine.GetOption(CalendarOptionKeys.DragScroll))
         {
             return;
         }
-        var delta = (int)InteractionActions.ScrollNearEdges(_lastMouse.Y, _bodyViewport.Top, _bodyViewport.Bottom);
-        if (delta == 0) return;
-        var max = Math.Max(0, _scrollBar.Maximum - _scrollBar.LargeChange + 1);
-        var value = Math.Max(0, Math.Min(max, _scrollBar.Value + delta));
-        if (value == _scrollBar.Value) return;
-        _scrollBar.Value = value;
+        var moved = false;
+        if (_scrollBar.Visible)
+        {
+            var delta = (int)InteractionActions.ScrollNearEdges(_lastMouse.Y, _bodyViewport.Top, _bodyViewport.Bottom);
+            var max = Math.Max(0, _scrollBar.Maximum - _scrollBar.LargeChange + 1);
+            var value = Math.Max(0, Math.Min(max, _scrollBar.Value + delta));
+            moved |= value != _scrollBar.Value;
+            _scrollBar.Value = value;
+        }
+        if (_hScrollBar.Visible && _pressedSurface == Surface.TimelineBody)
+        {
+            // Timelines also scroll along the time
+            var delta = (int)InteractionActions.ScrollNearEdges(_lastMouse.X, _bodyViewport.Left, _bodyViewport.Right);
+            var value = Math.Max(0, Math.Min(MaxScrollX, _hScrollBar.Value + delta));
+            moved |= value != _hScrollBar.Value;
+            _hScrollBar.Value = value;
+        }
+        if (!moved) return;
         var p = ToLayout(_pressedSurface, _lastMouse);
         ia.PointerMove(new PointerPoint(p.X, p.Y), HitAtSurface(_pressedSurface, p, true));
         Invalidate();

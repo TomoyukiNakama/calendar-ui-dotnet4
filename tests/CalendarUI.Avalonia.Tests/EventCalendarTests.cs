@@ -274,6 +274,76 @@ namespace CalendarUI.Avalonia.Tests
         });
 
         [Fact]
+        public void TimelineScrollsToScrollTimeAndDragsAlongTheTime() => Headless.Run(() =>
+        {
+            EventChangeEventArgs? drop = null;
+            var (window, calendar) = Show(c =>
+            {
+                c.View = BuiltInViews.TimelineDay;
+                c.Engine.SetOption(CalendarOptionKeys.Editable, true);
+                c.Events = new[]
+                {
+                    new EventInput { Id = "a", Title = "A", Start = new DateTime(2026, 12, 10, 9, 0, 0), End = new DateTime(2026, 12, 10, 10, 0, 0) },
+                };
+            });
+            calendar.EventDrop += (_, e) => drop = e;
+            Dispatcher();
+            var view = calendar.GetVisualDescendants().OfType<TimelineView>().Single();
+            var layout = view.Layout!;
+            Assert.Equal(48 * 32, layout.GridWidth);
+            Assert.Equal(12 * 32, view.ScrollOffset.X);   // scrollTime 6:00
+            var body = (Visual)view.GetVisualDescendants().OfType<ScrollViewer>().Single().Content!;
+            var box = layout.Events.Single();
+            var from = new Point(box.Bounds.X + 5, box.Bounds.Y + 5);
+            var to = new Point(from.X + 2 * 32, from.Y);   // one hour later
+            Point W(Point p) => body.TranslatePoint(p, window)!.Value;
+
+            window.MouseDown(W(from), MouseButton.Left);
+            window.MouseMove(W(new Point(from.X + 10, from.Y)));
+            window.MouseMove(W(to));
+            window.MouseUp(W(to), MouseButton.Left);
+            Dispatcher();
+
+            Assert.Equal(new DateTime(2026, 12, 10, 10, 0, 0), drop?.Event.Start);
+            Assert.Equal(20 * 32, view.Layout!.Events.Single().Bounds.X);
+            window.Close();
+        });
+
+        [Fact]
+        public void ResourceTimelineCollapsesNestedResources() => Headless.Run(() =>
+        {
+            ResourceExpandEventArgs? expand = null;
+            var (window, calendar) = Show(c =>
+            {
+                c.View = BuiltInViews.ResourceTimelineWeek;
+                c.CalendarResources = new[]
+                {
+                    new ResourceInput
+                    {
+                        Id = "b", Title = "Building",
+                        Children = new[] { new ResourceInput { Id = "r1", Title = "Room 1" }, new ResourceInput { Id = "r2", Title = "Room 2" } },
+                    },
+                };
+            });
+            calendar.Engine.ResourceExpandChanged += (_, e) => expand = e;
+            Dispatcher();
+            var view = calendar.GetVisualDescendants().OfType<TimelineView>().Single();
+            Assert.Equal(new[] { "Building", "Room 1", "Room 2" }, view.Layout!.Rows.Select(r => r.Label));
+            Assert.True(view.Layout.SidebarWidth > 0);
+            var expander = view.Layout.Rows[0].ExpanderBounds!.Value;
+            var sidebar = view.GetVisualDescendants().OfType<Control>().Single(c => c.GetType().Name == "TimelineSidebar");
+            var p = sidebar.TranslatePoint(new Point(expander.X + expander.Width / 2, expander.Y + expander.Height / 2), window)!.Value;
+
+            window.MouseDown(p, MouseButton.Left);
+            window.MouseUp(p, MouseButton.Left);
+            Dispatcher();
+
+            Assert.False(expand?.Expanded);
+            Assert.Equal(new[] { "Building" }, view.Layout!.Rows.Select(r => r.Label));
+            window.Close();
+        });
+
+        [Fact]
         public void SelectAndClickDaysInTheMonth() => Headless.Run(() =>
         {
             SelectEventArgs? select = null;
