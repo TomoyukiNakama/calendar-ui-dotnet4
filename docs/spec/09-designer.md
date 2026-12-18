@@ -55,6 +55,11 @@ view ボタンを横取りする。`ClickToolbarItem(name)` も同じ経路を�
 - `Themes/Generic.axaml` に `Design.PreviewWith` を置き、スタイル ファイル単体でもプレビューにカレンダーが出る。
 - プレビューアは対話操作をしないので、WinForms のようなデザイン時のボタン操作はない。
 
+## 3.1 WPF
+
+- §2.1 と同じオプションを依存関係プロパティとして持ち、`[Category]` で同じカテゴリに分ける。XAML の文字列形式は Avalonia と同じ。
+  Visual Studio の XAML デザイナー / プロパティ ウィンドウで設定できる（10 章 §4）。
+
 ## 4. テスト
 
 - Core: `DesignConverterTests`（文字列形式の往復、コンバーター、`InstanceDescriptor`）。
@@ -63,5 +68,6 @@ view ボタンを横取りする。`ClickToolbarItem(name)` も同じ経路を�
   - 動詞とスマートタグ。
   - 既定値をコードに書かないこと。
   - `CodeDomComponentSerializationService` でコードに書いて読み戻すと値が同じになること。
+- WPF: `XamlTests`。`XamlReader.Parse` で属性を読み、エンジンに届くことと既定値を確かめる。
 - Avalonia: `DesignerTests`。テスト プロジェクト内の `DesignerXamlView.axaml` に属性でオプションを書き、エンジンに
   届くことを確かめる。styled property の既定値も確かめる。

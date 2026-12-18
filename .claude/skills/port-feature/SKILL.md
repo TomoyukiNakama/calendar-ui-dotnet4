@@ -1,6 +1,6 @@
 ---
 name: port-feature
-description: Step-by-step workflow for porting one option, view or interaction from the Svelte reference (refs/calendar) into this .NET Framework 4.8 calendar - Core logic with tests first, then the Avalonia and WinForms layers, then updating the spec tables. Use whenever implementing a feature listed in docs/spec/02-api.md or a roadmap phase.
+description: Step-by-step workflow for porting one option, view or interaction from the Svelte reference (refs/calendar) into this .NET Framework 4.8 calendar - Core logic with tests first, then the Avalonia, WinForms and WPF layers, then updating the spec tables. Use whenever implementing a feature listed in docs/spec/02-api.md or a roadmap phase.
 ---
 
 # 機能移植ワークフロー
@@ -31,12 +31,17 @@ description: Step-by-step workflow for porting one option, view or interaction f
 - レイアウトパスの RenderItem → Paint → ヒットテストの順で反映。DIP→px は `DeviceDpi/96f`。
 - Content 系は描画イベント or 文字列 Func（`docs/spec/06-winforms.md` §3）。
 
-## 5. 仕上げ
-- 両サンプルアプリに確認用の設定/画面を追加。
+## 5. WPF（`src/CalendarUI.Wpf`）
+- `EventCalendar` に依存関係プロパティ（`[Category(...)]`）を追加し `Engine` へ委譲。描画が変わるなら Avalonia 版と同じ箇所の
+  `OnRender` を直す（構成は Avalonia 版に合わせてある、`docs/spec/10-wpf.md`）。
+- `CalendarUI.Wpf.Tests` にテストを追加（`Wpf.Run`、ポインタは `PointerDown/Move/Up` を直接呼ぶ）。
+
+## 6. 仕上げ
+- 3 つのサンプルアプリに確認用の設定/画面を追加。
 - `/build-test` でビルドと全テストを通す。
 - `docs/spec/02-api.md` §6 の「済」列にチェック、新たな決定は `docs/spec/README.md` の決定事項ログへ。
-- 報告には: 参照ファイル:行、追加した API、テスト結果、両 UI で手動確認した/していない事項を明記する。
+- 報告には: 参照ファイル:行、追加した API、テスト結果、各 UI で手動確認した/していない事項を明記する。
 
 ## 禁止事項
 - `refs/` を編集しない。
-- Avalonia 12 系や net8.0 専用 API を使わない。Core から Avalonia/WinForms/System.Drawing を参照しない。
+- Avalonia 12 系や net8.0 専用 API を使わない。Core から Avalonia/WinForms/WPF/System.Drawing を参照しない。

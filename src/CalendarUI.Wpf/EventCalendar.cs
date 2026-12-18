@@ -1,0 +1,314 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Collections.Specialized;
+using System.ComponentModel;
+using System.Globalization;
+using System.Linq;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using CalendarUI.Wpf.Views;
+using ListView = CalendarUI.Wpf.Views.ListView;
+
+namespace CalendarUI.Wpf;
+
+/// <summary>
+/// The calendar control for WPF. The options are in <see cref="Engine"/>; the most used ones are also dependency
+/// properties here (settable in XAML and the designer). The default style is in Themes/Generic.xaml of this assembly.
+/// </summary>
+[TemplatePart(Name = "PART_Toolbar", Type = typeof(CalendarToolbar))]
+[TemplatePart(Name = "PART_ViewHost", Type = typeof(ContentPresenter))]
+[DefaultEvent(nameof(DatesSet))]
+public partial class EventCalendar : Control
+{
+    private const string CalendarCategory = "Calendar";
+
+    public static readonly DependencyProperty EventsProperty = DependencyProperty.Register(
+        nameof(Events), typeof(IEnumerable<EventInput>), typeof(EventCalendar), new PropertyMetadata(null, OnOptionPropertyChanged));
+
+    public static readonly DependencyProperty ViewProperty = DependencyProperty.Register(
+        nameof(View), typeof(string), typeof(EventCalendar),
+        new FrameworkPropertyMetadata(CalendarOptionKeys.View.DefaultValue, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnOptionPropertyChanged));
+
+    public static readonly DependencyProperty FirstDayProperty = DependencyProperty.Register(
+        nameof(FirstDay), typeof(DayOfWeek), typeof(EventCalendar), new PropertyMetadata(CalendarOptionKeys.FirstDay.DefaultValue, OnOptionPropertyChanged));
+
+    public static readonly DependencyProperty DayMaxEventsProperty = DependencyProperty.Register(
+        nameof(DayMaxEvents), typeof(bool), typeof(EventCalendar), new PropertyMetadata(false, OnOptionPropertyChanged));
+
+    public static readonly DependencyProperty WeekNumbersProperty = DependencyProperty.Register(
+        nameof(WeekNumbers), typeof(bool), typeof(EventCalendar), new PropertyMetadata(false, OnOptionPropertyChanged));
+
+    public static readonly DependencyProperty CultureProperty = DependencyProperty.Register(
+        nameof(Culture), typeof(CultureInfo), typeof(EventCalendar), new PropertyMetadata(null, OnOptionPropertyChanged));
+
+    public static readonly DependencyProperty HeaderToolbarProperty = DependencyProperty.Register(
+        nameof(HeaderToolbar), typeof(HeaderToolbar), typeof(EventCalendar), new PropertyMetadata(HeaderToolbar.Default, OnOptionPropertyChanged));
+
+    public static readonly DependencyProperty CalendarThemeProperty = DependencyProperty.Register(
+        nameof(CalendarTheme), typeof(CalendarTheme), typeof(EventCalendar), new PropertyMetadata(CalendarTheme.Light, OnOptionPropertyChanged));
+
+    private CalendarToolbar? _toolbar;
+    private ContentPresenter? _viewHost;
+    private DayGridView? _dayGridView;
+    private TimeGridView? _timeGridView;
+    private ListView? _listView;
+    private INotifyCollectionChanged? _observedEvents;
+    private bool _syncingFromEngine;
+
+    static EventCalendar()
+    {
+        DefaultStyleKeyProperty.OverrideMetadata(typeof(EventCalendar), new FrameworkPropertyMetadata(typeof(EventCalendar)));
+    }
+
+    public EventCalendar()
+        : this(new CalendarEngine())
+    {
+    }
+
+    /// <summary>Create the control around an existing engine (e.g. one with a test clock).</summary>
+    public EventCalendar(CalendarEngine engine)
+    {
+        Engine = engine ?? throw new ArgumentNullException(nameof(engine));
+        ApplyThemeResources();
+        Engine.StateChanged += (_, _) => OnEngineStateChanged();
+        Engine.DatesSet += (_, e) => DatesSet?.Invoke(this, e);
+        Engine.DateClick += (_, e) => DateClick?.Invoke(this, e);
+        Engine.EventClick += (_, e) => EventClick?.Invoke(this, e);
+        Engine.EventDrop += (_, e) => EventDrop?.Invoke(this, e);
+        Engine.EventResize += (_, e) => EventResize?.Invoke(this, e);
+        Engine.Select += (_, e) => Select?.Invoke(this, e);
+        Loaded += (_, _) => Engine.Initialize();
+        SyncFromEngine();
+    }
+
+    /// <summary>The engine with all options, events and navigation.</summary>
+    [Browsable(false)]
+    public CalendarEngine Engine { get; }
+
+    [Browsable(false)]
+    public CalendarOptions Options => Engine.Options;
+
+    /// <summary>Raised when the visible range changes (reference datesSet).</summary>
+    public event EventHandler<DatesSetEventArgs>? DatesSet;
+
+    /// <summary>A day or time was clicked (reference dateClick). The other notifications are on <see cref="Engine"/>.</summary>
+    public event EventHandler<DateClickEventArgs>? DateClick;
+
+    /// <summary>
+    /// Raised before an event is drawn; draw it yourself and set <see cref="EventDrawingEventArgs.Handled"/> to replace
+    /// the built-in drawing (custom drawing). Call <see cref="Redraw"/> after changing what it draws.
+    /// </summary>
+    public event EventHandler<EventDrawingEventArgs>? CustomDrawEvent;
+
+    /// <summary>An event was clicked (eventClick).</summary>
+    public event EventHandler<CalendarEventEventArgs>? EventClick;
+
+    /// <summary>An event was dragged to a new place (eventDrop).</summary>
+    public event EventHandler<EventChangeEventArgs>? EventDrop;
+
+    /// <summary>An event was resized (eventResize).</summary>
+    public event EventHandler<EventChangeEventArgs>? EventResize;
+
+    /// <summary>A range of days or times was selected (select).</summary>
+    public event EventHandler<SelectEventArgs>? Select;
+
+    /// <summary>The events (option events). An <see cref="INotifyCollectionChanged"/> collection is followed.</summary>
+    [Category(CalendarCategory)]
+    public IEnumerable<EventInput>? Events { get => (IEnumerable<EventInput>?)GetValue(EventsProperty); set => SetValue(EventsProperty, value); }
+
+    /// <summary>The view shown (option view); a view button changes it too.</summary>
+    [Category(CalendarCategory), TypeConverter(typeof(ViewNameConverter))]
+    public string View { get => (string)GetValue(ViewProperty); set => SetValue(ViewProperty, value); }
+
+    [Category(CalendarCategory)]
+    public DayOfWeek FirstDay { get => (DayOfWeek)GetValue(FirstDayProperty); set => SetValue(FirstDayProperty, value); }
+
+    [Category(CalendarCategory)]
+    public bool DayMaxEvents { get => (bool)GetValue(DayMaxEventsProperty); set => SetValue(DayMaxEventsProperty, value); }
+
+    [Category(CalendarCategory)]
+    public bool WeekNumbers { get => (bool)GetValue(WeekNumbersProperty); set => SetValue(WeekNumbersProperty, value); }
+
+    /// <summary>The culture of texts and formats; null means the current culture.</summary>
+    [Category(CalendarCategory)]
+    public CultureInfo? Culture { get => (CultureInfo?)GetValue(CultureProperty); set => SetValue(CultureProperty, value); }
+
+    /// <summary>The toolbar items; in XAML "start | center | end".</summary>
+    [Category(CalendarCategory)]
+    public HeaderToolbar HeaderToolbar { get => (HeaderToolbar)GetValue(HeaderToolbarProperty); set => SetValue(HeaderToolbarProperty, value); }
+
+    /// <summary>The colors; in XAML "Light" or "Dark".</summary>
+    [Category(CalendarCategory)]
+    public CalendarTheme CalendarTheme { get => (CalendarTheme)GetValue(CalendarThemeProperty); set => SetValue(CalendarThemeProperty, value); }
+
+    // --- methods (docs/spec/02-api.md §4)
+
+    public void Next() => Engine.Next();
+    public void Prev() => Engine.Prev();
+    public void GotoDate(DateTime? date = null) => Engine.GotoDate(date);
+    public void GotoToday() => Engine.GotoToday();
+    public CalendarEvent? AddEvent(EventInput input) => Engine.AddEvent(input);
+    public CalendarEvent? UpdateEvent(EventInput input) => Engine.UpdateEvent(input);
+    public CalendarEvent? GetEventById(string id) => Engine.GetEventById(id);
+    public IReadOnlyList<CalendarEvent> GetEvents() => Engine.GetEvents();
+    public void RemoveEventById(string id) => Engine.RemoveEventById(id);
+
+    /// <summary>The day whose "+N more" popup is open.</summary>
+    [Browsable(false)]
+    public DateTime? PopupDate => _dayGridView?.PopupDate;
+
+    /// <summary>The view element shown: a DayGridView, TimeGridView or ListView.</summary>
+    [Browsable(false)]
+    public FrameworkElement? CurrentView => _viewHost?.Content as FrameworkElement;
+
+    /// <summary>Open the "+N more" popup of a day (as clicking its link does); ignored when the day is not shown.</summary>
+    public void OpenPopup(DateTime date)
+    {
+        UpdateLayout();
+        var cell = _dayGridView?.Layout?.Cells.FirstOrDefault(c => c.Date == date.Date);
+        if (cell != null) _dayGridView!.OpenPopup(cell);
+    }
+
+    public void ClosePopup() => _dayGridView?.ClosePopup();
+
+    /// <summary>Click a toolbar item by name (for tests and keyboard shortcuts of the host); false when it is not shown or disabled.</summary>
+    public bool ClickToolbarItem(string name)
+    {
+        var item = Engine.Toolbar.Sections.SelectMany(s => s).SelectMany(g => g.Items).FirstOrDefault(i => i.Name == name);
+        if (item == null || !item.IsEnabled || item.Kind == ToolbarItemKind.Title) return false;
+        Engine.InvokeToolbarItem(item);
+        return true;
+    }
+
+    /// <summary>Draw the views again (e.g. after changing what a <see cref="CustomDrawEvent"/> handler draws).</summary>
+    public void Redraw()
+    {
+        _dayGridView?.Refresh();
+        _timeGridView?.Refresh();
+        _listView?.Refresh();
+    }
+
+    public override void OnApplyTemplate()
+    {
+        base.OnApplyTemplate();
+        _toolbar = GetTemplateChild("PART_Toolbar") as CalendarToolbar;
+        _viewHost = GetTemplateChild("PART_ViewHost") as ContentPresenter;
+        if (_toolbar != null) _toolbar.Engine = Engine;
+        UpdateView();
+    }
+
+    private bool RaiseDrawEvent(EventDrawingEventArgs e)
+    {
+        if (CustomDrawEvent == null) return false;
+        CustomDrawEvent(this, e);
+        return e.Handled;
+    }
+
+    private static void OnOptionPropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
+        ((EventCalendar)d).OnOptionPropertyChanged(e);
+
+    private void OnOptionPropertyChanged(DependencyPropertyChangedEventArgs e)
+    {
+        if (_syncingFromEngine) return;
+        var p = e.Property;
+        if (p == EventsProperty) SetEvents((IEnumerable<EventInput>?)e.NewValue);
+        else if (p == ViewProperty) Engine.SetOption(CalendarOptionKeys.View, View);
+        else if (p == FirstDayProperty) Engine.SetOption(CalendarOptionKeys.FirstDay, FirstDay);
+        else if (p == DayMaxEventsProperty) Engine.SetOption(CalendarOptionKeys.DayMaxEvents, DayMaxEvents);
+        else if (p == WeekNumbersProperty) Engine.SetOption(CalendarOptionKeys.WeekNumbers, WeekNumbers);
+        else if (p == CultureProperty) Engine.SetOption(CalendarOptionKeys.Culture, Culture);
+        else if (p == HeaderToolbarProperty) Engine.SetOption(CalendarOptionKeys.HeaderToolbar, HeaderToolbar ?? HeaderToolbar.None);
+        else if (p == CalendarThemeProperty)
+        {
+            if (e.NewValue == null)
+            {
+                SetCurrentValue(CalendarThemeProperty, CalendarTheme.Light);
+                return;
+            }
+            ApplyThemeResources();
+            _dayGridView?.SetTheme(CalendarTheme);
+            _timeGridView?.SetTheme(CalendarTheme);
+            _listView?.SetTheme(CalendarTheme);
+        }
+        else if (OptionSetters.TryGetValue(p, out var setOption)) setOption(this);
+    }
+
+    /// <summary>
+    /// The theme colors as brushes in the control's resources (EcBackgroundBrush, EcTextBrush, EcBorderBrush, EcButton…Brush),
+    /// used by the toolbar and frame styles of Generic.xaml; app styles can use them too.
+    /// </summary>
+    private void ApplyThemeResources()
+    {
+        var theme = CalendarTheme;
+        void Set(string key, string color)
+        {
+            if (CalendarDrawing.ParseColor(color) is { } c) Resources[key] = CalendarDrawing.Freeze(new SolidColorBrush(c));
+        }
+        Set("EcBackgroundBrush", theme.Background);
+        Set("EcTextBrush", theme.Text);
+        Set("EcBorderBrush", theme.Border);
+        Set("EcButtonBackgroundBrush", theme.ButtonBackground);
+        Set("EcButtonBorderBrush", theme.ButtonBorder);
+        Set("EcButtonActiveBackgroundBrush", theme.ButtonActiveBackground);
+        Set("EcButtonActiveBorderBrush", theme.ButtonActiveBorder);
+    }
+
+    private void SetEvents(IEnumerable<EventInput>? events)
+    {
+        if (_observedEvents != null) _observedEvents.CollectionChanged -= OnEventsCollectionChanged;
+        _observedEvents = events as INotifyCollectionChanged;
+        if (_observedEvents != null) _observedEvents.CollectionChanged += OnEventsCollectionChanged;
+        Engine.SetOption(CalendarOptionKeys.Events, events?.ToArray() ?? Array.Empty<EventInput>());
+    }
+
+    private void OnEventsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) =>
+        Engine.SetOption(CalendarOptionKeys.Events, ((IEnumerable)sender!).Cast<EventInput>().ToArray());
+
+    private void OnEngineStateChanged()
+    {
+        SyncFromEngine();
+        UpdateView();
+    }
+
+    /// <summary>Reflect options changed by the engine itself (e.g. the view buttons) in the properties.</summary>
+    private void SyncFromEngine()
+    {
+        _syncingFromEngine = true;
+        try
+        {
+            SetCurrentValue(ViewProperty, Engine.Options.View);
+        }
+        finally
+        {
+            _syncingFromEngine = false;
+        }
+    }
+
+    private void UpdateView()
+    {
+        _toolbar?.Refresh();
+        if (_viewHost == null) return;
+        FrameworkElement view;
+        switch (Engine.ViewDefinition.Family)
+        {
+            case ViewFamily.DayGrid:
+                _dayGridView ??= new DayGridView(Engine, CalendarTheme) { CustomDraw = RaiseDrawEvent };
+                _dayGridView.Refresh();
+                view = _dayGridView;
+                break;
+            case ViewFamily.TimeGrid:
+                _timeGridView ??= new TimeGridView(Engine, CalendarTheme) { CustomDraw = RaiseDrawEvent };
+                _timeGridView.Refresh();
+                view = _timeGridView;
+                break;
+            default:
+                _listView ??= new ListView(Engine, CalendarTheme) { CustomDraw = RaiseDrawEvent };
+                _listView.Refresh();
+                view = _listView;
+                break;
+        }
+        if (!ReferenceEquals(_viewHost.Content, view)) _viewHost.Content = view;
+    }
+}

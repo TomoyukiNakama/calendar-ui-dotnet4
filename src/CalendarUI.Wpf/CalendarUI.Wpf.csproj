@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>CalendarUI.Wpf</RootNamespace>
+    <Description>WPF calendar control (self-drawn views, default style in Themes/Generic.xaml).</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\CalendarUI.Core\CalendarUI.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="CalendarUI.Wpf.Tests" />
+  </ItemGroup>
+</Project>

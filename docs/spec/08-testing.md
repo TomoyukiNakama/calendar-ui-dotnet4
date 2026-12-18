@@ -7,7 +7,8 @@
 | Core 単体 | `CalendarUI.Core.Tests` | 日付計算、Duration 解析、イベント正規化、オプション解決、範囲・ナビゲーション、配置アルゴリズム、操作状態機械 |
 | Avalonia | `CalendarUI.Avalonia.Tests`（Avalonia.Headless） | ビュー生成、プロパティ→Engine 反映、要素 Bounds、ポインタ操作シミュレーション |
 | WinForms | `CalendarUI.WinForms.Tests` | RenderItem 矩形、ヒットテスト、DPI スケール、`DrawToBitmap` が例外なく完走 |
-| 手動受け入れ | samples 2 種 | 下記チェックリスト |
+| WPF | `CalendarUI.Wpf.Tests`（STA スレッド・画面外ウィンドウ） | ビュー生成、プロパティ→Engine 反映、ツールバー、ポインタ操作、`RenderTargetBitmap` での描画、XAML 属性（10 章 §5） |
+| 手動受け入れ | samples 3 種 | 下記チェックリスト |
 
 ### 1.1 Avalonia テストの書き方（net48 の制約）
 

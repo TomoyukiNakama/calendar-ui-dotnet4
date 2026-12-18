@@ -7,7 +7,7 @@
     <PackageProjectUrl>https://github.com/TomoyukiNakama/calendar-ui-dotnet4</PackageProjectUrl>
     <RepositoryUrl>https://github.com/TomoyukiNakama/calendar-ui-dotnet4.git</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
-    <PackageTags>calendar;scheduler;event-calendar;avalonia;winforms;netframework</PackageTags>
+    <PackageTags>calendar;scheduler;event-calendar;avalonia;winforms;wpf;netframework</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <Copyright>Copyright (c) 2026 calendar-ui-dotnet4 contributors</Copyright>
