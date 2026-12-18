@@ -1,4 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="..\..\src\CalendarUI.Wpf.Design\WpfDesign.props" />
   <PropertyGroup>
     <TargetFramework>net48</TargetFramework>
     <UseWPF>true</UseWPF>
@@ -12,5 +13,14 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\CalendarUI.Wpf\CalendarUI.Wpf.csproj" />
+  </ItemGroup>
+  <!-- The design-time assembly is tested when Visual Studio's designer assemblies are found (they are copied for the test run) -->
+  <ItemGroup Condition="'$(HasWpfDesignAssemblies)' == 'true'">
+    <ProjectReference Include="..\..\src\CalendarUI.Wpf.Design\CalendarUI.Wpf.Design.csproj" />
+    <Reference Include="Microsoft.Windows.Design.Extensibility" HintPath="$(WpfDesignAssembliesDir)Microsoft.Windows.Design.Extensibility.dll" Private="true" />
+    <Reference Include="Microsoft.Windows.Design.Interaction" HintPath="$(WpfDesignAssembliesDir)Microsoft.Windows.Design.Interaction.dll" Private="true" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(HasWpfDesignAssemblies)' != 'true'">
+    <Compile Remove="DesignerTests.cs" />
   </ItemGroup>
 </Project>

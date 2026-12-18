@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Design-time assembly of CalendarUI.Wpf for the Visual Studio WPF (XAML) designer: loaded from the Design folder next to CalendarUI.Wpf.dll. -->
+  <Import Project="WpfDesign.props" />
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>CalendarUI.Wpf.Design</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\CalendarUI.Wpf\CalendarUI.Wpf.csproj" Private="false" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(HasWpfDesignAssemblies)' == 'true'">
+    <!-- Provided by Visual Studio at design time: not copied -->
+    <Reference Include="Microsoft.Windows.Design.Extensibility" HintPath="$(WpfDesignAssembliesDir)Microsoft.Windows.Design.Extensibility.dll" Private="false" />
+    <Reference Include="Microsoft.Windows.Design.Interaction" HintPath="$(WpfDesignAssembliesDir)Microsoft.Windows.Design.Interaction.dll" Private="false" />
+    <EmbeddedResource Include="Icons\EventCalendar.Icon.png" LogicalName="CalendarUI.Wpf.EventCalendar.Icon.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="CalendarUI.Wpf.Tests" />
+  </ItemGroup>
+
+  <!-- Also next to the built CalendarUI.Wpf.dll, so that the designer finds it for projects referencing the source -->
+  <Target Name="CopyToControlOutput" AfterTargets="Build" Condition="'$(HasWpfDesignAssemblies)' == 'true'">
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(MSBuildThisFileDirectory)..\CalendarUI.Wpf\bin\$(Configuration)\net48\Design" SkipUnchangedFiles="true" />
+  </Target>
+
+  <ItemGroup Condition="'$(HasWpfDesignAssemblies)' != 'true'">
+    <Compile Remove="**\*.cs" />
+  </ItemGroup>
+</Project>

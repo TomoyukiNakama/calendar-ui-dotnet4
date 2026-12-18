@@ -67,61 +67,61 @@ public partial class EventCalendar
     public static readonly DependencyProperty NoEventsContentProperty = DependencyProperty.Register(
         nameof(NoEventsContent), typeof(string), typeof(EventCalendar), new PropertyMetadata(CalendarOptionKeys.NoEventsContent.DefaultValue, OnOptionPropertyChanged));
 
-    [Category("Calendar Time Grid")]
+    [Category("Calendar Time Grid"), Description("Show the all-day row (option allDaySlot).")]
     public bool AllDaySlot { get => (bool)GetValue(AllDaySlotProperty); set => SetValue(AllDaySlotProperty, value); }
 
-    [Category("Calendar Time Grid")]
+    [Category("Calendar Time Grid"), Description("The length of a time slot (option slotDuration).")]
     public TimeSpan SlotDuration { get => (TimeSpan)GetValue(SlotDurationProperty); set => SetValue(SlotDurationProperty, value); }
 
-    [Category("Calendar Time Grid")]
+    [Category("Calendar Time Grid"), Description("The height of a time slot in pixels at 96 DPI (option slotHeight).")]
     public double SlotHeight { get => (double)GetValue(SlotHeightProperty); set => SetValue(SlotHeightProperty, value); }
 
-    [Category("Calendar Time Grid")]
+    [Category("Calendar Time Grid"), Description("The first time shown (option slotMinTime).")]
     public TimeSpan SlotMinTime { get => (TimeSpan)GetValue(SlotMinTimeProperty); set => SetValue(SlotMinTimeProperty, value); }
 
-    [Category("Calendar Time Grid")]
+    [Category("Calendar Time Grid"), Description("The last time shown (option slotMaxTime); may exceed 24 hours.")]
     public TimeSpan SlotMaxTime { get => (TimeSpan)GetValue(SlotMaxTimeProperty); set => SetValue(SlotMaxTimeProperty, value); }
 
-    [Category("Calendar Time Grid")]
+    [Category("Calendar Time Grid"), Description("The time scrolled to when a view opens (option scrollTime).")]
     public TimeSpan ScrollTime { get => (TimeSpan)GetValue(ScrollTimeProperty); set => SetValue(ScrollTimeProperty, value); }
 
-    [Category("Calendar Time Grid")]
+    [Category("Calendar Time Grid"), Description("Draw a line at the current time (option nowIndicator).")]
     public bool NowIndicator { get => (bool)GetValue(NowIndicatorProperty); set => SetValue(NowIndicatorProperty, value); }
 
-    [Category("Calendar Time Grid")]
+    [Category("Calendar Time Grid"), Description("Let timed events overlap each other (option slotEventOverlap).")]
     public bool SlotEventOverlap { get => (bool)GetValue(SlotEventOverlapProperty); set => SetValue(SlotEventOverlapProperty, value); }
 
-    [Category("Calendar Time Grid")]
+    [Category("Calendar Time Grid"), Description("The text of the all-day row label (option allDayContent); empty means the default.")]
     public string? AllDayContent { get => (string?)GetValue(AllDayContentProperty); set => SetValue(AllDayContentProperty, value); }
 
-    [Category("Calendar Interaction")]
+    [Category("Calendar Interaction"), Description("Events can be dragged and resized (option editable).")]
     public bool Editable { get => (bool)GetValue(EditableProperty); set => SetValue(EditableProperty, value); }
 
-    [Category("Calendar Interaction")]
+    [Category("Calendar Interaction"), Description("Events can be resized from their start too (option eventResizableFromStart).")]
     public bool EventResizableFromStart { get => (bool)GetValue(EventResizableFromStartProperty); set => SetValue(EventResizableFromStartProperty, value); }
 
-    [Category("Calendar Interaction")]
+    [Category("Calendar Interaction"), Description("Days and times can be selected by dragging (option selectable).")]
     public bool Selectable { get => (bool)GetValue(SelectableProperty); set => SetValue(SelectableProperty, value); }
 
-    [Category("Calendar Interaction")]
+    [Category("Calendar Interaction"), Description("Clear the selection on a click elsewhere in the calendar (option unselectAuto).")]
     public bool UnselectAuto { get => (bool)GetValue(UnselectAutoProperty); set => SetValue(UnselectAutoProperty, value); }
 
-    [Category("Calendar Interaction")]
+    [Category("Calendar Interaction"), Description("Scroll when dragging near the edge (option dragScroll).")]
     public bool DragScroll { get => (bool)GetValue(DragScrollProperty); set => SetValue(DragScrollProperty, value); }
 
-    [Category("Calendar Interaction")]
+    [Category("Calendar Interaction"), Description("Show a pointer event under the mouse in time grids (option pointer).")]
     public bool Pointer { get => (bool)GetValue(PointerProperty); set => SetValue(PointerProperty, value); }
 
-    [Category("Calendar Appearance")]
+    [Category("Calendar Appearance"), Description("The default background and border color of events (option eventColor), as CSS text: #3788D8 or red.")]
     public string? EventColor { get => (string?)GetValue(EventColorProperty); set => SetValue(EventColorProperty, value); }
 
-    [Category("Calendar Appearance")]
+    [Category("Calendar Appearance"), Description("The default text color of events (option eventTextColor), as CSS text.")]
     public string? EventTextColor { get => (string?)GetValue(EventTextColorProperty); set => SetValue(EventTextColorProperty, value); }
 
-    [Category("Calendar Appearance")]
+    [Category("Calendar Appearance"), Description("The color of the selected range (option selectBackgroundColor), as CSS text.")]
     public string? SelectBackgroundColor { get => (string?)GetValue(SelectBackgroundColorProperty); set => SetValue(SelectBackgroundColorProperty, value); }
 
-    [Category("Calendar Appearance")]
+    [Category("Calendar Appearance"), Description("The text of list views without events (option noEventsContent); empty means the default.")]
     public string? NoEventsContent { get => (string?)GetValue(NoEventsContentProperty); set => SetValue(NoEventsContentProperty, value); }
 
     private static Dictionary<DependencyProperty, Action<EventCalendar>>? s_optionSetters;

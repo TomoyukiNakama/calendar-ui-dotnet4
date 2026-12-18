@@ -58,7 +58,9 @@ view ボタンを横取りする。`ClickToolbarItem(name)` も同じ経路を�
 ## 3.1 WPF
 
 - §2.1 と同じオプションを依存関係プロパティとして持ち、`[Category]` で同じカテゴリに分ける。XAML の文字列形式は Avalonia と同じ。
-  Visual Studio の XAML デザイナー / プロパティ ウィンドウで設定できる（10 章 §4）。
+  Visual Studio の XAML デザイナー / プロパティ ウィンドウで設定でき、プロパティには説明も付く。
+- デザイン時アセンブリ `CalendarUI.Wpf.Design` が右クリック メニュー「Calendar」（View / Theme の選択、Previous / Next / Today の
+  プレビュー）と、ツールボックスでの扱い（アイコン、内部部品を隠す）を加える。詳細は 10 章 §4。
 
 ## 4. テスト
 

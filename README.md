@@ -25,7 +25,7 @@ API と見た目は [EventCalendar](https://github.com/vkurko/calendar)（vkurko
 
    ```
    dotnet nuget add source C:\packages\CalendarUI --name CalendarUI
-   dotnet add package CalendarUI.WinForms --version 1.2.0     # CalendarUI.Avalonia / CalendarUI.Wpf
+   dotnet add package CalendarUI.WinForms --version 1.3.0     # CalendarUI.Avalonia / CalendarUI.Wpf
    ```
 
    **Visual Studio（packages.config を含む従来の .NET Framework プロジェクト）**
@@ -128,7 +128,9 @@ engine.SetOptions(o =>
   オプションを設定できます。スマートタグ（右上の ▸）からはビュー・テーマなどの設定と前後移動ができます。デザイン画面上の
   ツールバーのビュー ボタンを押すと `View` が変わり、その値が保存されます。
 - **Avalonia**: オプションを XAML 属性で書けます。プレビューアにもその設定で表示されます。
-- **WPF**: 同じオプションを XAML 属性で書け、Visual Studio の XAML デザイナーとプロパティ ウィンドウでも設定できます。
+- **WPF**: 同じオプションを XAML 属性で書け、Visual Studio の XAML デザイナーとプロパティ ウィンドウ（分類と説明付き）でも設定できます。
+  デザイン画面でカレンダーを右クリックすると「Calendar」メニューが出て、ビュー・テーマの切り替え（XAML に保存）と、
+  前後の日付の確認（保存しない）ができます。ツールボックスにはカレンダーのアイコンで出ます。
 
 ```xml
 <cal:EventCalendar View="timeGridWeek" FirstDay="Monday" CalendarTheme="Dark" Culture="ja-JP"

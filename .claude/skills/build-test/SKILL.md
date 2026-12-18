@@ -37,6 +37,7 @@ GUI を起動した場合は、確認後にウィンドウを閉じるようユ�
 | Avalonia XAML が反映されない | `AvaloniaResource` / `x:CompileBindings` 設定、`Avalonia.Build.Tasks` を確認 |
 | Avalonia テストが「使用できるテストはありません」/ 0 件検出 | `[AvaloniaFact]` を使っていないか確認。net48 では検出されない。`[Fact]` + `Headless.Run(...)` に書き換える |
 | WPF テストが失敗する / ハングする | STA スレッドで実行しているか（`Wpf.Run`）。対話型デスクトップのないセッションでは画面外ウィンドウを出せない |
+| `CalendarUI.Wpf.Design` が空 / WPF の `DesignerTests` が実行されない | Visual Studio の `Microsoft.Windows.Design.*.dll` が見つからない。`-p:WpfDesignAssembliesDir=<…\Common7\IDE\PublicAssemblies\>` で指定 |
 | WinForms デザイナで例外 | `DesignMode`/`LicenseManager.UsageMode` 中のタイマー・Engine 初期化を抑止 |
 
 ## 報告
