@@ -80,3 +80,4 @@ resourceTimeGrid / timeline / resourceTimeline とリソース関連オプショ
 | 2026-12-19 | `filterResourcesWithEvents` は参照と同じく、閉じたリソースの子も予定があれば表示する（閉じた親に予定がないと子を開く手段がなくなるため、変えない）。 |
 | 2026-12-19 | `CalendarTheme` にプロパティごとの `WithXxx` メソッドを足す。プロパティは init 専用のままにする（`Light` / `Dark` は共有の静的インスタンスなので書き換え可能にしない）。.NET Framework の既定の C# 7.3 では init 専用プロパティを設定できず、色を変える手段がなかった。 |
 | 2026-12-19 | 利用者向けドキュメントを `docs/site/`（VitePress、英語と日本語、GitHub Pages）へ移す。構成は参照実装のサイトにならい「はじめに / チュートリアル / 例 / オプション / メソッドと通知 / オブジェクト」。`docs/guide/` は v1.4.0 のリリース ノートからのリンク先（README と install）だけ案内として残す。スクリーンショットは `tools/docs/screenshots.ps1` で生成する。 |
+| 2026-12-19 | パッケージを v1.4.1 から nuget.org で公開する。GitHub Actions（`.github/workflows/publish.yml`、手動実行のみ）から Trusted Publishing で push し、API キーは保存しない。 |

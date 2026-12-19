@@ -3,7 +3,7 @@
     <TargetFramework>net48</TargetFramework>
     <UseWPF>true</UseWPF>
     <RootNamespace>CalendarUI.Wpf</RootNamespace>
-    <Description>WPF calendar control (self-drawn views, default style in Themes/Generic.xaml).</Description>
+    <Description>Event calendar (scheduler) control for WPF on .NET Framework 4.8. Month, week, day, list, timeline and resource views; drag, resize and select events; themes; English and Japanese built in. With Visual Studio designer support.</Description>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\CalendarUI.Core\CalendarUI.Core.csproj" />

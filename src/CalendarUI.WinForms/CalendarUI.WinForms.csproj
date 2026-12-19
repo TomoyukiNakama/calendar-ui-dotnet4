@@ -2,7 +2,7 @@
   <PropertyGroup>
     <TargetFramework>net48</TargetFramework>
     <RootNamespace>CalendarUI.WinForms</RootNamespace>
-    <Description>WinForms calendar control (owner-drawn).</Description>
+    <Description>Event calendar (scheduler) control for Windows Forms on .NET Framework 4.8. Month, week, day, list, timeline and resource views; drag, resize and select events; themes; English and Japanese built in. With Visual Studio designer support.</Description>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="System.Design" />
