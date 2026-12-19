@@ -13,7 +13,7 @@ description: Workflow and conventions for writing the user-facing documentation 
 
 | 場所 | 読者 | 言語 | 内容 |
 |---|---|---|---|
-| `README.md` | 初めて見る人 | 日本語 | 何ができるか、インストール、最短の動く例、ドキュメント サイトへの入口。詳細はサイトへ移して README は短く保つ |
+| `README.md` / `README.ja.md` | 初めて見る人 | **英語** / 日本語（同じ構成。必ず両方直す） | 何ができるか、インストール、最短の動く例、ドキュメント サイトへの入口。詳細はサイトへ移して README は短く保つ |
 | `docs/site/`（VitePress） | 導入する人 | **英語と日本語** | 手順と説明（下の構成）。英語は `docs/site/<path>.md`、日本語は `docs/site/ja/<path>.md` |
 | XML ドキュメント コメント（`src/`） | コードを書いている人 | 英語 | IntelliSense に出る 1〜2 文。`.xml` は nupkg に同梱済み |
 | `docs/spec/` | 開発者 | 日本語 | 内部仕様。**利用者向けの説明をここに足さない**。サイトから仕様書へ誘導しない |
@@ -94,7 +94,7 @@ description: Workflow and conventions for writing the user-facing documentation 
 ## 3. 書式の決まり
 
 - **リンク**: サイトの中は同じ言語の中で `.md` 付きの相対パス（`[Events](../options/events.md)`）。節へのリンク（`#...`）は、見出しが
-  オプション名・メンバー名のような識別子 1 つのときだけ（`../options/time-grid.md#slotduration`）。それ以外はページへリンクする。`README.md` は NuGet パッケージに同梱されるので、
+  オプション名・メンバー名のような識別子 1 つのときだけ（`../options/time-grid.md#slotduration`）。それ以外はページへリンクする。`README.md`（英語）は NuGet パッケージに同梱され nuget.org に表示されるので、
   リポジトリ内へのリンクは `https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/...`、
   ドキュメントのページへのリンクは `https://tomoyukinakama.github.io/calendar-ui-dotnet4/...`（公開サイト、`.md` なし）の絶対 URL にする。
 - **見出し**: ページ先頭に `#` を 1 つ、以降は `##` / `###`。見出しを変えたらアンカーへのリンクも直す（検査で検出される）。

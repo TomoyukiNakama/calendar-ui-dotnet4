@@ -1,57 +1,59 @@
 # CalendarUI for .NET Framework 4.8
 
-**.NET Framework 4.8** で動くイベントカレンダーのコントロールです。**Avalonia UI 11.3** 版、**WinForms** 版、**WPF** 版があります。
-API と見た目は [EventCalendar](https://github.com/vkurko/calendar)（vkurko/calendar v5.23, MIT）を参考にしています。
+**日本語の説明は [README（日本語）](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/README.ja.md) と [日本語のドキュメント](https://tomoyukinakama.github.io/calendar-ui-dotnet4/ja/guide/) にあります。**
 
-| パッケージ | 対象 | 内容 |
+Event calendar controls that run on **.NET Framework 4.8**, for **Avalonia UI 11.3**, **WinForms** and **WPF**.
+The API and the look are modeled on [EventCalendar](https://github.com/vkurko/calendar) (vkurko/calendar v5.23, MIT).
+
+| Package | Target | Contents |
 |---|---|---|
-| `CalendarUI.Core` | netstandard2.0 | UI に依存しない部分: 日付計算、オプション、イベントの配置、操作（ドラッグ等）の状態機械 |
-| `CalendarUI.Avalonia` | net48 / Avalonia 11.3.x | `EventCalendar` コントロール |
-| `CalendarUI.WinForms` | net48 | `EventCalendarControl` コントロール（オーナードロー） |
-| `CalendarUI.Wpf` | net48 | `EventCalendar` コントロール（v1.2 から） |
+| `CalendarUI.Core` | netstandard2.0 | The part that does not depend on a UI: date calculation, options, event layout, and the state machines of the interaction (dragging and so on) |
+| `CalendarUI.Avalonia` | net48 / Avalonia 11.3.x | The `EventCalendar` control |
+| `CalendarUI.WinForms` | net48 | The `EventCalendarControl` control (owner-drawn) |
+| `CalendarUI.Wpf` | net48 | The `EventCalendar` control (since v1.2) |
 
-ビュー: `dayGridMonth` / `dayGridWeek` / `dayGridDay`、`timeGridWeek` / `timeGridDay`、`listDay` / `listWeek` / `listMonth` / `listYear`、
-時間を横に並べる `timelineDay` / `timelineWeek` / `timelineMonth` / `timelineYear`、
-リソース（会議室・担当者など）ごとの `resourceTimeGridDay` / `resourceTimeGridWeek` と
-`resourceTimelineDay` / `resourceTimelineWeek` / `resourceTimelineMonth` / `resourceTimelineYear`。
+Views: `dayGridMonth` / `dayGridWeek` / `dayGridDay`, `timeGridWeek` / `timeGridDay`, `listDay` / `listWeek` / `listMonth` / `listYear`,
+`timelineDay` / `timelineWeek` / `timelineMonth` / `timelineYear` with the time running from left to right, and, for each
+resource (meeting room, person ...), `resourceTimeGridDay` / `resourceTimeGridWeek` and
+`resourceTimelineDay` / `resourceTimelineWeek` / `resourceTimelineMonth` / `resourceTimelineYear`.
 
-## ドキュメント
+## Documentation
 
-導入から順に学べるドキュメントが、日本語と英語（English）であります。
+The documentation takes you step by step from the installation onwards. It is available in English and
+[Japanese](https://tomoyukinakama.github.io/calendar-ui-dotnet4/ja/guide/).
 
-| | 日本語 | English |
-|---|---|---|
-| はじめに | [CalendarUI とは](https://tomoyukinakama.github.io/calendar-ui-dotnet4/ja/guide/)、[インストール](https://tomoyukinakama.github.io/calendar-ui-dotnet4/ja/guide/installation)、クイック スタート（[Avalonia](https://tomoyukinakama.github.io/calendar-ui-dotnet4/ja/guide/avalonia) / [WinForms](https://tomoyukinakama.github.io/calendar-ui-dotnet4/ja/guide/winforms) / [WPF](https://tomoyukinakama.github.io/calendar-ui-dotnet4/ja/guide/wpf)） | [What is CalendarUI](https://tomoyukinakama.github.io/calendar-ui-dotnet4/guide/), [Installation](https://tomoyukinakama.github.io/calendar-ui-dotnet4/guide/installation), quick start ([Avalonia](https://tomoyukinakama.github.io/calendar-ui-dotnet4/guide/avalonia) / [WinForms](https://tomoyukinakama.github.io/calendar-ui-dotnet4/guide/winforms) / [WPF](https://tomoyukinakama.github.io/calendar-ui-dotnet4/guide/wpf)) |
-| 学ぶ | [チュートリアル](https://tomoyukinakama.github.io/calendar-ui-dotnet4/ja/tutorial/)（小さな例から 8 ステップ）、[例の一覧](https://tomoyukinakama.github.io/calendar-ui-dotnet4/ja/examples/) | [Tutorial](https://tomoyukinakama.github.io/calendar-ui-dotnet4/tutorial/) (eight steps from a small example), [Examples](https://tomoyukinakama.github.io/calendar-ui-dotnet4/examples/) |
-| 調べる | [オプション](https://tomoyukinakama.github.io/calendar-ui-dotnet4/ja/options/)、[メソッド](https://tomoyukinakama.github.io/calendar-ui-dotnet4/ja/reference/methods)、[通知](https://tomoyukinakama.github.io/calendar-ui-dotnet4/ja/reference/notifications)、[テーマと見た目](https://tomoyukinakama.github.io/calendar-ui-dotnet4/ja/more/theming)、[デザイナー](https://tomoyukinakama.github.io/calendar-ui-dotnet4/ja/more/designer)、[UI による違い](https://tomoyukinakama.github.io/calendar-ui-dotnet4/ja/more/ui-differences)、[困ったときは](https://tomoyukinakama.github.io/calendar-ui-dotnet4/ja/more/troubleshooting)、[変更履歴](https://tomoyukinakama.github.io/calendar-ui-dotnet4/ja/more/changelog) | [Options](https://tomoyukinakama.github.io/calendar-ui-dotnet4/options/), [Methods](https://tomoyukinakama.github.io/calendar-ui-dotnet4/reference/methods), [Notifications](https://tomoyukinakama.github.io/calendar-ui-dotnet4/reference/notifications), [Theming](https://tomoyukinakama.github.io/calendar-ui-dotnet4/more/theming), [Designer](https://tomoyukinakama.github.io/calendar-ui-dotnet4/more/designer), [Differences between the UIs](https://tomoyukinakama.github.io/calendar-ui-dotnet4/more/ui-differences), [Troubleshooting](https://tomoyukinakama.github.io/calendar-ui-dotnet4/more/troubleshooting), [Changelog](https://tomoyukinakama.github.io/calendar-ui-dotnet4/more/changelog) |
+- **Getting started**: [What is CalendarUI](https://tomoyukinakama.github.io/calendar-ui-dotnet4/guide/), [Installation](https://tomoyukinakama.github.io/calendar-ui-dotnet4/guide/installation), quick start ([Avalonia](https://tomoyukinakama.github.io/calendar-ui-dotnet4/guide/avalonia) / [WinForms](https://tomoyukinakama.github.io/calendar-ui-dotnet4/guide/winforms) / [WPF](https://tomoyukinakama.github.io/calendar-ui-dotnet4/guide/wpf))
+- **Learn**: [Tutorial](https://tomoyukinakama.github.io/calendar-ui-dotnet4/tutorial/) (eight steps from a small example), [Examples](https://tomoyukinakama.github.io/calendar-ui-dotnet4/examples/)
+- **Look up**: [Options](https://tomoyukinakama.github.io/calendar-ui-dotnet4/options/), [Methods](https://tomoyukinakama.github.io/calendar-ui-dotnet4/reference/methods), [Notifications](https://tomoyukinakama.github.io/calendar-ui-dotnet4/reference/notifications), [Theming](https://tomoyukinakama.github.io/calendar-ui-dotnet4/more/theming), [Designer support](https://tomoyukinakama.github.io/calendar-ui-dotnet4/more/designer), [Differences between the UIs](https://tomoyukinakama.github.io/calendar-ui-dotnet4/more/ui-differences), [Troubleshooting](https://tomoyukinakama.github.io/calendar-ui-dotnet4/more/troubleshooting), [Changelog](https://tomoyukinakama.github.io/calendar-ui-dotnet4/more/changelog)
 
-以下はその要約です。
+The rest of this page is a summary.
 
-## インストール
+## Installation
 
-パッケージは [nuget.org](https://www.nuget.org/packages?q=CalendarUI) にあります（v1.4.1 から）。使う UI のパッケージを 1 つ追加してください。
-`CalendarUI.Core` は自動で一緒に入ります。
+The packages are on [nuget.org](https://www.nuget.org/packages?q=CalendarUI) (since v1.4.1). Add the one package of your UI;
+`CalendarUI.Core` comes in automatically.
 
-**dotnet CLI（SDK スタイルの csproj）**
+**dotnet CLI (SDK-style csproj)**
 
 ```
-dotnet add package CalendarUI.WinForms     # または CalendarUI.Avalonia / CalendarUI.Wpf
+dotnet add package CalendarUI.WinForms     # or CalendarUI.Avalonia / CalendarUI.Wpf
 ```
 
-**Visual Studio（packages.config を含む従来の .NET Framework プロジェクト）**
+**Visual Studio (classic .NET Framework projects, including packages.config)**
 
-「NuGet パッケージの管理」の「参照」タブで `CalendarUI` を検索し、`CalendarUI.WinForms`・`CalendarUI.Avalonia`・`CalendarUI.Wpf` の
-いずれかをインストールします。
+Search for `CalendarUI` on the "Browse" tab of "Manage NuGet Packages" and install `CalendarUI.WinForms`,
+`CalendarUI.Avalonia` or `CalendarUI.Wpf`.
 
-- 対象は .NET Framework 4.8 のプロジェクトです（Core は netstandard2.0）。
-- Avalonia 版は Avalonia **11.3.x** が必要です（12 以降は .NET Framework に対応していないため、依存範囲を 12 未満にしています）。
-- WinForms 版はインストール後にビルドすると、ツールボックスに `EventCalendarControl` が出ます（「UI デザイナー」節）。
-  出ない場合はツールボックスの「アイテムの選択」から `CalendarUI.WinForms.dll` を追加してください。
+- The project must target .NET Framework 4.8 (Core is netstandard2.0).
+- The Avalonia package needs Avalonia **11.3.x**. Avalonia 12 and later do not support .NET Framework, so the package limits
+  its dependency to versions below 12.
+- WinForms: after installing the package and building, `EventCalendarControl` appears in the Toolbox (see "UI designers").
+  If it does not, add `CalendarUI.WinForms.dll` with "Choose Items" in the Toolbox.
 
-ソースからビルドする場合は、リポジトリを clone して `./build.ps1 -Configuration Release -Pack` を実行します。
-`artifacts/` に同じパッケージができます（「ビルド」節）。
+To build from source, clone the repository and run `./build.ps1 -Configuration Release -Pack`. The same packages are
+created in `artifacts/` (see "Build").
 
-## はじめかた
+## Getting started
 
 ### Avalonia
 
@@ -76,21 +78,21 @@ Calendar.Events = new[]
 Calendar.EventClick += (_, e) => Debug.WriteLine(e.Event.Title);
 ```
 
-`Events` に `ObservableCollection<EventInput>` を渡すと、コレクションの変更がそのまま表示に反映されます。
+When you set `Events` to an `ObservableCollection<EventInput>`, the calendar follows the changes of the collection.
 
 ### WinForms
 
 ```csharp
 var calendar = new EventCalendarControl { Dock = DockStyle.Fill, View = "dayGridMonth" };
 calendar.HeaderToolbar = new HeaderToolbar("prev,next today", "title", "dayGridMonth,timeGridWeek,timeGridDay");
-calendar.CalendarEvents = events;          // Control.Events と衝突するため CalendarEvents
+calendar.CalendarEvents = events;          // CalendarEvents, because Control already has Events
 calendar.DateClick += (_, e) => MessageBox.Show(e.Date.ToString());
 form.Controls.Add(calendar);
 ```
 
 ### WPF
 
-スタイルはライブラリに入っているので、アプリ側で読み込む必要はありません。
+The style is part of the library; the application does not have to load it.
 
 ```xml
 <!-- MainWindow.xaml -->
@@ -101,15 +103,15 @@ form.Controls.Add(calendar);
 ```
 
 ```csharp
-Calendar.Events = events;                  // ObservableCollection<EventInput> なら変更を追従
+Calendar.Events = events;                  // an ObservableCollection<EventInput> is followed
 Calendar.EventClick += (_, e) => MessageBox.Show(e.Event.Title);
 ```
 
-## オプション
+## Options
 
-よく使うものはコントロールのプロパティです（`View`, `FirstDay`, `Culture`, `HeaderToolbar`, `CalendarTheme`,
-`SlotMinTime`, `Editable`, `Selectable`, `EventColor` など）。全オプションの型・既定値・説明は [オプション](https://tomoyukinakama.github.io/calendar-ui-dotnet4/ja/options/) にあります。
-それ以外はすべて `Engine` から型付きキーで設定します。
+The common options are properties of the control (`View`, `FirstDay`, `Culture`, `HeaderToolbar`, `CalendarTheme`,
+`SlotMinTime`, `Editable`, `Selectable`, `EventColor` ...). The type, default and description of every option are in
+[Options](https://tomoyukinakama.github.io/calendar-ui-dotnet4/options/). All others are set through `Engine`, with typed keys.
 
 ```csharp
 var engine = calendar.Engine;
@@ -123,49 +125,52 @@ engine.SetOptions(o =>
 });
 ```
 
-### UI デザイナー
+### UI designers
 
-- **WinForms**: ツールボックスから `EventCalendarControl` をフォームに置くと、プロパティ グリッドの「Calendar …」カテゴリで
-  オプションを設定できます。スマートタグ（右上の ▸）からはビュー・テーマなどの設定と前後移動ができます。デザイン画面上の
-  ツールバーのビュー ボタンを押すと `View` が変わり、その値が保存されます。
-- **Avalonia**: オプションを XAML 属性で書けます。プレビューアにもその設定で表示されます。
-- **WPF**: 同じオプションを XAML 属性で書け、Visual Studio の XAML デザイナーとプロパティ ウィンドウ（分類と説明付き）でも設定できます。
-  デザイン画面でカレンダーを右クリックすると「Calendar」メニューが出て、ビュー・テーマの切り替え（XAML に保存）と、
-  前後の日付の確認（保存しない）ができます。ツールボックスにはカレンダーのアイコンで出ます。
+- **WinForms**: drop `EventCalendarControl` from the Toolbox onto a form and set the options in the "Calendar ..." categories of
+  the property grid. The smart tag (▸ at the top right) has the view, the theme and other settings, and moves to the previous
+  and next period. Clicking a view button of the toolbar on the design surface changes `View`, and the value is saved.
+- **Avalonia**: the options can be written as XAML attributes, and the previewer shows the calendar with them.
+- **WPF**: the same options can be written as XAML attributes, or set in the XAML designer and the Properties window of
+  Visual Studio (with categories and descriptions). Right-clicking the calendar on the design surface shows a "Calendar" menu
+  that switches the view and the theme (saved in the XAML) and previews the previous and next dates (not saved). In the
+  Toolbox the control has a calendar icon.
 
 ```xml
-<cal:EventCalendar View="timeGridWeek" FirstDay="Monday" CalendarTheme="Dark" Culture="ja-JP"
+<cal:EventCalendar View="timeGridWeek" FirstDay="Monday" CalendarTheme="Dark" Culture="en-US"
                    HeaderToolbar="prev,next today | title | dayGridMonth,timeGridWeek,timeGridDay"
                    SlotMinTime="08:00:00" SlotMaxTime="20:00:00" Editable="True" Selectable="True" />
 ```
 
-`HeaderToolbar` の文字列は「左 | 中央 | 右」の形で書きます。
+The string of `HeaderToolbar` has the form "left | center | right".
 
-参照実装のオプションとの対応は [docs/spec/02-api.md](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/spec/02-api.md) の対応表にあります。
+How the options correspond to those of EventCalendar is listed in [docs/spec/02-api.md](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/spec/02-api.md) (in Japanese).
 
-日時は **壁時計時刻**（`DateTime`, `Kind=Unspecified`）として扱い、渡した年月日・時分秒をそのまま表示します。
-例外として、`Kind=Utc` の `DateTime` と、`Z` やオフセットの付いた ISO 文字列（`EventInput.FromIso`）は PC のローカル時刻に変換します。
+Dates and times are **wall-clock times** (`DateTime`, `Kind=Unspecified`): what you pass is shown as it is. The exceptions are a
+`DateTime` with `Kind=Utc` and ISO strings with `Z` or an offset (`EventInput.FromIso`); these are converted to the local
+time of the PC.
 
-## タイムライン
+## Timeline
 
-v1.4 から、時間を横軸に並べるタイムライン表示（`timelineDay` / `timelineWeek` / `timelineMonth` / `timelineYear`）を使えます。
+Since v1.4 there are timeline views, with the time on the horizontal axis (`timelineDay` / `timelineWeek` / `timelineMonth` / `timelineYear`).
 
 ```csharp
 calendar.View = BuiltInViews.TimelineWeek;
-calendar.SlotWidth = 40;   // 時間の枠 1 つの幅（既定 32）
+calendar.SlotWidth = 40;   // the width of one time slot (default 32)
 ```
 
-- 日・週表示はスロット（`SlotDuration`、既定 30 分）ごとに `SlotWidth` の幅で並び、横にスクロールします。最初は `ScrollTime`
-  （既定 6:00）の位置まで横にスクロールします。表示する時間帯は `SlotMinTime` / `SlotMaxTime` で絞れます。
-- 月・年表示は 1 日が 1 列で、表示幅に合わせて広がります（狭いときは横にスクロール）。年表示には月の段が付きます。
-- 重なったイベントは下に積まれ、行が伸びます。ドラッグで時間を動かし、右端で長さを変えられます。
-- WinForms では Shift キーを押しながらホイールを回すと横にスクロールします。
+- The day and week views have a column of the width `SlotWidth` for every slot (`SlotDuration`, 30 minutes by default) and
+  scroll horizontally. They start at `ScrollTime` (6:00 by default). `SlotMinTime` / `SlotMaxTime` limit the hours shown.
+- The month and year views have one column per day, which grows to fill the width (and scroll horizontally when there is too
+  little space). The year view has an additional row with the months.
+- Overlapping events are stacked downwards and the row grows. Events can be dragged to another time and resized at their right edge.
+- In WinForms, Shift + mouse wheel scrolls horizontally.
 
-## リソース（会議室・担当者など）
+## Resources (meeting rooms, people ...)
 
-v1.4 から、時間グリッドをリソースごとの列に（`resourceTimeGridDay` / `resourceTimeGridWeek`）、タイムラインを
-リソースごとの行に（`resourceTimelineDay` / `Week` / `Month` / `Year`）分けて表示できます。
-リソースをコントロールの `CalendarResources` に渡し、イベントの `ResourceIds` に属するリソースの `Id` を書きます。
+Since v1.4 a time grid can be split into a column per resource (`resourceTimeGridDay` / `resourceTimeGridWeek`), and a timeline
+into a row per resource (`resourceTimelineDay` / `Week` / `Month` / `Year`). Set the resources as `CalendarResources` of the
+control, and the `Id` of the resources an event belongs to as its `ResourceIds`.
 
 ```csharp
 using CalendarUI;
@@ -175,7 +180,7 @@ calendar.CalendarResources = new[]
     new ResourceInput { Id = "a", Title = "Room A", EventBackgroundColor = "#0984E3" },
     new ResourceInput { Id = "b", Title = "Room B" },
 };
-calendar.Events = new[]   // WinForms は CalendarEvents
+calendar.Events = new[]   // CalendarEvents in WinForms
 {
     new EventInput { Title = "Review", Start = new DateTime(2026, 12, 10, 13, 0, 0),
                      End = new DateTime(2026, 12, 10, 14, 0, 0), ResourceIds = new object[] { "a" } },
@@ -183,68 +188,69 @@ calendar.Events = new[]   // WinForms は CalendarEvents
 calendar.View = BuiltInViews.ResourceTimeGridDay;
 ```
 
-- 色を指定していないイベントは、属するリソースの `EventBackgroundColor` / `EventTextColor` で表示されます。
-- 週表示では、リソースの下に日付が並びます。`DatesAboveResources = true` で日付の下にリソースを並べます。
-- `ResourceIds` が空のイベントはリソースのビューには出ません。`FilterEventsWithResources = true` にすると、
-  どのリソースにも属さないイベントを全ビューで隠します。`FilterResourcesWithEvents = true` にすると、表示期間にイベントのない
-  リソースを隠します。
-- ドラッグでイベントを別のリソースの列へ移すと `ResourceIds` が変わり、`EventDrop` の `OldResource` / `NewResource` に
-  移動前後のリソースが入ります。範囲選択とリサイズは始めたリソースの中だけで動き、`Select` と `DateClick` の `Resource` に
-  リソースが入ります。
-- リソース名の表示は `Engine.SetOption(CalendarOptionKeys.ResourceLabelContent, info => ...)` で変えられます。
-- `Children` でリソースを入れ子にできます（例: 建物の下に会議室）。リソース タイムラインでは子が字下げされ、親の行の「−」「+」
-  ボタンで子の行を閉じたり開いたりできます。最初に閉じておくには `ResourcesInitiallyExpanded = false`、リソースごとには
-  `ResourceInput.Expanded` を指定します。開閉すると `ResourceExpandChanged` が通知されます。時間グリッドでは入れ子でも全リソースが列になります。
-- ツールバーのボタン名は既定で期間名（「Day」「Week」）なので、普通のビューと並べるときは `ButtonText` で名前を付けてください
-  （サンプルでは「Rooms」「Room timeline」）。
+- An event without a color of its own gets the `EventBackgroundColor` / `EventTextColor` of its resource.
+- The week view shows the dates below each resource. With `DatesAboveResources = true` the resources are below each date.
+- Events with empty `ResourceIds` do not appear in the resource views. `FilterEventsWithResources = true` hides events that
+  belong to no resource in all views. `FilterResourcesWithEvents = true` hides resources without events in the displayed period.
+- Dragging an event to the column of another resource changes its `ResourceIds`; `OldResource` / `NewResource` of `EventDrop`
+  are the resources before and after. Selecting a range and resizing stay inside the resource they started in, and `Resource` of
+  `Select` and `DateClick` is that resource.
+- `Engine.SetOption(CalendarOptionKeys.ResourceLabelContent, info => ...)` changes the text of the resource names.
+- Resources can be nested with `Children` (for example rooms in a building). In a resource timeline the children are indented, and
+  the "−" / "+" button in the row of the parent collapses and expands them. To start collapsed, set
+  `ResourcesInitiallyExpanded = false`, or `ResourceInput.Expanded` for a single resource. `ResourceExpandChanged` is raised when a
+  row is collapsed or expanded. In a time grid all resources are columns, nested or not.
+- The toolbar buttons are named after the period by default ("Day", "Week"). When you put them next to the ordinary views, name
+  them with `ButtonText` (the samples use "Rooms" and "Room timeline").
 
-## 操作（ドラッグ・リサイズ・選択）
+## Interaction (dragging, resizing, selecting)
 
-| 設定 | 動作 |
+| Setting | Effect |
 |---|---|
-| `Editable = true` | イベントのドラッグ移動と、終端（timeGrid は下端、dayGrid は右端）のリサイズ。`EventResizableFromStart` で始端も |
-| `Selectable = true` | 日・時間帯をドラッグして範囲選択。確定時に `Select`（WinForms は `DatesSelected`） |
-| `DragConstraint` / `ResizeConstraint` / `SelectConstraint` | 移動中の各位置を許可するか判定する `Func`。false の位置にはプレビューが進まない |
+| `Editable = true` | Events can be moved by dragging and resized at their end (the bottom edge in timeGrid, the right edge in dayGrid). `EventResizableFromStart` allows the start too |
+| `Selectable = true` | A range of days or times can be selected by dragging. `Select` (`DatesSelected` in WinForms) is raised when it is completed |
+| `DragConstraint` / `ResizeConstraint` / `SelectConstraint` | A `Func` that decides for each position during the operation whether it is allowed. The preview does not advance to a position for which it returns false |
 
-通知: `DateClick`, `EventClick`, `EventDrop`, `EventResize`, `Select` はコントロールに、
-`EventDragStart/Stop`, `EventResizeStart/Stop`, `EventPointerEnter/Leave`, `Unselected` は `Engine` にあります。
-`EventDrop` / `EventResize` の `Revert()` で変更を取り消せます。Esc キーで操作中のドラッグを取り消します。
+Notifications: `DateClick`, `EventClick`, `EventDrop`, `EventResize` and `Select` are on the control;
+`EventDragStart/Stop`, `EventResizeStart/Stop`, `EventPointerEnter/Leave` and `Unselected` are on `Engine`.
+`Revert()` of `EventDrop` / `EventResize` undoes the change. The Esc key cancels a drag in progress.
 
-## 見た目のカスタマイズ
+## Customizing the look
 
-- **テーマ**: `CalendarTheme = CalendarTheme.Dark`。色は `CalendarTheme` のプロパティ（`#RRGGBB`）を
-  `CalendarTheme.Light.WithEventBackground("#2E7D32")` のように `With...` メソッドで変えられます（C# 9 以降なら `with` 式でも同じです）。
-  Avalonia と WPF ではツールバーと枠の色が `EcBackgroundBrush` などのリソースとしても使えます。
-- **文言**: `ButtonText`、`AllDayContent`、`NoEventsContent`、`MoreLinkContent`、`Icons`（前後ボタンの文字）。en と ja を内蔵しています。
-- **書式**: `TitleFormat`、`DayHeaderFormat`、`EventTimeFormat`、`SlotLabelFormat` ほか。`DateFormat` は .NET の書式文字列か `Func<DateTime, string>` です。
-- **ボタンの追加**: `CustomButtons` に登録した名前を `HeaderToolbar` に書きます。
-- **イベントの文字**: `EventContent = info => $"{info.Event.Title} ({info.TimeText})"`。
-- **イベントの描画**: `CustomDrawEvent` で自分で描いて `e.Handled = true`。
+- **Theme**: `CalendarTheme = CalendarTheme.Dark`. The colors are properties of `CalendarTheme` (`#RRGGBB`) and are changed with the
+  `With...` methods, as in `CalendarTheme.Light.WithEventBackground("#2E7D32")` (with C# 9 or later, a `with` expression does the same).
+  In Avalonia and WPF, the colors of the toolbar and the borders are also available as resources such as `EcBackgroundBrush`.
+- **Texts**: `ButtonText`, `AllDayContent`, `NoEventsContent`, `MoreLinkContent`, `Icons` (the characters of the previous and next buttons). English and Japanese are built in.
+- **Formats**: `TitleFormat`, `DayHeaderFormat`, `EventTimeFormat`, `SlotLabelFormat` and others. A `DateFormat` is a .NET format string or a `Func<DateTime, string>`.
+- **Buttons of your own**: register them in `CustomButtons` and write their names in `HeaderToolbar`.
+- **Text of events**: `EventContent = info => $"{info.Event.Title} ({info.TimeText})"`.
+- **Drawing of events**: draw the event yourself in `CustomDrawEvent` and set `e.Handled = true`.
 
 ```csharp
 calendar.CustomDrawEvent += (_, e) =>
 {
     if (e.Event.ExtendedProps.ContainsKey("important"))
     {
-        e.Graphics.FillRectangle(Brushes.Gold, e.Bounds);   // WinForms（Avalonia・WPF は e.Context）
+        e.Graphics.FillRectangle(Brushes.Gold, e.Bounds);   // WinForms (e.Context in Avalonia and WPF)
         TextRenderer.DrawText(e.Graphics, "★ " + e.Title, calendar.Font, e.Bounds, Color.Black);
         e.Handled = true;
     }
 };
 ```
 
-## ビルド
+## Build
 
 ```
-./build.ps1                              # ビルド + 全テスト
-./build.ps1 -Configuration Release -Pack # NuGet パッケージを artifacts/ に作る
+./build.ps1                              # build and run all tests
+./build.ps1 -Configuration Release -Pack # create the NuGet packages in artifacts/
 ```
 
-サンプル: `samples/CalendarUI.Samples.Avalonia`、`samples/CalendarUI.Samples.WinForms`、`samples/CalendarUI.Samples.Wpf`（同じデモデータで見比べられます）。
-仕様書は [docs/spec/README.md](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/spec/README.md) から辿れます。
+Samples: `samples/CalendarUI.Samples.Avalonia`, `samples/CalendarUI.Samples.WinForms` and `samples/CalendarUI.Samples.Wpf` (with the same
+demo data, so that you can compare them). The specification starts at
+[docs/spec/README.md](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/spec/README.md) (in Japanese).
 
-## ライセンス
+## License
 
-本プロジェクトは [MIT License](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/LICENSE) です。
+This project is under the [MIT License](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/LICENSE).
 
-移植元 EventCalendar の MIT ライセンス表示は [THIRD-PARTY-NOTICES.md](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/THIRD-PARTY-NOTICES.md) にあり、各パッケージにも同梱しています。
+The MIT license notice of EventCalendar, from which it was ported, is in [THIRD-PARTY-NOTICES.md](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/THIRD-PARTY-NOTICES.md) and is included in every package.

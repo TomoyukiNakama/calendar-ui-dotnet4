@@ -97,7 +97,7 @@ PC のフォルダーに置いて使っていた場合は、そのパッケー�
    cd calendar-ui-dotnet4
    ```
 
-2. `Directory.Build.props` の `<Version>` を、`1.4.2-local` のような nuget.org にない番号に変えます。
+2. `Directory.Build.props` の `<Version>` を、`1.5.0-local` のような nuget.org にない番号に変えます。
    nuget.org にある番号のままだと、作ったものではなく公開されているパッケージが使われることがあります。
 3. ビルドとテストを行い、パッケージを作ります。
 
@@ -115,7 +115,7 @@ PC のフォルダーに置いて使っていた場合は、そのパッケー�
 5. プロジェクトに、決めた番号を指定してパッケージを追加します。
 
    ```powershell
-   dotnet add package CalendarUI.WinForms --version 1.4.2-local
+   dotnet add package CalendarUI.WinForms --version 1.5.0-local
    ```
 
 作り直すときは、番号も新しくします。**同じ番号**のままだと、NuGet が PC に保存している古いコピーが使われ続けます。

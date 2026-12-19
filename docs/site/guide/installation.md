@@ -98,7 +98,7 @@ Studio).
    cd calendar-ui-dotnet4
    ```
 
-2. In `Directory.Build.props`, change `<Version>` to a number that is not on nuget.org, such as `1.4.2-local`.
+2. In `Directory.Build.props`, change `<Version>` to a number that is not on nuget.org, such as `1.5.0-local`.
    With a number that exists there, NuGet could take the published package instead of yours.
 3. Build, test and create the packages.
 
@@ -117,7 +117,7 @@ Studio).
 5. In your project, add the package with the version you chose.
 
    ```powershell
-   dotnet add package CalendarUI.WinForms --version 1.4.2-local
+   dotnet add package CalendarUI.WinForms --version 1.5.0-local
    ```
 
 When you build again, use a new version number. With the **same number**, NuGet keeps using the copy it stored on the
