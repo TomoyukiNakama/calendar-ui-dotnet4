@@ -2,7 +2,7 @@
   <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>
     <RootNamespace>CalendarUI</RootNamespace>
-    <Description>UI-independent core of the calendar component: date math, options, event layout and interaction state.</Description>
+    <Description>The UI-independent part of the CalendarUI event calendar controls: options, events, layout and interaction. Installed automatically with CalendarUI.Avalonia, CalendarUI.WinForms or CalendarUI.Wpf.</Description>
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="CalendarUI.Core.Tests" />

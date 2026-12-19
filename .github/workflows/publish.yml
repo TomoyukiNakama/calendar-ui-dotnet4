@@ -1,0 +1,79 @@
+# Builds, tests and packs the libraries, then publishes the packages to nuget.org. Started by hand only:
+#   Actions > publish > Run workflow            build, test and pack; the packages are attached to the run
+#   ... with "Publish to nuget.org" checked     the same, then push (only from master)
+# The version is <Version> in Directory.Build.props. A version on nuget.org can neither be replaced nor deleted.
+#
+# There is no stored API key: nuget.org trusts this workflow (Trusted Publishing). Its policy names this repository,
+# this file name and the environment "nuget"; changing any of them needs a new policy.
+# Needs: the repository variable NUGET_USER = the nuget.org user name (profile name, not the e-mail address).
+name: publish
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish to nuget.org
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  pack:
+    runs-on: windows-latest
+    env:
+      ContinuousIntegrationBuild: true
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+      - run: ./build.ps1 -Configuration Release -Pack
+        shell: pwsh
+      # Without the designer assemblies of Visual Studio on the machine, CalendarUI.Wpf.Design.dll is built empty (WpfDesign.props)
+      - name: Check that the WPF package has the designer support
+        shell: pwsh
+        run: |
+          $dll = "src/CalendarUI.Wpf.Design/bin/Release/net48/CalendarUI.Wpf.Design.dll"
+          $text = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes($dll))
+          if (-not $text.Contains("EventCalendar.Icon.png")) { throw "$dll has no design-time metadata: Visual Studio was not found" }
+          $package = Get-Item artifacts/CalendarUI.Wpf.*.nupkg
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $zip = [IO.Compression.ZipFile]::OpenRead($package.FullName)
+          try { $files = $zip.Entries.FullName } finally { $zip.Dispose() }
+          if ($files -notcontains "lib/net48/Design/CalendarUI.Wpf.Design.dll") { throw "$package has no designer assembly" }
+          "Designer support found in $($package.Name)"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: packages
+          path: artifacts/
+          if-no-files-found: error
+
+  publish:
+    needs: pack
+    if: inputs.publish && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    environment: nuget
+    permissions:
+      id-token: write   # the token that nuget.org exchanges for an API key that is valid for one hour
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: packages
+          path: artifacts
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+      - uses: NuGet/login@v1
+        id: login
+        with:
+          user: ${{ vars.NUGET_USER }}
+      # Also sends the .snupkg next to each .nupkg. Packages already there are skipped, so a failed run can be repeated.
+      - run: dotnet nuget push "artifacts/*.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}

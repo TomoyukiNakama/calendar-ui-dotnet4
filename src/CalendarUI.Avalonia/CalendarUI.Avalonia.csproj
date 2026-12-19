@@ -3,7 +3,7 @@
     <TargetFramework>net48</TargetFramework>
     <RootNamespace>CalendarUI.Avalonia</RootNamespace>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
-    <Description>Avalonia UI (11.3) calendar control.</Description>
+    <Description>Event calendar (scheduler) control for Avalonia 11.3 on .NET Framework 4.8. Month, week, day, list, timeline and resource views; drag, resize and select events; themes; English and Japanese built in.</Description>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia" />
