@@ -82,3 +82,4 @@ resourceTimeGrid / timeline / resourceTimeline とリソース関連オプショ
 | 2026-12-19 | 利用者向けドキュメントを `docs/site/`（VitePress、英語と日本語、GitHub Pages）へ移す。構成は参照実装のサイトにならい「はじめに / チュートリアル / 例 / オプション / メソッドと通知 / オブジェクト」。`docs/guide/` は v1.4.0 のリリース ノートからのリンク先（README と install）だけ案内として残す。スクリーンショットは `tools/docs/screenshots.ps1` で生成する。 |
 | 2026-12-19 | パッケージを v1.4.1 から nuget.org で公開する。GitHub Actions（`.github/workflows/publish.yml`、手動実行のみ）から Trusted Publishing で push し、API キーは保存しない。 |
 | 2026-12-19 | `README.md` は英語にし、日本語版を `README.ja.md` に分ける（v1.4.2 から）。nuget.org は言語別の README を持てず、パッケージに入れた 1 つを全員に表示するため。 |
+| 2026-12-19 | パッケージに入れる README をパッケージごとに分ける（`src/<パッケージ>/README.md`、v1.4.4 から）。同じ README では `CalendarUI.Core` だけでカレンダーが動くと誤解されるため。 |

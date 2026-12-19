@@ -8,6 +8,7 @@ packages:
 
 | Version | Packages | Date | Main content |
 |---|---|---|---|
+| 1.4.4 | 1.4.4 | 2026-12-19 | A README for each package |
 | 1.4.3 | 1.4.3 | 2026-12-19 | Screenshots in the README |
 | 1.4.2 | 1.4.2 | 2026-12-19 | README in English |
 | 1.4.1 | 1.4.1 | 2026-12-19 | First version on nuget.org |
@@ -19,6 +20,12 @@ packages:
 
 All packages of one version belong together: use `CalendarUI.Core` and the UI package with the same version
 number. How to install or update is in [Installation](../guide/installation.md).
+
+## 1.4.4
+
+- Each package has a README of its own. The one of `CalendarUI.Core` says that it contains no control and which package to
+  install.
+- The controls are the same as in 1.4.3.
 
 ## 1.4.3
 

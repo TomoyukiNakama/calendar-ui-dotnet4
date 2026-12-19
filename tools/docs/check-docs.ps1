@@ -1,11 +1,11 @@
-# Checks the links of the Markdown documentation (README.md, README.ja.md, docs/**/*.md). Exit code 1 when something is broken.
+# Checks the links of the Markdown documentation (README.md, README.ja.md, src/*/README.md, docs/**/*.md). Exit code 1 when something is broken.
 #   ./tools/docs/check-docs.ps1
 # Checked:
 #   - a relative link points to a file that exists, and its #anchor to a heading of that file
 #   - a link to this repository on GitHub (.../blob/master/<path>) points to a file that exists here
 #   - an image on raw.githubusercontent.com (.../master/<path>, the READMEs) points to a file that exists here
 #   - a link to the published site (GitHub Pages) has its page in docs/site
-#   - README.md has no relative links: it is packed into the NuGet packages, where they lead nowhere
+#   - src/*/README.md have no relative links: they are packed into the NuGet packages, where they lead nowhere
 #   - the documentation site (docs/site) has every page in both languages: <path>.md and ja/<path>.md
 #   - in the site, a link that starts with / is a path of the site (docs/site/public/..., or a page)
 # Links to other sites are not fetched.
@@ -16,6 +16,7 @@ $raw = "https://raw.githubusercontent.com/TomoyukiNakama/calendar-ui-dotnet4/mas
 $published = "https://tomoyukinakama.github.io/calendar-ui-dotnet4/"
 
 $files = @(Get-Item (Join-Path $root "README.md"), (Join-Path $root "README.ja.md"))
+$files += Get-Item (Join-Path $root "src\*\README.md")
 $files += Get-ChildItem (Join-Path $root "docs") -Recurse -Filter *.md |
     Where-Object { $_.FullName -notmatch '\\(node_modules|\.vitepress)\\' }
 $site = Join-Path $root "docs\site"
@@ -79,8 +80,8 @@ foreach ($file in $files) {
             }
             if ($target -match '^[a-z][a-z0-9+.-]*:') { continue }                # other sites, mailto: ...
 
-            if ($relative -eq "README.md" -and -not $target.StartsWith("#")) {
-                $problems.Add("$where  (README.md is packed into the NuGet packages: use $repository/blob/master/...)")
+            if ($relative -match "^src/[^/]+/README\.md$" -and -not $target.StartsWith("#")) {
+                $problems.Add("$where  (this README is packed into the NuGet package: use $repository/blob/master/...)")
                 continue
             }
 

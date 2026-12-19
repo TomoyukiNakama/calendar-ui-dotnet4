@@ -91,5 +91,5 @@ CalendarUI.sln
 - 高 DPI: Avalonia・WPF は標準対応。WinForms は PerMonitorV2（`app.config` + `DeviceDpi` によるスケール）。
 - アクセシビリティ: 後続（v1.0 ではビュー内の日セル・イベントを UI オートメーションに公開しない。キーボードは Esc のみ）。
 - パッケージ: `CalendarUI.Core` / `CalendarUI.Avalonia` / `CalendarUI.WinForms` / `CalendarUI.Wpf` の 4 つ（`./build.ps1 -Configuration Release -Pack`
-  で `artifacts/` に作成）。README と THIRD-PARTY-NOTICES を同梱し、Avalonia 依存は `[11.3.23, 12.0)`。
+  で `artifacts/` に作成）。パッケージごとの README（`src/<パッケージ>/README.md`）と THIRD-PARTY-NOTICES を同梱し、Avalonia 依存は `[11.3.23, 12.0)`。
 - RTL: v1.0 は非対応（LTR のみ）。
