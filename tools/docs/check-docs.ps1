@@ -1,4 +1,4 @@
-# Checks the links of the Markdown documentation (README.md, docs/**/*.md). Exit code 1 when something is broken.
+# Checks the links of the Markdown documentation (README.md, README.ja.md, docs/**/*.md). Exit code 1 when something is broken.
 #   ./tools/docs/check-docs.ps1
 # Checked:
 #   - a relative link points to a file that exists, and its #anchor to a heading of that file
@@ -13,7 +13,7 @@ $root = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 $repository = "https://github.com/TomoyukiNakama/calendar-ui-dotnet4"
 $published = "https://tomoyukinakama.github.io/calendar-ui-dotnet4/"
 
-$files = @(Get-Item (Join-Path $root "README.md"))
+$files = @(Get-Item (Join-Path $root "README.md"), (Join-Path $root "README.ja.md"))
 $files += Get-ChildItem (Join-Path $root "docs") -Recurse -Filter *.md |
     Where-Object { $_.FullName -notmatch '\\(node_modules|\.vitepress)\\' }
 $site = Join-Path $root "docs\site"
