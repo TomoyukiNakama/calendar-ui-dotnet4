@@ -22,7 +22,9 @@
 | PopupBackground | --ec-popup-bg-color | = Background | = Background |
 
 適用: Avalonia は `EventCalendar.CalendarTheme`、WinForms は `EventCalendarControl.CalendarTheme`。どちらもビュー・ツールバー・ポップアップ
-すべてに反映される（v1.0 で確認）。独自テーマは `CalendarTheme.Light with { EventBackground = "#..." }` のように作る。
+すべてに反映される（v1.0 で確認）。独自テーマは `CalendarTheme.Light.WithEventBackground("#...")` のように作る
+（プロパティごとに `WithXxx` メソッドがある。プロパティは init 専用で、.NET Framework の既定の C# 7.3 では
+`with` 式も初期化子も使えないため。C# 9 以降は `with { EventBackground = "#..." }` でもよい）。
 
 寸法トークン: `EventHeight`(dayGrid の 1 イベント行), `EventCornerRadius`, `EventColumnGap`(=.375rem → 6), `SlotHeight` 既定 24,
 `ToolbarHeight`, `DayHeaderHeight`, `TimeAxisWidth`, `MinTimedEventHeight`。

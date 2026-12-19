@@ -41,6 +41,69 @@ public sealed record CalendarTheme
     /// <summary>Opacity of the day number of days in other months (days.css).</summary>
     public double OtherMonthOpacity { get; init; } = 0.3;
 
+    // The With... methods do what a "with" expression does, for projects that compile as C# 7.3 (the default of
+    // .NET Framework projects), where init-only properties cannot be set.
+    /// <summary>Returns a copy of this theme with another <see cref="Background"/> (a CSS color text such as "#RRGGBB").</summary>
+    /// <exception cref="System.ArgumentNullException"><paramref name="value"/> is null.</exception>
+    public CalendarTheme WithBackground(string value) =>
+        this with { Background = value ?? throw new System.ArgumentNullException(nameof(value)) };
+    /// <summary>Returns a copy of this theme with another <see cref="Text"/> (a CSS color text such as "#RRGGBB").</summary>
+    /// <exception cref="System.ArgumentNullException"><paramref name="value"/> is null.</exception>
+    public CalendarTheme WithText(string value) =>
+        this with { Text = value ?? throw new System.ArgumentNullException(nameof(value)) };
+    /// <summary>Returns a copy of this theme with another <see cref="Border"/> (a CSS color text such as "#RRGGBB").</summary>
+    /// <exception cref="System.ArgumentNullException"><paramref name="value"/> is null.</exception>
+    public CalendarTheme WithBorder(string value) =>
+        this with { Border = value ?? throw new System.ArgumentNullException(nameof(value)) };
+    /// <summary>Returns a copy of this theme with another <see cref="ButtonBackground"/> (a CSS color text such as "#RRGGBB").</summary>
+    /// <exception cref="System.ArgumentNullException"><paramref name="value"/> is null.</exception>
+    public CalendarTheme WithButtonBackground(string value) =>
+        this with { ButtonBackground = value ?? throw new System.ArgumentNullException(nameof(value)) };
+    /// <summary>Returns a copy of this theme with another <see cref="ButtonBorder"/> (a CSS color text such as "#RRGGBB").</summary>
+    /// <exception cref="System.ArgumentNullException"><paramref name="value"/> is null.</exception>
+    public CalendarTheme WithButtonBorder(string value) =>
+        this with { ButtonBorder = value ?? throw new System.ArgumentNullException(nameof(value)) };
+    /// <summary>Returns a copy of this theme with another <see cref="ButtonActiveBackground"/> (a CSS color text such as "#RRGGBB").</summary>
+    /// <exception cref="System.ArgumentNullException"><paramref name="value"/> is null.</exception>
+    public CalendarTheme WithButtonActiveBackground(string value) =>
+        this with { ButtonActiveBackground = value ?? throw new System.ArgumentNullException(nameof(value)) };
+    /// <summary>Returns a copy of this theme with another <see cref="ButtonActiveBorder"/> (a CSS color text such as "#RRGGBB").</summary>
+    /// <exception cref="System.ArgumentNullException"><paramref name="value"/> is null.</exception>
+    public CalendarTheme WithButtonActiveBorder(string value) =>
+        this with { ButtonActiveBorder = value ?? throw new System.ArgumentNullException(nameof(value)) };
+    /// <summary>Returns a copy of this theme with another <see cref="TodayBackground"/> (a CSS color text such as "#RRGGBB").</summary>
+    /// <exception cref="System.ArgumentNullException"><paramref name="value"/> is null.</exception>
+    public CalendarTheme WithTodayBackground(string value) =>
+        this with { TodayBackground = value ?? throw new System.ArgumentNullException(nameof(value)) };
+    /// <summary>Returns a copy of this theme with another <see cref="HighlightBackground"/> (a CSS color text such as "#RRGGBB").</summary>
+    /// <exception cref="System.ArgumentNullException"><paramref name="value"/> is null.</exception>
+    public CalendarTheme WithHighlightBackground(string value) =>
+        this with { HighlightBackground = value ?? throw new System.ArgumentNullException(nameof(value)) };
+    /// <summary>Returns a copy of this theme with another <see cref="EventBackground"/> (a CSS color text such as "#RRGGBB").</summary>
+    /// <exception cref="System.ArgumentNullException"><paramref name="value"/> is null.</exception>
+    public CalendarTheme WithEventBackground(string value) =>
+        this with { EventBackground = value ?? throw new System.ArgumentNullException(nameof(value)) };
+    /// <summary>Returns a copy of this theme with another <see cref="EventText"/> (a CSS color text such as "#RRGGBB").</summary>
+    /// <exception cref="System.ArgumentNullException"><paramref name="value"/> is null.</exception>
+    public CalendarTheme WithEventText(string value) =>
+        this with { EventText = value ?? throw new System.ArgumentNullException(nameof(value)) };
+    /// <summary>Returns a copy of this theme with another <see cref="BackgroundEvent"/> (a CSS color text such as "#RRGGBB").</summary>
+    /// <exception cref="System.ArgumentNullException"><paramref name="value"/> is null.</exception>
+    public CalendarTheme WithBackgroundEvent(string value) =>
+        this with { BackgroundEvent = value ?? throw new System.ArgumentNullException(nameof(value)) };
+    /// <summary>Returns a copy of this theme with another <see cref="BackgroundEventOpacity"/> (from 0 to 1).</summary>
+    public CalendarTheme WithBackgroundEventOpacity(double value) => this with { BackgroundEventOpacity = value };
+    /// <summary>Returns a copy of this theme with another <see cref="NowIndicator"/> (a CSS color text such as "#RRGGBB").</summary>
+    /// <exception cref="System.ArgumentNullException"><paramref name="value"/> is null.</exception>
+    public CalendarTheme WithNowIndicator(string value) =>
+        this with { NowIndicator = value ?? throw new System.ArgumentNullException(nameof(value)) };
+    /// <summary>Returns a copy of this theme with another <see cref="PopupBackground"/> (a CSS color text such as "#RRGGBB").</summary>
+    /// <exception cref="System.ArgumentNullException"><paramref name="value"/> is null.</exception>
+    public CalendarTheme WithPopupBackground(string value) =>
+        this with { PopupBackground = value ?? throw new System.ArgumentNullException(nameof(value)) };
+    /// <summary>Returns a copy of this theme with another <see cref="OtherMonthOpacity"/> (from 0 to 1).</summary>
+    public CalendarTheme WithOtherMonthOpacity(double value) => this with { OtherMonthOpacity = value };
+
     /// <summary>The light theme: the default values of the properties.</summary>
     public static CalendarTheme Light { get; } = new();
 

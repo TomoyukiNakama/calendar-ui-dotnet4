@@ -63,18 +63,17 @@ window.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(
 
 ### 独自のテーマ
 
-`Light` か `Dark` をもとに、変えたい色だけを `with` で指定して新しいテーマを作ります。
+`Light` か `Dark` をもとに、変えたい色だけを `With...` メソッドで指定して新しいテーマを作ります。
+メソッドは色ごとにあり（`WithBackground`、`WithEventBackground` など、プロパティ名の前に `With` が付いた名前）、続けて書けます。
 
 ```csharp
-calendar.CalendarTheme = CalendarTheme.Light with
-{
-    EventBackground = "#2E7D32",       // イベントの既定の色
-    TodayBackground = "#E8F5E9",       // 今日の背景
-};
+calendar.CalendarTheme = CalendarTheme.Light
+    .WithEventBackground("#2E7D32")    // イベントの既定の色
+    .WithTodayBackground("#E8F5E9");   // 今日の背景
 ```
 
-- `with` 式は C# 9 以降の書き方です。.NET Framework のプロジェクトは既定で C# 7.3 なので、プロジェクト ファイルに
-  `<LangVersion>9.0</LangVersion>`（またはそれ以上）を指定してください。
+- `With...` メソッドは C# のどの版でも使えます（.NET Framework のプロジェクトの既定である C# 7.3 を含みます）。
+- C# 9 以降を使っているプロジェクトでは、`CalendarTheme.Light with { EventBackground = "#2E7D32" }` と書いても同じです。
 - 独自のテーマはコードで設定します。XAML の属性やデザイナーで選べるのは `Light` と `Dark` だけです。
 - テーマは作ったあとで書き換えられません。色を変えるときは、新しいテーマを作って `CalendarTheme` に入れ直します。
 
