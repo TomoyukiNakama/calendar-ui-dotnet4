@@ -26,8 +26,8 @@ Avalonia・WinForms・WPF の 3 つの UI フレームワークそれぞれに�
 - Avalonia 版では **Avalonia 11.3.x**。Avalonia 12 以降は .NET Framework に対応していないため、使えません。
 - WinForms 版と WPF 版には、ほかに必要なものはありません。
 
-パッケージは、リポジトリの [GitHub Releases のページ](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/releases) で
-配布しています。**nuget.org にはありません。** 使い方は [インストール](installation.md) で説明します。
+パッケージは [nuget.org](https://www.nuget.org/packages?q=CalendarUI) にあります。プロジェクトへの入れ方は
+[インストール](installation.md) で説明します。
 
 ## できること
 

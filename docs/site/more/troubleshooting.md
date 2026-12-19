@@ -12,13 +12,15 @@ designers.
 
 **Causes and fixes**:
 
-- **No package source is registered.** CalendarUI is not on nuget.org. You download the `.nupkg` files from
-  GitHub Releases and register the folder you put them in as a package source. Check that the folder is in the list
-  that `dotnet nuget list source` prints.
-- **The `.nupkg` of `CalendarUI.Core` is not in the folder.** The UI packages need `CalendarUI.Core`. Put
-  `CalendarUI.Core.<version>.nupkg` of the same version into the same folder.
-- **Visual Studio looks at another package source.** In "Manage NuGet Packages", choose your source (or "All") under
+- **nuget.org is not a package source.** The packages are on nuget.org. Check that `https://api.nuget.org/v3/index.json`
+  is in the list that `dotnet nuget list source` prints and is enabled. If it is missing, add it with
+  `dotnet nuget add source https://api.nuget.org/v3/index.json --name nuget.org`.
+- **Visual Studio looks at another package source.** In "Manage NuGet Packages", choose `nuget.org` (or "All") under
   "Package source" at the top right.
+- **The version is older than 1.4.1 (NU1102).** nuget.org has 1.4.1 and later. Use one of these versions; older ones
+  are only on [GitHub Releases](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/releases).
+- **You use packages you built yourself, and `CalendarUI.Core` is not in the folder.** Put
+  `CalendarUI.Core.<version>.nupkg` of the same version into the folder of the UI package.
 
 The steps are in [Installation](../guide/installation.md).
 

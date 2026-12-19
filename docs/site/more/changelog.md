@@ -2,11 +2,13 @@
 
 What changed in each version of CalendarUI, newest first.
 
-Packages are published on [GitHub Releases](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/releases), not
-on nuget.org. Not every version was published as packages:
+Packages are on [nuget.org](https://www.nuget.org/packages?q=CalendarUI) since 1.4.1. The earlier ones are on
+[GitHub Releases](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/releases). Not every version was published as
+packages:
 
 | Version | Packages | Date | Main content |
 |---|---|---|---|
+| 1.4.1 | 1.4.1 | 2026-12-19 | First version on nuget.org |
 | 1.4 | 1.4.0 | 2026-12-19 | Resources, timelines, resource timelines, `With...` methods for themes |
 | 1.3 | — (included in 1.4.0) | — | Designer support for WPF |
 | 1.2 | 1.2.0 | 2026-12-18 | The WPF control |
@@ -16,7 +18,10 @@ on nuget.org. Not every version was published as packages:
 All packages of one version belong together: use `CalendarUI.Core` and the UI package with the same version
 number. How to install or update is in [Installation](../guide/installation.md).
 
-## Unreleased
+## 1.4.1
+
+The first version on nuget.org (`CalendarUI.Core`, `CalendarUI.Avalonia`, `CalendarUI.WinForms`, `CalendarUI.Wpf`).
+The controls behave as in 1.4.0.
 
 - This documentation site, in English and Japanese, replaces the guide that was in `docs/guide` of the repository.
 - Corrected the IntelliSense description of `SlotLabelInterval`: when it is not set and a slot is shorter than an

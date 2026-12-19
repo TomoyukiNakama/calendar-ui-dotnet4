@@ -91,7 +91,7 @@ The background color of an event is the first of these that is set. The text col
 - To remove a default color, set `EventColor` to `null` or an empty string in Avalonia and WPF, and to `Color.Empty` in WinForms. The alpha value of a WinForms `Color` is not used.
 - The option `EventBackgroundColor` has no control property. Set it through the engine, with a string in every UI: `calendar.Engine.SetOptions(o => o.EventBackgroundColor = "#00897B");`
 - In a resource view, an event that belongs to several resources takes the color of the resource of the column or row it is drawn in. In the other views it takes the color of the first of its resources in the list of resources. A child resource does not inherit the color of its parent.
-- To change the color that is used when nothing else is set, change the theme: `calendar.CalendarTheme = CalendarTheme.Light.WithEventBackground("#2E7D32").WithEventText("#FFFFFF");` (the `With...` methods exist in versions after 1.4.0).
+- To change the color that is used when nothing else is set, change the theme: `calendar.CalendarTheme = CalendarTheme.Light.WithEventBackground("#2E7D32").WithEventText("#FFFFFF");` (the `With...` methods exist since v1.4).
 
 ## See also
 

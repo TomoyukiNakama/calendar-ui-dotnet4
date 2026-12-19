@@ -9,8 +9,7 @@ month view with three events, and that reacts when an event is clicked.
 
 - Windows with the .NET SDK and the .NET Framework 4.8 development tools. The ".NET desktop development" workload
   of Visual Studio 2022 installs both.
-- A folder with the `.nupkg` files of `CalendarUI.Avalonia` and `CalendarUI.Core`, registered as a package source:
-  steps 1 and 2 of [Installation](installation.md), up to `dotnet nuget add source`.
+- An internet connection, to get the packages from nuget.org. [Installation](installation.md) has the details.
 
 Use Avalonia **11.3.x**. Avalonia 12 and later do not support .NET Framework.
 

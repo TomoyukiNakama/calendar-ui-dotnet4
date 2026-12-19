@@ -91,7 +91,7 @@ calendar.EventTextColor = "white";     // 既定の文字色
 - 既定の色を取り消すには、Avalonia と WPF では `EventColor` に `null` か空の文字列を、WinForms では `Color.Empty` を設定します。WinForms の `Color` の透明度（アルファ）は使われません。
 - オプション `EventBackgroundColor` は、コントロールのプロパティにはありません。どの UI でも、エンジンから文字列で設定します: `calendar.Engine.SetOptions(o => o.EventBackgroundColor = "#00897B");`
 - リソースのビューでは、複数のリソースに属するイベントは、表示している列・行のリソースの色になります。それ以外のビューでは、属するリソースのうち、リソースの一覧で最初にあるものの色になります。子のリソースは、親の色を引き継ぎません。
-- 何も設定していないときの色を変えるには、テーマを変えます: `calendar.CalendarTheme = CalendarTheme.Light.WithEventBackground("#2E7D32").WithEventText("#FFFFFF");`（`With...` メソッドは 1.4.0 より後の版にあります）。
+- 何も設定していないときの色を変えるには、テーマを変えます: `calendar.CalendarTheme = CalendarTheme.Light.WithEventBackground("#2E7D32").WithEventText("#FFFFFF");`（`With...` メソッドは v1.4 からあります）。
 
 ## 関連ページ
 

@@ -111,5 +111,5 @@ description: Workflow and conventions for writing the user-facing documentation 
 
 - `refs/` を編集しない。参照実装のドキュメントの文章をそのまま写さない（挙動の確認に使い、文章は自分で書く）。
 - 未実装の機能、存在しないパッケージ バージョン、確かめていない既定値を書かない。
-- nuget.org から入手できると書かない（配布は GitHub Releases のみ）。
+- nuget.org にない版を、あるように書かない（nuget.org にあるのは 1.4.1 以降。1.4.0 以前は GitHub Releases のみ）。
 - 文書のためにコードの公開 API や挙動を変えない（必要なら先にユーザーへ提案する）。

@@ -13,8 +13,7 @@ Here you write every file by hand, so that nothing is hidden. If you prefer a Vi
 
 - Windows with the .NET SDK and the .NET Framework 4.8 development tools. The ".NET desktop development" workload
   of Visual Studio 2022 installs both.
-- A folder with the `.nupkg` files of `CalendarUI.Wpf` and `CalendarUI.Core`, registered as a package source:
-  steps 1 and 2 of [Installation](installation.md), up to `dotnet nuget add source`.
+- An internet connection, to get the packages from nuget.org. [Installation](installation.md) has the details.
 
 ## 1. Create the project
 

@@ -11,13 +11,15 @@
 
 **原因と対処**:
 
-- **パッケージ ソースを登録していない。** CalendarUI は nuget.org にはありません。GitHub Releases から `.nupkg` を
-  ダウンロードし、置いたフォルダーをパッケージ ソースとして登録します。`dotnet nuget list source` の一覧にそのフォルダーが
-  あるか確かめてください。
-- **`CalendarUI.Core` の `.nupkg` がフォルダーにない。** UI のパッケージは `CalendarUI.Core` を必要とします。
-  同じバージョンの `CalendarUI.Core.<バージョン>.nupkg` を同じフォルダーに置きます。
+- **nuget.org がパッケージ ソースにない。** パッケージは nuget.org にあります。`dotnet nuget list source` の一覧に
+  `https://api.nuget.org/v3/index.json` があり、有効になっているか確かめてください。なければ
+  `dotnet nuget add source https://api.nuget.org/v3/index.json --name nuget.org` で追加します。
 - **Visual Studio で別のパッケージ ソースを見ている。** 「NuGet パッケージの管理」の右上の「パッケージ ソース」で、
-  登録したソース（または「すべて」）を選びます。
+  `nuget.org`（または「すべて」）を選びます。
+- **1.4.1 より前の版を指定している（NU1102）。** nuget.org にあるのは 1.4.1 以降です。1.4.1 以降を指定してください。
+  それより前の版は [GitHub Releases](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/releases) にだけあります。
+- **自分で作ったパッケージを使っていて、フォルダーに `CalendarUI.Core` がない。** UI のパッケージと同じフォルダーに、
+  同じバージョンの `CalendarUI.Core.<バージョン>.nupkg` を置きます。
 
 手順は [インストール](../guide/installation.md) にあります。
 

@@ -27,9 +27,8 @@ not depend on a UI: the event and option types (`EventInput`, `HeaderToolbar`, `
   be used.
 - The WinForms and WPF packages need nothing else.
 
-The packages are distributed on the
-[GitHub Releases page](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/releases) of the repository.
-They are **not on nuget.org**. [Installation](installation.md) shows how to use them.
+The packages are on [nuget.org](https://www.nuget.org/packages?q=CalendarUI). [Installation](installation.md) shows
+how to add them to your project.
 
 ## What it can do
 

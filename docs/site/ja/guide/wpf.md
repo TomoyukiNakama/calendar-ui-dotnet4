@@ -13,8 +13,7 @@ v1.2 からあります。
 
 - Windows と、.NET SDK および .NET Framework 4.8 の開発環境。Visual Studio 2022 の「.NET デスクトップ開発」ワークロードを
   入れると両方そろいます。
-- `CalendarUI.Wpf` と `CalendarUI.Core` の `.nupkg` を置いたフォルダーと、そのパッケージ ソース登録。
-  [インストール](installation.md) の手順 1 と、手順 2 の `dotnet nuget add source` までです。
+- インターネット接続。パッケージを nuget.org から取得します。詳しくは [インストール](installation.md) にあります。
 
 ## 1. プロジェクトを作る
 

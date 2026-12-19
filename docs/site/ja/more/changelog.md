@@ -2,11 +2,13 @@
 
 CalendarUI の各バージョンで変わったことを、新しい順にまとめています。
 
-パッケージは nuget.org ではなく、[GitHub Releases](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/releases) で
-公開しています。すべてのバージョンがパッケージとして公開されたわけではありません。
+パッケージは、1.4.1 から [nuget.org](https://www.nuget.org/packages?q=CalendarUI) にあります。それより前のものは
+[GitHub Releases](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/releases) にあります。すべてのバージョンがパッケージとして
+公開されたわけではありません。
 
 | バージョン | パッケージ | 日付 | 主な内容 |
 |---|---|---|---|
+| 1.4.1 | 1.4.1 | 2026-12-19 | nuget.org で公開した最初の版 |
 | 1.4 | 1.4.0 | 2026-12-19 | リソース、タイムライン、リソース タイムライン、テーマの `With...` メソッド |
 | 1.3 | —（1.4.0 に含まれます） | — | WPF のデザイナー対応 |
 | 1.2 | 1.2.0 | 2026-12-18 | WPF のコントロール |
@@ -16,7 +18,10 @@ CalendarUI の各バージョンで変わったことを、新しい順にまと
 同じバージョンのパッケージは、そろえて使います（`CalendarUI.Core` と UI のパッケージを同じバージョン番号にします）。
 入れ方と更新の方法は [インストール](../guide/installation.md) にあります。
 
-## 未リリース
+## 1.4.1
+
+nuget.org で公開した最初の版です（`CalendarUI.Core`、`CalendarUI.Avalonia`、`CalendarUI.WinForms`、`CalendarUI.Wpf`）。
+コントロールの動作は 1.4.0 と同じです。
 
 - このドキュメント サイト（英語と日本語）を作りました。リポジトリの `docs/guide` にあったガイドは、このサイトに置き換わりました。
 - `SlotLabelInterval` の IntelliSense の説明を直しました。設定していないとき、スロットが 1 時間より短ければ、
