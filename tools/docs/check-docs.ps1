@@ -3,6 +3,7 @@
 # Checked:
 #   - a relative link points to a file that exists, and its #anchor to a heading of that file
 #   - a link to this repository on GitHub (.../blob/master/<path>) points to a file that exists here
+#   - an image on raw.githubusercontent.com (.../master/<path>, the READMEs) points to a file that exists here
 #   - a link to the published site (GitHub Pages) has its page in docs/site
 #   - README.md has no relative links: it is packed into the NuGet packages, where they lead nowhere
 #   - the documentation site (docs/site) has every page in both languages: <path>.md and ja/<path>.md
@@ -11,6 +12,7 @@
 $ErrorActionPreference = "Stop"
 $root = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 $repository = "https://github.com/TomoyukiNakama/calendar-ui-dotnet4"
+$raw = "https://raw.githubusercontent.com/TomoyukiNakama/calendar-ui-dotnet4/master/"
 $published = "https://tomoyukinakama.github.io/calendar-ui-dotnet4/"
 
 $files = @(Get-Item (Join-Path $root "README.md"), (Join-Path $root "README.ja.md"))
@@ -64,6 +66,10 @@ foreach ($file in $files) {
             if ($target.StartsWith("$repository/blob/master/") -or $target.StartsWith("$repository/tree/master/")) {
                 $path = ($target.Substring($repository.Length) -replace '^/(blob|tree)/master/', '') -replace '#.*$', ''
                 if (-not (Test-Path (Join-Path $root ([Uri]::UnescapeDataString($path))))) { $problems.Add("$where  (no such file in the repository)") }
+                continue
+            }
+            if ($target.StartsWith($raw)) {
+                if (-not (Test-Path (Join-Path $root ([Uri]::UnescapeDataString($target.Substring($raw.Length)))))) { $problems.Add("$where  (no such file in the repository)") }
                 continue
             }
             if ($target.StartsWith($published)) {
