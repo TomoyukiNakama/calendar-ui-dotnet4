@@ -17,6 +17,18 @@ Views: `dayGridMonth` / `dayGridWeek` / `dayGridDay`, `timeGridWeek` / `timeGrid
 resource (meeting room, person ...), `resourceTimeGridDay` / `resourceTimeGridWeek` and
 `resourceTimelineDay` / `resourceTimelineWeek` / `resourceTimelineMonth` / `resourceTimelineYear`.
 
+## Screenshots
+
+| Month (`dayGridMonth`) | Week (`timeGridWeek`) |
+|---|---|
+| ![Month](https://raw.githubusercontent.com/TomoyukiNakama/calendar-ui-dotnet4/master/docs/site/public/images/en/month-view.png) | ![Week](https://raw.githubusercontent.com/TomoyukiNakama/calendar-ui-dotnet4/master/docs/site/public/images/en/week-view.png) |
+| **A column per resource** (`resourceTimeGridDay`) | **List** (`listWeek`) |
+| ![A column per resource](https://raw.githubusercontent.com/TomoyukiNakama/calendar-ui-dotnet4/master/docs/site/public/images/en/resource-columns.png) | ![List](https://raw.githubusercontent.com/TomoyukiNakama/calendar-ui-dotnet4/master/docs/site/public/images/en/list-view.png) |
+| **A row per resource** (`resourceTimelineDay`) | **Timeline** (`timelineDay`) |
+| ![A row per resource](https://raw.githubusercontent.com/TomoyukiNakama/calendar-ui-dotnet4/master/docs/site/public/images/en/resource-timeline.png) | ![Timeline](https://raw.githubusercontent.com/TomoyukiNakama/calendar-ui-dotnet4/master/docs/site/public/images/en/timeline.png) |
+
+These are the WinForms control. The Avalonia and WPF controls have the same views, and all three have a dark theme.
+
 ## Documentation
 
 The documentation takes you step by step from the installation onwards. It is available in English and

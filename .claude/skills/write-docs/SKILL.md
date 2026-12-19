@@ -106,6 +106,8 @@ description: Workflow and conventions for writing the user-facing documentation 
 - **画像**: スクリーンショットは手で撮らず、`tools/docs/screenshots/Program.cs` に 1 枚足して `./tools/docs/screenshots.ps1` で作る
   （WinForms 版を固定の日時で描画し、`docs/site/public/images/{en,ja}/<名前>.png` に出力）。ページからは `![説明](/images/en/<名前>.png)`
   （日本語ページは `/images/ja/`）。Visual Studio の画面など自動で作れない画像は、撮る内容を挙げてユーザーに依頼する。
+  README の画像は `https://raw.githubusercontent.com/TomoyukiNakama/calendar-ui-dotnet4/master/docs/site/public/images/...` で参照する
+  （nuget.org が表示するのはこのホストなど一部だけ）。公開済みのパッケージの README からも参照されるので、使っている画像は改名・削除しない。
 
 ## 4. してはいけないこと
 

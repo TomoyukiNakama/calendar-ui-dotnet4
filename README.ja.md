@@ -17,6 +17,18 @@ API と見た目は [EventCalendar](https://github.com/vkurko/calendar)（vkurko
 リソース（会議室・担当者など）ごとの `resourceTimeGridDay` / `resourceTimeGridWeek` と
 `resourceTimelineDay` / `resourceTimelineWeek` / `resourceTimelineMonth` / `resourceTimelineYear`。
 
+## スクリーンショット
+
+| 月（`dayGridMonth`） | 週（`timeGridWeek`） |
+|---|---|
+| ![月](https://raw.githubusercontent.com/TomoyukiNakama/calendar-ui-dotnet4/master/docs/site/public/images/ja/month-view.png) | ![週](https://raw.githubusercontent.com/TomoyukiNakama/calendar-ui-dotnet4/master/docs/site/public/images/ja/week-view.png) |
+| **リソースごとの列**（`resourceTimeGridDay`） | **リスト**（`listWeek`） |
+| ![リソースごとの列](https://raw.githubusercontent.com/TomoyukiNakama/calendar-ui-dotnet4/master/docs/site/public/images/ja/resource-columns.png) | ![リスト](https://raw.githubusercontent.com/TomoyukiNakama/calendar-ui-dotnet4/master/docs/site/public/images/ja/list-view.png) |
+| **リソースごとの行**（`resourceTimelineDay`） | **タイムライン**（`timelineDay`） |
+| ![リソースごとの行](https://raw.githubusercontent.com/TomoyukiNakama/calendar-ui-dotnet4/master/docs/site/public/images/ja/resource-timeline.png) | ![タイムライン](https://raw.githubusercontent.com/TomoyukiNakama/calendar-ui-dotnet4/master/docs/site/public/images/ja/timeline.png) |
+
+WinForms 版の画面です。Avalonia 版と WPF 版にも同じビューがあり、3 つともダーク テーマを選べます。
+
 ## ドキュメント
 
 導入から順に学べるドキュメントが、日本語と[英語](https://tomoyukinakama.github.io/calendar-ui-dotnet4/guide/)であります。
