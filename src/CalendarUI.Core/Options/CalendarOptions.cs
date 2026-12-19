@@ -143,7 +143,7 @@ public sealed class CalendarOptions : OptionSet
     public CalendarDuration SlotDuration { get => Get(CalendarOptionKeys.SlotDuration); set => Set(CalendarOptionKeys.SlotDuration, value); }
     /// <summary>The height of a time slot in pixels at 96 DPI (option slotHeight).</summary>
     public double SlotHeight { get => Get(CalendarOptionKeys.SlotHeight); set => Set(CalendarOptionKeys.SlotHeight, value); }
-    /// <summary>The interval of the time labels (option slotLabelInterval); null lets the view choose, e.g. every hour in time grids with slots shorter than an hour.</summary>
+    /// <summary>The interval of the time labels (option slotLabelInterval); null lets the view choose: every second slot when a slot is shorter than an hour, else every slot.</summary>
     public CalendarDuration? SlotLabelInterval { get => Get(CalendarOptionKeys.SlotLabelInterval); set => Set(CalendarOptionKeys.SlotLabelInterval, value); }
     /// <summary>The format of the time labels of time grid and timeline views (option slotLabelFormat).</summary>
     public DateFormat SlotLabelFormat { get => Get(CalendarOptionKeys.SlotLabelFormat); set => Set(CalendarOptionKeys.SlotLabelFormat, value); }

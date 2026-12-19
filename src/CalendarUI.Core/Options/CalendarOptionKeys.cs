@@ -152,7 +152,7 @@ public static class CalendarOptionKeys
     /// <summary>Height of a slot in DIP.</summary>
     public static readonly CalendarOption<double> SlotHeight = new("slotHeight", 24, h => h > 0 ? h : 24);
 
-    /// <summary>Interval of the slot labels; null means every hour for slots under an hour, else every slot.</summary>
+    /// <summary>Interval of the slot labels; null means every second slot for slots under an hour, else every slot.</summary>
     public static readonly CalendarOption<CalendarDuration?> SlotLabelInterval = new("slotLabelInterval", null);
 
     /// <summary>The format of the time labels of time grid and timeline views (option slotLabelFormat).</summary>

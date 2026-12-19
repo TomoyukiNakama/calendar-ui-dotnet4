@@ -3,7 +3,8 @@
 `refs/calendar`（Svelte 製 EventCalendar v5.23, MIT, vkurko/calendar）の API と UI を参考に、
 **.NET Framework 4.8 で動作するカレンダー UI コンポーネント**を **Avalonia UI**・**WinForms**・**WPF** の 3 系統で提供するプロジェクト。
 
-- 利用者向けドキュメント: `README.md`（入口。NuGet パッケージに同梱）と `docs/guide/`（導入・使い方）。書くときは `/write-docs` スキル。
+- 利用者向けドキュメント: `README.md`（入口。NuGet パッケージに同梱）と `docs/site/`（ドキュメント サイト。VitePress、**英語と日本語**、
+  GitHub Pages で公開）。書くときは `/write-docs` スキル。
 - 仕様書（開発者向け）: `docs/spec/README.md` から辿る。実装前に該当章を読み、仕様と実装がずれたら仕様を先に直す。
 - 参照実装: `refs/calendar/`（読み取り専用。編集しない）。
   - API 型定義: `refs/calendar/packages/core/types/index.d.ts`
@@ -53,5 +54,6 @@ Avalonia の UI テストは `[AvaloniaFact]` ではなく `[Fact]` + `Headless.
 - 機能移植は `/port-feature` スキルの手順に従う（参照確認 → Core + テスト → Avalonia → WinForms → WPF → 仕様の対応表更新）。
 - 参照実装のどこを読めばよいか分からないときは `/ref-lookup` スキル。
 - ドキュメントは `/write-docs` スキルの手順と決まりに従う。公開 API の事実は `./tools/docs/api-surface.ps1`、
-  リンクは `./tools/docs/check-docs.ps1` で確かめる。公開 API・既定値・挙動を変えたら、同じ変更で README / `docs/guide/` / XML コメントも直す。
+  リンクは `./tools/docs/check-docs.ps1` で確かめる。公開 API・既定値・挙動を変えたら、同じ変更で README / `docs/site/`（英語と日本語の両方）/ XML コメントも直す。
+  サイトの確認は `cd docs/site; npm run build`、スクリーンショットは `./tools/docs/screenshots.ps1`。
 - 進捗は `docs/spec/02-api.md` の「オプション対応表」と `docs/spec/README.md` のロードマップで管理する。
