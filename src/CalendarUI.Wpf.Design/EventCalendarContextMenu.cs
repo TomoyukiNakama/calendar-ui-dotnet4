@@ -11,6 +11,7 @@ namespace CalendarUI.Wpf.Design;
 /// </summary>
 public sealed class EventCalendarContextMenu : PrimarySelectionContextMenuProvider
 {
+    /// <summary>Build the menu from <c>DesignActions.All</c>: one submenu per group, with a check mark on the current view and theme.</summary>
     public EventCalendarContextMenu()
     {
         var checkable = new List<(MenuAction Item, DesignAction Action)>();

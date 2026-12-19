@@ -80,6 +80,7 @@ public sealed class TimelineView : Control
     /// <summary>Set by the EventCalendar: its DrawEvent handlers.</summary>
     internal Func<EventDrawingEventArgs, bool>? CustomDraw { get; set; }
 
+    /// <inheritdoc/>
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
@@ -107,18 +108,21 @@ public sealed class TimelineView : Control
         _body.InvalidateVisual();
     }
 
+    /// <inheritdoc/>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
         _nowTimer.Start();
     }
 
+    /// <inheritdoc/>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
         _nowTimer.Stop();
     }
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -129,6 +133,7 @@ public sealed class TimelineView : Control
         }
     }
 
+    /// <inheritdoc/>
     protected override Size MeasureOverride(Size availableSize)
     {
         var size = new Size(double.IsInfinity(availableSize.Width) ? 800 : availableSize.Width,
@@ -141,6 +146,7 @@ public sealed class TimelineView : Control
         return size;
     }
 
+    /// <inheritdoc/>
     protected override Size ArrangeOverride(Size finalSize)
     {
         EnsureLayout(finalSize);

@@ -5,6 +5,7 @@ using System.Linq;
 
 namespace CalendarUI;
 
+/// <summary>What the eventFilter option is called with: one event and its context.</summary>
 public sealed class EventFilterInfo
 {
     internal EventFilterInfo(CalendarEvent @event, int index, IReadOnlyList<CalendarEvent> events, CalendarView view)
@@ -15,9 +16,13 @@ public sealed class EventFilterInfo
         View = view;
     }
 
+    /// <summary>The event to keep (return true) or hide (return false).</summary>
     public CalendarEvent Event { get; }
+    /// <summary>The zero-based index of the event in <see cref="Events"/>.</summary>
     public int Index { get; }
+    /// <summary>All the events of the calendar, before filtering.</summary>
     public IReadOnlyList<CalendarEvent> Events { get; }
+    /// <summary>The current view.</summary>
     public CalendarView View { get; }
 }
 
@@ -42,6 +47,7 @@ public static class CalendarOptionKeys
     /// <summary>How far prev/next move; null means <see cref="Duration"/>.</summary>
     public static readonly CalendarOption<CalendarDuration?> DateIncrement = new("dateIncrement", null);
 
+    /// <summary>The first day of the week (option firstDay).</summary>
     public static readonly CalendarOption<DayOfWeek> FirstDay = new("firstDay", DayOfWeek.Sunday);
 
     /// <summary>Days of week that are not displayed. Duplicates are removed.</summary>
@@ -73,6 +79,7 @@ public static class CalendarOptionKeys
     /// <summary>The view title, formatted as a range over the current range (end inclusive).</summary>
     public static readonly CalendarOption<DateFormat> TitleFormat = new("titleFormat", DateFormat.MediumDateRange);
 
+    /// <summary>The format of the day headers of day grid, time grid and timeline views (option dayHeaderFormat).</summary>
     public static readonly CalendarOption<DateFormat> DayHeaderFormat =
         new("dayHeaderFormat", DateFormat.WeekdayShortMonthDay);
 
@@ -100,13 +107,13 @@ public static class CalendarOptionKeys
     public static readonly CalendarOption<IReadOnlyDictionary<string, CustomButton>> CustomButtons =
         new("customButtons", EmptyButtons, b => b ?? EmptyButtons);
 
-    /// <summary>The texts of the prev and next buttons ("‹" and "›" by default; reference icons).</summary>
+    /// <summary>The texts drawn on buttons, by name: prev and next ("‹" and "›" by default), and expand and collapse of resource timelines ("+" and "−"); reference option icons.</summary>
     public static readonly CalendarOption<IReadOnlyDictionary<string, string>> Icons =
         new("icons", EmptyTexts, t => t ?? EmptyTexts);
 
     /// <summary>
     /// The text of an event (eventContent): replaces its time and title where it is not null. Custom drawing goes
-    /// through the UI controls (DrawEvent).
+    /// through the UI controls (CustomDrawEvent).
     /// </summary>
     public static readonly CalendarOption<Func<EventContentInfo, string?>?> EventContent = new("eventContent", null);
 
@@ -118,6 +125,7 @@ public static class CalendarOptionKeys
     /// <summary>Vertical gap between events in day grids, in DIP.</summary>
     public static readonly CalendarOption<double> EventGap = new("eventGap", 1);
 
+    /// <summary>Show week numbers (option weekNumbers).</summary>
     public static readonly CalendarOption<bool> WeekNumbers = new("weekNumbers", false);
 
     /// <summary>Text of the week number from (week, date); null means "W" and two digits.</summary>
@@ -139,7 +147,7 @@ public static class CalendarOptionKeys
     /// (as in timelineMonth / timelineYear) makes timeline slots of a day; time grids then use 30 minutes.
     /// </summary>
     public static readonly CalendarOption<CalendarDuration> SlotDuration =
-        new("slotDuration", CalendarDuration.FromSeconds(1800), d => d.Seconds > 0 || !d.IsZero ? d : CalendarDuration.FromSeconds(1800));
+        new("slotDuration", CalendarDuration.FromSeconds(1800), d => IsPositive(d) ? d : CalendarDuration.FromSeconds(1800));
 
     /// <summary>Height of a slot in DIP.</summary>
     public static readonly CalendarOption<double> SlotHeight = new("slotHeight", 24, h => h > 0 ? h : 24);
@@ -147,6 +155,7 @@ public static class CalendarOptionKeys
     /// <summary>Interval of the slot labels; null means every hour for slots under an hour, else every slot.</summary>
     public static readonly CalendarOption<CalendarDuration?> SlotLabelInterval = new("slotLabelInterval", null);
 
+    /// <summary>The format of the time labels of time grid and timeline views (option slotLabelFormat).</summary>
     public static readonly CalendarOption<DateFormat> SlotLabelFormat = new("slotLabelFormat", DateFormat.Time);
 
     /// <summary>First time shown in a day.</summary>
@@ -204,19 +213,22 @@ public static class CalendarOptionKeys
     /// <summary>Days and times can be selected by dragging over them.</summary>
     public static readonly CalendarOption<bool> Selectable = new("selectable", false);
 
+    /// <summary>How far the pointer must move, in pixels, before a press becomes a selection (option selectMinDistance, default 5).</summary>
     public static readonly CalendarOption<double> SelectMinDistance = new("selectMinDistance", 5);
 
     /// <summary>Color of the selection; null means the theme's event color.</summary>
     public static readonly CalendarOption<string?> SelectBackgroundColor = new("selectBackgroundColor", null);
 
-    /// <summary>The step of drags, resizes and selections in time grids; null means slotDuration.</summary>
+    /// <summary>The time step of drags, resizes and selections in time grids and timelines; null means slotDuration.</summary>
     public static readonly CalendarOption<CalendarDuration?> SnapDuration = new("snapDuration", null);
 
     /// <summary>Return false to refuse a position while dragging (the preview stays at the last allowed one).</summary>
     public static readonly CalendarOption<Func<EventChangeEventArgs, bool>?> DragConstraint = new("dragConstraint", null);
 
+    /// <summary>A function that returns false to refuse a size while an event is resized (option resizeConstraint).</summary>
     public static readonly CalendarOption<Func<EventChangeEventArgs, bool>?> ResizeConstraint = new("resizeConstraint", null);
 
+    /// <summary>A function that returns false to refuse a range while selecting (option selectConstraint).</summary>
     public static readonly CalendarOption<Func<SelectEventArgs, bool>?> SelectConstraint = new("selectConstraint", null);
 
     /// <summary>A click elsewhere in the calendar clears the selection.</summary>
@@ -233,8 +245,10 @@ public static class CalendarOptionKeys
     /// <summary>Shorthand for <see cref="EventBackgroundColor"/>. Colors are CSS-like strings ("#RRGGBB", "red").</summary>
     public static readonly CalendarOption<string?> EventColor = new("eventColor", null);
 
+    /// <summary>The default background color of events (option eventBackgroundColor), as CSS text; wins over <see cref="EventColor"/>.</summary>
     public static readonly CalendarOption<string?> EventBackgroundColor = new("eventBackgroundColor", null);
 
+    /// <summary>The default text color of events (option eventTextColor), as CSS text.</summary>
     public static readonly CalendarOption<string?> EventTextColor = new("eventTextColor", null);
 
     // --- Events -------------------------------------------------------------------------------------
@@ -243,6 +257,7 @@ public static class CalendarOptionKeys
     public static readonly CalendarOption<IReadOnlyList<EventInput>> Events =
         new("events", Array.Empty<EventInput>(), e => e ?? Array.Empty<EventInput>());
 
+    /// <summary>The sources events are fetched from for the shown range (option eventSources); when not empty, they are used instead of <see cref="Events"/>.</summary>
     public static readonly CalendarOption<IReadOnlyList<IEventSource>> EventSources =
         new("eventSources", Array.Empty<IEventSource>(), s => s ?? Array.Empty<IEventSource>());
 
@@ -252,7 +267,7 @@ public static class CalendarOptionKeys
     /// <summary>Return false to hide an event.</summary>
     public static readonly CalendarOption<Func<EventFilterInfo, bool>?> EventFilter = new("eventFilter", null);
 
-    /// <summary>Sort order of events; null means by start, all-day events first.</summary>
+    /// <summary>Sort order of events; null means by start, and all-day events first among events with the same start.</summary>
     public static readonly CalendarOption<Comparison<CalendarEvent>?> EventOrder = new("eventOrder", null);
 
     // --- Resources (plugins/resource-time-grid, resource-timeline) -------------------------------------
@@ -283,4 +298,8 @@ public static class CalendarOptionKeys
 
     /// <summary>The month row of timelineMonth / timelineYear headers (option monthHeaderFormat).</summary>
     public static readonly CalendarOption<DateFormat> MonthHeaderFormat = new("monthHeaderFormat", DateFormat.MonthLong);
+
+    // A duration that goes forward: no negative part, and not zero
+    private static bool IsPositive(CalendarDuration d) =>
+        d.Years >= 0 && d.Months >= 0 && d.Days >= 0 && d.Seconds >= 0 && !d.IsZero;
 }

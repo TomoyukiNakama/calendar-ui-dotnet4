@@ -22,21 +22,25 @@ public class EventCalendarControlDesigner : ControlDesigner
 
     private EventCalendarControl Calendar => (EventCalendarControl)Control;
 
+    /// <inheritdoc/>
     public override void Initialize(IComponent component)
     {
         base.Initialize(component);
         Calendar.ToolbarItemInvoking = OnToolbarItemInvoking;
     }
 
+    /// <inheritdoc/>
     protected override void Dispose(bool disposing)
     {
         if (disposing && Control is EventCalendarControl calendar) calendar.ToolbarItemInvoking = null;
         base.Dispose(disposing);
     }
 
+    /// <inheritdoc/>
     public override DesignerActionListCollection ActionLists =>
         _actionLists ??= new DesignerActionListCollection { new EventCalendarActionList(this) };
 
+    /// <inheritdoc/>
     public override DesignerVerbCollection Verbs =>
         _verbs ??= new DesignerVerbCollection
         {
@@ -78,6 +82,7 @@ public class EventCalendarActionList : DesignerActionList
 {
     private readonly EventCalendarControlDesigner _designer;
 
+    /// <summary>Create the smart tag for the control of the designer; it opens by itself when the control is added to a form.</summary>
     public EventCalendarActionList(EventCalendarControlDesigner designer)
         : base(designer.Component)
     {
@@ -85,6 +90,7 @@ public class EventCalendarActionList : DesignerActionList
         AutoShow = true;
     }
 
+    /// <summary>The view shown (option view); set through the designer, so the change is saved and can be undone.</summary>
     [TypeConverter(typeof(ViewNameConverter))]
     public string View
     {
@@ -92,36 +98,44 @@ public class EventCalendarActionList : DesignerActionList
         set => _designer.SetProperty(nameof(View), value);
     }
 
+    /// <summary>The first day of the week (option firstDay); set through the designer, so the change is saved and can be undone.</summary>
     public DayOfWeek FirstDay
     {
         get => (DayOfWeek)_designer.GetProperty(nameof(FirstDay))!;
         set => _designer.SetProperty(nameof(FirstDay), value);
     }
 
+    /// <summary>The colors, Light or Dark; set through the designer, so the change is saved and can be undone.</summary>
     public CalendarTheme CalendarTheme
     {
         get => (CalendarTheme)_designer.GetProperty(nameof(CalendarTheme))!;
         set => _designer.SetProperty(nameof(CalendarTheme), value);
     }
 
+    /// <summary>Events can be dragged and resized (option editable); set through the designer, so the change is saved and can be undone.</summary>
     public bool Editable
     {
         get => (bool)_designer.GetProperty(nameof(Editable))!;
         set => _designer.SetProperty(nameof(Editable), value);
     }
 
+    /// <summary>Days and times can be selected by dragging (option selectable); set through the designer, so the change is saved and can be undone.</summary>
     public bool Selectable
     {
         get => (bool)_designer.GetProperty(nameof(Selectable))!;
         set => _designer.SetProperty(nameof(Selectable), value);
     }
 
+    /// <summary>Show the previous dates on the design surface; a preview that is not saved.</summary>
     public void Previous() => _designer.Target.Prev();
 
+    /// <summary>Show the next dates on the design surface; a preview that is not saved.</summary>
     public void Next() => _designer.Target.Next();
 
+    /// <summary>Show today on the design surface; a preview that is not saved.</summary>
     public void Today() => _designer.Target.GotoToday();
 
+    /// <inheritdoc/>
     public override DesignerActionItemCollection GetSortedActionItems() => new()
     {
         new DesignerActionHeaderItem("Calendar"),

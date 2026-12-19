@@ -25,8 +25,10 @@ public sealed class EventDrawingEventArgs : EventArgs
     /// <summary>The graphics, translated so that <see cref="Bounds"/> is where the event goes.</summary>
     public Graphics Graphics { get; }
 
+    /// <summary>The rectangle of the event in the coordinates of <see cref="Graphics"/>, in pixels.</summary>
     public Rectangle Bounds { get; }
 
+    /// <summary>The event being drawn.</summary>
     public CalendarEvent Event { get; }
 
     /// <summary>The title, or the eventContent text.</summary>
@@ -38,6 +40,7 @@ public sealed class EventDrawingEventArgs : EventArgs
     /// <summary>The resolved event colors (already faded for a dragged event and its preview).</summary>
     public Color Background { get; }
 
+    /// <summary>The resolved text color of the event (already faded for a dragged event and its preview).</summary>
     public Color Foreground { get; }
 
     /// <summary>A box in the time grid rather than a bar in a grid of days or the all-day row.</summary>

@@ -21,32 +21,42 @@ namespace CalendarUI.Avalonia;
 [TemplatePart("PART_ViewHost", typeof(ContentPresenter))]
 public partial class EventCalendar : TemplatedControl
 {
+    /// <summary>Identifies the <see cref="Events"/> styled property.</summary>
     public static readonly StyledProperty<IEnumerable<EventInput>?> EventsProperty =
         AvaloniaProperty.Register<EventCalendar, IEnumerable<EventInput>?>(nameof(Events));
 
+    /// <summary>Identifies the <see cref="CalendarResources"/> styled property.</summary>
     public static readonly StyledProperty<IEnumerable<ResourceInput>?> CalendarResourcesProperty =
         AvaloniaProperty.Register<EventCalendar, IEnumerable<ResourceInput>?>(nameof(CalendarResources));
 
+    /// <summary>Identifies the <see cref="View"/> styled property.</summary>
     public static readonly StyledProperty<string> ViewProperty =
         AvaloniaProperty.Register<EventCalendar, string>(nameof(View), CalendarOptionKeys.View.DefaultValue);
 
+    /// <summary>Identifies the <see cref="FirstDay"/> styled property.</summary>
     public static readonly StyledProperty<DayOfWeek> FirstDayProperty =
-        AvaloniaProperty.Register<EventCalendar, DayOfWeek>(nameof(FirstDay));
+        AvaloniaProperty.Register<EventCalendar, DayOfWeek>(nameof(FirstDay), CalendarOptionKeys.FirstDay.DefaultValue);
 
+    /// <summary>Identifies the <see cref="DayMaxEvents"/> styled property.</summary>
     public static readonly StyledProperty<bool> DayMaxEventsProperty =
-        AvaloniaProperty.Register<EventCalendar, bool>(nameof(DayMaxEvents));
+        AvaloniaProperty.Register<EventCalendar, bool>(nameof(DayMaxEvents), CalendarOptionKeys.DayMaxEvents.DefaultValue);
 
+    /// <summary>Identifies the <see cref="WeekNumbers"/> styled property.</summary>
     public static readonly StyledProperty<bool> WeekNumbersProperty =
-        AvaloniaProperty.Register<EventCalendar, bool>(nameof(WeekNumbers));
+        AvaloniaProperty.Register<EventCalendar, bool>(nameof(WeekNumbers), CalendarOptionKeys.WeekNumbers.DefaultValue);
 
+    /// <summary>Identifies the <see cref="Culture"/> styled property.</summary>
     public static readonly StyledProperty<CultureInfo?> CultureProperty =
         AvaloniaProperty.Register<EventCalendar, CultureInfo?>(nameof(Culture));
 
+    /// <summary>Identifies the <see cref="HeaderToolbar"/> styled property.</summary>
     public static readonly StyledProperty<HeaderToolbar> HeaderToolbarProperty =
         AvaloniaProperty.Register<EventCalendar, HeaderToolbar>(nameof(HeaderToolbar), HeaderToolbar.Default);
 
+    /// <summary>Identifies the <see cref="CalendarTheme"/> styled property.</summary>
     public static readonly StyledProperty<CalendarTheme> CalendarThemeProperty =
-        AvaloniaProperty.Register<EventCalendar, CalendarTheme>(nameof(CalendarTheme), CalendarTheme.Light);
+        AvaloniaProperty.Register<EventCalendar, CalendarTheme>(nameof(CalendarTheme), CalendarTheme.Light,
+            coerce: (_, theme) => theme ?? CalendarTheme.Light);   // null means the default theme, as in the WPF control
 
     private CalendarToolbar? _toolbar;
     private ContentPresenter? _viewHost;
@@ -58,6 +68,7 @@ public partial class EventCalendar : TemplatedControl
     private INotifyCollectionChanged? _observedResources;
     private bool _syncingFromEngine;
 
+    /// <summary>Create the control with a new engine.</summary>
     public EventCalendar()
         : this(new CalendarEngine())
     {
@@ -82,12 +93,13 @@ public partial class EventCalendar : TemplatedControl
     /// <summary>The engine with all options, events and navigation.</summary>
     public CalendarEngine Engine { get; }
 
+    /// <summary>The user's options (the <see cref="CalendarEngine.Options"/> of <see cref="Engine"/>), including those without a property on the control.</summary>
     public CalendarOptions Options => Engine.Options;
 
-    /// <summary>Raised when the visible range changes (reference datesSet).</summary>
+    /// <summary>Raised when the visible range changes (callback datesSet).</summary>
     public event EventHandler<DatesSetEventArgs>? DatesSet;
 
-    /// <summary>A day or time was clicked (reference dateClick). The other notifications are on <see cref="Engine"/>.</summary>
+    /// <summary>Raised when a day or a time is clicked (callback dateClick).</summary>
     public event EventHandler<DateClickEventArgs>? DateClick;
 
     /// <summary>
@@ -103,43 +115,60 @@ public partial class EventCalendar : TemplatedControl
         return e.Handled;
     }
 
-    /// <summary>An event was clicked (eventClick).</summary>
+    /// <summary>Raised when an event is clicked without being dragged (callback eventClick).</summary>
     public event EventHandler<CalendarEventEventArgs>? EventClick;
 
-    /// <summary>An event was dragged to a new place (eventDrop).</summary>
+    /// <summary>Raised when an event was dragged to a new place; <c>Revert()</c> of the args undoes the move (callback eventDrop).</summary>
     public event EventHandler<EventChangeEventArgs>? EventDrop;
 
-    /// <summary>A resource of a resource timeline was expanded or collapsed with its expander (resourceExpand).</summary>
+    /// <summary>Raised when a resource of a resource timeline was expanded or collapsed with its expander (reference resourceExpand).</summary>
     public event EventHandler<ResourceExpandEventArgs>? ResourceExpandChanged;
 
-    /// <summary>An event was resized (eventResize).</summary>
+    /// <summary>Raised when an event was resized; <c>Revert()</c> of the args undoes the change (callback eventResize).</summary>
     public event EventHandler<EventChangeEventArgs>? EventResize;
 
-    /// <summary>A range of days or times was selected (select).</summary>
+    /// <summary>Raised when a range of days or times was selected (callback select).</summary>
     public event EventHandler<SelectEventArgs>? Select;
 
+    /// <summary>The events (option events); an ObservableCollection is followed.</summary>
     public IEnumerable<EventInput>? Events { get => GetValue(EventsProperty); set => SetValue(EventsProperty, value); }
 
-    /// <summary>The resources of the resource views (option resources; named so because the control has Resources). An <see cref="INotifyCollectionChanged"/> collection is followed.</summary>
+    /// <summary>The resources of the resource views (option resources); an ObservableCollection is followed.</summary>
     public IEnumerable<ResourceInput>? CalendarResources { get => GetValue(CalendarResourcesProperty); set => SetValue(CalendarResourcesProperty, value); }
+    /// <summary>The view shown (option view): dayGridMonth, timeGridWeek, listWeek, …</summary>
     public string View { get => GetValue(ViewProperty); set => SetValue(ViewProperty, value); }
+    /// <summary>The first day of the week (option firstDay).</summary>
     public DayOfWeek FirstDay { get => GetValue(FirstDayProperty); set => SetValue(FirstDayProperty, value); }
+    /// <summary>Limit the events of a day cell to its height and show "+N more" (option dayMaxEvents).</summary>
     public bool DayMaxEvents { get => GetValue(DayMaxEventsProperty); set => SetValue(DayMaxEventsProperty, value); }
+    /// <summary>Show week numbers (option weekNumbers).</summary>
     public bool WeekNumbers { get => GetValue(WeekNumbersProperty); set => SetValue(WeekNumbersProperty, value); }
+    /// <summary>The culture of texts and formats (option locale); empty means the current culture.</summary>
     public CultureInfo? Culture { get => GetValue(CultureProperty); set => SetValue(CultureProperty, value); }
+    /// <summary>The toolbar items (option headerToolbar) as "start | center | end": title, prev, next, today, view names and custom buttons; commas join a button group.</summary>
     public HeaderToolbar HeaderToolbar { get => GetValue(HeaderToolbarProperty); set => SetValue(HeaderToolbarProperty, value); }
+    /// <summary>The colors: Light or Dark (other themes are set from code).</summary>
     public CalendarTheme CalendarTheme { get => GetValue(CalendarThemeProperty); set => SetValue(CalendarThemeProperty, value); }
 
     // --- methods (docs/spec/02-api.md §4)
 
+    /// <summary>Go forward by one step: the dateIncrement option, or else the duration of the view (method next).</summary>
     public void Next() => Engine.Next();
+    /// <summary>Go back by one step: the dateIncrement option, or else the duration of the view (method prev).</summary>
     public void Prev() => Engine.Prev();
+    /// <summary>Go to the date, today when null (sets option date).</summary>
     public void GotoDate(DateTime? date = null) => Engine.GotoDate(date);
+    /// <summary>Go to today.</summary>
     public void GotoToday() => Engine.GotoToday();
+    /// <summary>Add an event (method addEvent); null when the input has no start.</summary>
     public CalendarEvent? AddEvent(EventInput input) => Engine.AddEvent(input);
+    /// <summary>Replace the event with the same id (method updateEvent); null when there is none or the input has no start.</summary>
     public CalendarEvent? UpdateEvent(EventInput input) => Engine.UpdateEvent(input);
+    /// <summary>The event with the id (method getEventById); null when there is none.</summary>
     public CalendarEvent? GetEventById(string id) => Engine.GetEventById(id);
+    /// <summary>A snapshot of the events the calendar holds (method getEvents).</summary>
     public IReadOnlyList<CalendarEvent> GetEvents() => Engine.GetEvents();
+    /// <summary>Remove the event with the id (method removeEventById); ignored when there is none.</summary>
     public void RemoveEventById(string id) => Engine.RemoveEventById(id);
 
     /// <summary>The day whose "+N more" popup is open.</summary>
@@ -153,8 +182,10 @@ public partial class EventCalendar : TemplatedControl
         if (cell != null) _dayGridView!.OpenPopup(cell);
     }
 
+    /// <summary>Close the "+N more" popup; ignored when none is open.</summary>
     public void ClosePopup() => _dayGridView?.ClosePopup();
 
+    /// <inheritdoc/>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
@@ -164,12 +195,14 @@ public partial class EventCalendar : TemplatedControl
         UpdateView();
     }
 
+    /// <inheritdoc/>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
         Engine.Initialize();
     }
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);

@@ -5,11 +5,20 @@ using System.Linq;
 namespace CalendarUI;
 
 /// <summary>A rectangle in device-independent pixels.</summary>
+/// <param name="X">The left edge.</param>
+/// <param name="Y">The top edge.</param>
+/// <param name="Width">The width.</param>
+/// <param name="Height">The height.</param>
 public readonly record struct LayoutRect(double X, double Y, double Width, double Height)
 {
+    /// <summary>The right edge: <see cref="X"/> + <see cref="Width"/>.</summary>
     public double Right => X + Width;
+    /// <summary>The bottom edge: <see cref="Y"/> + <see cref="Height"/>.</summary>
     public double Bottom => Y + Height;
 
+    /// <summary>Whether the point is in the rectangle; the left and top edges are inside, the right and bottom edges are not.</summary>
+    /// <param name="x">X of the point.</param>
+    /// <param name="y">Y of the point.</param>
     public bool Contains(double x, double y) => x >= X && x < Right && y >= Y && y < Bottom;
 }
 
@@ -61,6 +70,10 @@ public sealed record DayGridMetrics
 }
 
 /// <summary>A weekday header cell.</summary>
+/// <param name="Bounds">The cell, in DIP, relative to the top of the header.</param>
+/// <param name="Date">The day of the column, or the first day of a group of columns.</param>
+/// <param name="Text">The text: the day formatted with dayHeaderFormat, or the label of the resource.</param>
+/// <param name="IsToday">The day is today. The built-in layouts do not mark it and always give false.</param>
 public sealed record DayGridHeaderCell(LayoutRect Bounds, DateTime Date, string Text, bool IsToday)
 {
     /// <summary>In resource views, the resource the cell is the label of (null for a date cell).</summary>
@@ -68,6 +81,18 @@ public sealed record DayGridHeaderCell(LayoutRect Bounds, DateTime Date, string 
 }
 
 /// <summary>A day cell of the grid. Bounds are relative to the body (below the header).</summary>
+/// <param name="Bounds">The cell, in DIP.</param>
+/// <param name="Date">The day.</param>
+/// <param name="Row">The index of the row (week) of the cell.</param>
+/// <param name="Column">The index of the column of the cell.</param>
+/// <param name="DayText">The day formatted with dayCellFormat.</param>
+/// <param name="WeekNumberText">The week number (options weekNumbers, weekNumberContent), on Mondays, or on Sundays when firstDay is Sunday; null on the other cells.</param>
+/// <param name="IsToday">The day is today.</param>
+/// <param name="IsOtherMonth">In views of months, the day is not in the month of the current date.</param>
+/// <param name="IsDisabled">The day is outside validRange.</param>
+/// <param name="IsHighlighted">The day is in highlightedDates.</param>
+/// <param name="IsLastColumn">The cell is in the last column.</param>
+/// <param name="IsLastRow">The cell is in the last row.</param>
 public sealed record DayGridCell(
     LayoutRect Bounds,
     DateTime Date,
@@ -93,6 +118,18 @@ public sealed record DayGridCell(
 }
 
 /// <summary>An event bar (or the part of a multi-day event in one row). Bounds are relative to the body.</summary>
+/// <param name="Event">The event.</param>
+/// <param name="Start">The start of the part shown in the row.</param>
+/// <param name="End">The end of the part shown in the row.</param>
+/// <param name="Row">The index of the row.</param>
+/// <param name="Column">The index of the first column of the part.</param>
+/// <param name="Span">The number of days (columns) the part covers.</param>
+/// <param name="Bounds">The event bar, in DIP.</param>
+/// <param name="TimeText">The time shown before the title; empty for all-day events and when eventContent gives the text.</param>
+/// <param name="StartClipped">The event starts before the part.</param>
+/// <param name="EndClipped">The event ends after the part.</param>
+/// <param name="BackgroundColor">The background color: the event's, its resource's, eventBackgroundColor or eventColor; null for the theme.</param>
+/// <param name="TextColor">The text color: the event's, its resource's or eventTextColor; null for the theme.</param>
 public sealed record DayGridEventBox(
     CalendarEvent Event,
     DateTime Start,
@@ -107,6 +144,7 @@ public sealed record DayGridEventBox(
     string? BackgroundColor,
     string? TextColor)
 {
+    /// <summary>A background event (display background), drawn behind the regular events.</summary>
     public bool IsBackground => Event.Display == EventDisplay.Background;
 
     /// <summary>The text of the eventContent option, shown instead of the time and the title.</summary>
@@ -126,6 +164,14 @@ public sealed record DayGridEventBox(
 }
 
 /// <summary>An event listed in the "+N more" popup of a day.</summary>
+/// <param name="Event">The event.</param>
+/// <param name="Start">The start of the part of the event in the day.</param>
+/// <param name="End">The end of the part of the event in the day.</param>
+/// <param name="TimeText">The time shown before the title; empty for all-day events and when eventContent gives the text.</param>
+/// <param name="StartClipped">The event starts before the day.</param>
+/// <param name="EndClipped">The event ends after the day.</param>
+/// <param name="BackgroundColor">The background color, as in the grid; null for the theme.</param>
+/// <param name="TextColor">The text color, as in the grid; null for the theme.</param>
 public sealed record DayGridPopupEvent(
     CalendarEvent Event,
     DateTime Start,
@@ -155,10 +201,15 @@ public sealed class DayGridLayout
         Engine = engine;
     }
 
+    /// <summary>The engine laid out.</summary>
     public CalendarEngine Engine { get; }
+    /// <summary>The sizes the layout was made with.</summary>
     public DayGridMetrics Metrics { get; private set; } = new();
+    /// <summary>The number of day columns: the shown days of a week in month and week views, else the number of days.</summary>
     public int Columns { get; private set; }
+    /// <summary>The number of rows (weeks) of cells.</summary>
     public int Rows { get; private set; }
+    /// <summary>The width of the grid, in DIP.</summary>
     public double Width { get; private set; }
 
     /// <summary>Height of the body (all rows); larger than the viewport when it has to scroll.</summary>
@@ -167,7 +218,9 @@ public sealed class DayGridLayout
     /// <summary>Rows share the viewport height (dayMaxEvents), the body never scrolls.</summary>
     public bool IsUniform { get; private set; }
 
+    /// <summary>The weekday header, a cell per column; bounds relative to the top of the header.</summary>
     public IReadOnlyList<DayGridHeaderCell> HeaderCells { get; private set; } = Array.Empty<DayGridHeaderCell>();
+    /// <summary>The day cells, row by row.</summary>
     public IReadOnlyList<DayGridCell> Cells { get; private set; } = Array.Empty<DayGridCell>();
 
     /// <summary>Regular event bars in rendering order (later ones on top).</summary>
@@ -182,9 +235,12 @@ public sealed class DayGridLayout
     /// <summary>The color of the selection; null means the theme's event color.</summary>
     public string? SelectionColor { get; private set; }
 
+    /// <summary>Y of the top of each row, relative to the body, in DIP.</summary>
     public IReadOnlyList<double> RowTops { get; private set; } = Array.Empty<double>();
+    /// <summary>The height of each row, in DIP.</summary>
     public IReadOnlyList<double> RowHeights { get; private set; } = Array.Empty<double>();
 
+    /// <summary>The width of a day column, in DIP: <see cref="Width"/> shared equally; 0 without columns.</summary>
     public double ColumnWidth => Columns == 0 ? 0 : Width / Columns;
 
     /// <summary>

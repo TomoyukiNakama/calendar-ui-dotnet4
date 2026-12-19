@@ -19,6 +19,7 @@ public partial class EventCalendarControl
     [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public TimeGridLayout? TimeGridLayout { get; private set; }
 
+    /// <inheritdoc/>
     protected override void OnCreateControl()
     {
         base.OnCreateControl();

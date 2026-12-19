@@ -10,6 +10,7 @@ public class CalendarToolbar : Grid
 {
     private ToolbarModel? _shown;
 
+    /// <summary>Create an empty toolbar with the start, center and end columns; the calendar control fills it from its engine.</summary>
     public CalendarToolbar()
     {
         ColumnDefinitions = new ColumnDefinitions("*,Auto,*");

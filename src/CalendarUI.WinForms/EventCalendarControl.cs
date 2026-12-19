@@ -44,6 +44,7 @@ public partial class EventCalendarControl : Control
     private Rectangle _popupBounds;
     private Rectangle _popupCloseBounds;
 
+    /// <summary>Create the control with a new engine and the default options (the constructor the designer uses).</summary>
     public EventCalendarControl()
         : this(new CalendarEngine())
     {
@@ -74,6 +75,7 @@ public partial class EventCalendarControl : Control
     [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public CalendarEngine Engine { get; }
 
+    /// <summary>The options set on the engine, as typed properties (same as <c>Engine.Options</c>); use it for the options that have no property on this control.</summary>
     [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public CalendarOptions Options => Engine.Options;
 
@@ -81,11 +83,11 @@ public partial class EventCalendarControl : Control
     [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public DayGridLayout? DayGridLayout { get; private set; }
 
-    /// <summary>Raised when the visible range changes (reference datesSet).</summary>
+    /// <summary>Raised when the visible range changes (callback datesSet).</summary>
     [Category("Calendar")]
     public event EventHandler<DatesSetEventArgs>? DatesSet;
 
-    /// <summary>A day or time was clicked (dateClick). The other notifications are on <see cref="Engine"/>.</summary>
+    /// <summary>Raised when a day or a time is clicked (callback dateClick).</summary>
     public event EventHandler<DateClickEventArgs>? DateClick;
 
     /// <summary>
@@ -101,19 +103,19 @@ public partial class EventCalendarControl : Control
         return e.Handled;
     }
 
-    /// <summary>An event was clicked (eventClick).</summary>
+    /// <summary>Raised when an event is clicked without being dragged (callback eventClick).</summary>
     public event EventHandler<CalendarEventEventArgs>? EventClick;
 
-    /// <summary>An event was dragged to a new place (eventDrop).</summary>
+    /// <summary>Raised when an event was dragged to a new place; <c>Revert()</c> of the args undoes the move (callback eventDrop).</summary>
     public event EventHandler<EventChangeEventArgs>? EventDrop;
 
-    /// <summary>A resource of a resource timeline was expanded or collapsed with its expander (resourceExpand).</summary>
+    /// <summary>Raised when a resource of a resource timeline was expanded or collapsed with its expander (reference resourceExpand).</summary>
     public event EventHandler<ResourceExpandEventArgs>? ResourceExpandChanged;
 
-    /// <summary>An event was resized (eventResize).</summary>
+    /// <summary>Raised when an event was resized; <c>Revert()</c> of the args undoes the change (callback eventResize).</summary>
     public event EventHandler<EventChangeEventArgs>? EventResize;
 
-    /// <summary>A range of days or times was selected (select).</summary>
+    /// <summary>Raised when a range of days or times was selected (callback select). The Avalonia and WPF controls name it Select.</summary>
     public event EventHandler<SelectEventArgs>? DatesSelected;
 
     /// <summary>The events (option "events"; named so because <c>Component.Events</c> exists). An <see cref="INotifyCollectionChanged"/> collection is followed.</summary>
@@ -149,6 +151,7 @@ public partial class EventCalendarControl : Control
     private void OnResourcesCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) =>
         Engine.SetOption(CalendarOptionKeys.Resources, ((IEnumerable)sender!).Cast<ResourceInput>().ToArray());
 
+    /// <summary>The view shown (option view): dayGridMonth, timeGridWeek, listWeek, …</summary>
     [Category("Calendar"), DefaultValue("dayGridMonth"), TypeConverter(typeof(ViewNameConverter))]
     [Description("The view shown (option view): dayGridMonth, timeGridWeek, listWeek, …")]
     public string View
@@ -157,6 +160,7 @@ public partial class EventCalendarControl : Control
         set => Engine.SetOption(CalendarOptionKeys.View, value);
     }
 
+    /// <summary>The first day of the week (option firstDay).</summary>
     [Category("Calendar"), DefaultValue(DayOfWeek.Sunday), Description("The first day of the week (option firstDay).")]
     public DayOfWeek FirstDay
     {
@@ -164,6 +168,7 @@ public partial class EventCalendarControl : Control
         set => Engine.SetOption(CalendarOptionKeys.FirstDay, value);
     }
 
+    /// <summary>Limit the events of a day cell to its height and show "+N more" (option dayMaxEvents).</summary>
     [Category("Calendar"), DefaultValue(false), Description("Limit the events of a day cell to its height and show \"+N more\" (option dayMaxEvents).")]
     public bool DayMaxEvents
     {
@@ -171,6 +176,7 @@ public partial class EventCalendarControl : Control
         set => Engine.SetOption(CalendarOptionKeys.DayMaxEvents, value);
     }
 
+    /// <summary>Show week numbers (option weekNumbers).</summary>
     [Category("Calendar"), DefaultValue(false), Description("Show week numbers (option weekNumbers).")]
     public bool WeekNumbers
     {
@@ -178,7 +184,7 @@ public partial class EventCalendarControl : Control
         set => Engine.SetOption(CalendarOptionKeys.WeekNumbers, value);
     }
 
-    /// <summary>The culture of texts and formats; null means the current culture.</summary>
+    /// <summary>The culture of texts and formats (option locale); empty means the current culture.</summary>
     [Category("Calendar"), DefaultValue(null), Description("The culture of texts and formats (option locale); empty means the current culture.")]
     public CultureInfo? Culture
     {
@@ -186,7 +192,7 @@ public partial class EventCalendarControl : Control
         set => Engine.SetOption(CalendarOptionKeys.Culture, value);
     }
 
-    /// <summary>The toolbar items; in the property grid as "start | center | end" or its three parts.</summary>
+    /// <summary>The toolbar items (option headerToolbar) as "start | center | end": title, prev, next, today, view names and custom buttons; commas join a button group.</summary>
     [Category("Calendar"), Description("The toolbar items (option headerToolbar) as \"start | center | end\": title, prev, next, today, view names and custom buttons; commas join a button group.")]
     public HeaderToolbar HeaderToolbar
     {
@@ -198,7 +204,7 @@ public partial class EventCalendarControl : Control
 
     private void ResetHeaderToolbar() => HeaderToolbar = HeaderToolbar.Default;
 
-    /// <summary>The colors; the designer offers Light and Dark, other themes are set from code.</summary>
+    /// <summary>The colors: Light or Dark (other themes are set from code).</summary>
     [Category("Calendar Appearance"), Description("The colors: Light or Dark (other themes are set from code).")]
     public CalendarTheme CalendarTheme
     {
@@ -233,22 +239,36 @@ public partial class EventCalendarControl : Control
 
     // --- methods (docs/spec/02-api.md §4)
 
+    /// <summary>Move forward by the dateIncrement option, or by the duration of the view when it is not set (method next).</summary>
     public void Next() => Engine.Next();
+    /// <summary>Move backward by the dateIncrement option, or by the duration of the view when it is not set (method prev).</summary>
     public void Prev() => Engine.Prev();
+    /// <summary>Show the range that contains the date (method gotoDate; sets the option date).</summary>
+    /// <param name="date">The date to show; null means today.</param>
     public void GotoDate(DateTime? date = null) => Engine.GotoDate(date);
+    /// <summary>Show the range that contains today.</summary>
     public void GotoToday() => Engine.GotoToday();
+    /// <summary>Add an event to the calendar (method addEvent).</summary>
+    /// <returns>The added event; null when the input has no start.</returns>
     public CalendarEvent? AddEvent(EventInput input) => Engine.AddEvent(input);
+    /// <summary>Replace the event that has the same id as the input (method updateEvent).</summary>
+    /// <returns>The new event; null when there is no event with that id or the input has no start.</returns>
     public CalendarEvent? UpdateEvent(EventInput input) => Engine.UpdateEvent(input);
+    /// <summary>The event with the id, or null when there is none (method getEventById).</summary>
     public CalendarEvent? GetEventById(string id) => Engine.GetEventById(id);
+    /// <summary>A copy of the list of the events in the calendar (method getEvents).</summary>
     public IReadOnlyList<CalendarEvent> GetEvents() => Engine.GetEvents();
+    /// <summary>Remove the event with the id; does nothing when there is none (method removeEventById).</summary>
     public void RemoveEventById(string id) => Engine.RemoveEventById(id);
 
+    /// <summary>The size of a newly created control: 800 x 600 pixels.</summary>
     protected override Size DefaultSize => new(800, 600);
 
     // ---------------------------------------------------------------------------------------------
     // State
     // ---------------------------------------------------------------------------------------------
 
+    /// <inheritdoc/>
     protected override void OnHandleCreated(EventArgs e)
     {
         base.OnHandleCreated(e);
@@ -269,18 +289,21 @@ public partial class EventCalendarControl : Control
         Invalidate();
     }
 
+    /// <inheritdoc/>
     protected override void OnSizeChanged(EventArgs e)
     {
         base.OnSizeChanged(e);
         InvalidateLayout();
     }
 
+    /// <inheritdoc/>
     protected override void OnFontChanged(EventArgs e)
     {
         base.OnFontChanged(e);
         InvalidateLayout();
     }
 
+    /// <inheritdoc/>
     protected override void OnDpiChangedAfterParent(EventArgs e)
     {
         base.OnDpiChangedAfterParent(e);
@@ -480,6 +503,7 @@ public partial class EventCalendarControl : Control
     // Painting
     // ---------------------------------------------------------------------------------------------
 
+    /// <inheritdoc/>
     protected override void OnPaint(PaintEventArgs e)
     {
         using var d = new GdiDrawing(this, _theme);
@@ -689,6 +713,7 @@ public partial class EventCalendarControl : Control
         InvalidateLayout();
     }
 
+    /// <summary>Close the "+N more" popup; does nothing when none is open.</summary>
     public void ClosePopup()
     {
         if (_popupDate == null) return;
@@ -710,6 +735,7 @@ public partial class EventCalendarControl : Control
         return layout.Cells.FirstOrDefault(c => c.MoreLinkBounds is { } b && b.Contains(x, y));
     }
 
+    /// <inheritdoc/>
     protected override void OnMouseMove(MouseEventArgs e)
     {
         base.OnMouseMove(e);
@@ -736,6 +762,7 @@ public partial class EventCalendarControl : Control
         Cursor = hoverCursor ?? (clickable ? Cursors.Hand : Cursors.Default);
     }
 
+    /// <inheritdoc/>
     protected override void OnMouseLeave(EventArgs e)
     {
         base.OnMouseLeave(e);
@@ -751,6 +778,7 @@ public partial class EventCalendarControl : Control
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnMouseDown(MouseEventArgs e)
     {
         base.OnMouseDown(e);
@@ -782,6 +810,7 @@ public partial class EventCalendarControl : Control
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnMouseUp(MouseEventArgs e)
     {
         base.OnMouseUp(e);
@@ -794,6 +823,7 @@ public partial class EventCalendarControl : Control
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnMouseWheel(MouseEventArgs e)
     {
         base.OnMouseWheel(e);
@@ -810,8 +840,10 @@ public partial class EventCalendarControl : Control
         if (_popupDate != null) InvalidateLayout();
     }
 
+    /// <inheritdoc/>
     protected override bool IsInputKey(Keys keyData) => keyData == Keys.Escape || base.IsInputKey(keyData);
 
+    /// <inheritdoc/>
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
@@ -859,6 +891,7 @@ public partial class EventCalendarControl : Control
         Engine.InvokeToolbarItem(item);
     }
 
+    /// <inheritdoc/>
     protected override void Dispose(bool disposing)
     {
         if (disposing)
@@ -868,6 +901,9 @@ public partial class EventCalendarControl : Control
             _hScrollBar.Dispose();
             _dragScrollTimer.Dispose();
             if (_observedEvents != null) _observedEvents.CollectionChanged -= OnEventsCollectionChanged;
+            if (_observedResources != null) _observedResources.CollectionChanged -= OnResourcesCollectionChanged;
+            _observedEvents = null;
+            _observedResources = null;
         }
         base.Dispose(disposing);
     }

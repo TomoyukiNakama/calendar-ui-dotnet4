@@ -7,13 +7,21 @@ namespace CalendarUI;
 /// <summary>The interaction in progress.</summary>
 public enum InteractionKind
 {
+    /// <summary>No pointer is down.</summary>
     None,
+    /// <summary>The pointer went down on a draggable event: it is moved once the pointer went eventDragMinDistance, otherwise released as a click.</summary>
     Drag,
+    /// <summary>The pointer went down on the resizer at the end of an event: its end is being changed.</summary>
     ResizeEnd,
+    /// <summary>The pointer went down on the resizer at the start of an event (option eventResizableFromStart): its start is being changed.</summary>
     ResizeStart,
+    /// <summary>The pointer went down on a day or a time with selectable on: a range is selected once the pointer went selectMinDistance, otherwise it is a date click.</summary>
     Select,
+    /// <summary>The pointer went down on a day or a time that cannot be selected: dateClick is raised on release.</summary>
     DateClick,
+    /// <summary>The pointer went down on an event that cannot be dragged: eventClick is raised on release.</summary>
     EventClick,
+    /// <summary>The pointer went down on a disabled day (outside validRange): nothing is raised.</summary>
     NoAction,
 }
 
@@ -43,6 +51,7 @@ public sealed class InteractionController
 
     internal InteractionController(CalendarEngine engine) => _engine = engine;
 
+    /// <summary>What the pointer that is down is doing; <see cref="InteractionKind.None"/> when no pointer is down.</summary>
     public InteractionKind Kind { get; private set; }
 
     /// <summary>The pointer moved far enough: a drag, resize or selection is in progress.</summary>
@@ -60,9 +69,19 @@ public sealed class InteractionController
         : _engine.GetOption(CalendarOptionKeys.SlotDuration) is { Seconds: > 0 } slot ? slot
         : CalendarDuration.FromSeconds(1800);   // slots of whole days: times move by the time grid default
 
+    /// <summary>
+    /// Whether the event can be dragged: its StartEditable, else the eventStartEditable option, else its Editable, else the
+    /// editable option. Background events and the temporary preview and pointer events never can.
+    /// </summary>
+    /// <param name="ev">The event.</param>
     public bool CanDrag(CalendarEvent ev) => InteractionActions.IsDraggable(ev,
         _engine.GetOption(CalendarOptionKeys.EventStartEditable), _engine.GetOption(CalendarOptionKeys.Editable));
 
+    /// <summary>
+    /// Whether the event can be resized: its DurationEditable, else the eventDurationEditable option, else its Editable, else
+    /// the editable option. Background events and the temporary preview and pointer events never can.
+    /// </summary>
+    /// <param name="ev">The event.</param>
     public bool CanResize(CalendarEvent ev) => InteractionActions.IsResizable(ev,
         _engine.GetOption(CalendarOptionKeys.EventDurationEditable), _engine.GetOption(CalendarOptionKeys.Editable));
 

@@ -182,6 +182,7 @@ public partial class EventCalendarControl
         Cursor = Cursors.Default;
     }
 
+    /// <inheritdoc/>
     protected override void OnMouseCaptureChanged(EventArgs e)
     {
         base.OnMouseCaptureChanged(e);

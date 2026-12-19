@@ -15,10 +15,13 @@ namespace CalendarUI;
 /// </summary>
 public sealed class ViewNameConverter : StringConverter
 {
+    /// <inheritdoc/>
     public override bool GetStandardValuesSupported(ITypeDescriptorContext? context) => true;
 
+    /// <inheritdoc/>
     public override bool GetStandardValuesExclusive(ITypeDescriptorContext? context) => false;
 
+    /// <inheritdoc/>
     public override StandardValuesCollection GetStandardValues(ITypeDescriptorContext? context) =>
         new(BuiltInViews.Names.ToArray());
 }
@@ -29,15 +32,19 @@ public sealed class ViewNameConverter : StringConverter
 /// </summary>
 public sealed class HeaderToolbarConverter : ExpandableObjectConverter
 {
+    /// <inheritdoc/>
     public override bool CanConvertFrom(ITypeDescriptorContext? context, Type sourceType) =>
         sourceType == typeof(string) || base.CanConvertFrom(context, sourceType);
 
+    /// <inheritdoc/>
     public override bool CanConvertTo(ITypeDescriptorContext? context, Type? destinationType) =>
         destinationType == typeof(InstanceDescriptor) || base.CanConvertTo(context, destinationType);
 
+    /// <inheritdoc/>
     public override object? ConvertFrom(ITypeDescriptorContext? context, CultureInfo? culture, object value) =>
         value is string text ? HeaderToolbar.Parse(text) : base.ConvertFrom(context, culture, value);
 
+    /// <inheritdoc/>
     public override object? ConvertTo(ITypeDescriptorContext? context, CultureInfo? culture, object? value, Type destinationType)
     {
         if (value is HeaderToolbar toolbar)
@@ -53,14 +60,17 @@ public sealed class HeaderToolbarConverter : ExpandableObjectConverter
     }
 
     // HeaderToolbar is immutable: the property grid rebuilds it from the edited sub-properties.
+    /// <inheritdoc/>
     public override bool GetCreateInstanceSupported(ITypeDescriptorContext? context) => true;
 
+    /// <inheritdoc/>
     public override object CreateInstance(ITypeDescriptorContext? context, IDictionary propertyValues) =>
         new HeaderToolbar(
             propertyValues[nameof(HeaderToolbar.Start)] as string ?? "",
             propertyValues[nameof(HeaderToolbar.Center)] as string ?? "",
             propertyValues[nameof(HeaderToolbar.End)] as string ?? "");
 
+    /// <inheritdoc/>
     public override PropertyDescriptorCollection GetProperties(ITypeDescriptorContext? context, object value, Attribute[]? attributes) =>
         TypeDescriptor.GetProperties(typeof(HeaderToolbar), attributes)
             .Sort(new[] { nameof(HeaderToolbar.Start), nameof(HeaderToolbar.Center), nameof(HeaderToolbar.End) });
@@ -72,14 +82,18 @@ public sealed class HeaderToolbarConverter : ExpandableObjectConverter
 /// </summary>
 public sealed class CalendarThemeConverter : TypeConverter
 {
+    /// <summary>The text shown for a theme that is neither Light nor Dark.</summary>
     public const string CustomName = "Custom";
 
+    /// <inheritdoc/>
     public override bool CanConvertFrom(ITypeDescriptorContext? context, Type sourceType) =>
         sourceType == typeof(string) || base.CanConvertFrom(context, sourceType);
 
+    /// <inheritdoc/>
     public override bool CanConvertTo(ITypeDescriptorContext? context, Type? destinationType) =>
         destinationType == typeof(InstanceDescriptor) || base.CanConvertTo(context, destinationType);
 
+    /// <inheritdoc/>
     public override object? ConvertFrom(ITypeDescriptorContext? context, CultureInfo? culture, object value)
     {
         if (value is not string text) return base.ConvertFrom(context, culture, value);
@@ -91,6 +105,7 @@ public sealed class CalendarThemeConverter : TypeConverter
         };
     }
 
+    /// <inheritdoc/>
     public override object? ConvertTo(ITypeDescriptorContext? context, CultureInfo? culture, object? value, Type destinationType)
     {
         if (value is CalendarTheme theme)
@@ -106,10 +121,13 @@ public sealed class CalendarThemeConverter : TypeConverter
         return base.ConvertTo(context, culture, value, destinationType);
     }
 
+    /// <inheritdoc/>
     public override bool GetStandardValuesSupported(ITypeDescriptorContext? context) => true;
 
+    /// <inheritdoc/>
     public override bool GetStandardValuesExclusive(ITypeDescriptorContext? context) => true;
 
+    /// <inheritdoc/>
     public override StandardValuesCollection GetStandardValues(ITypeDescriptorContext? context) =>
         new(new[] { CalendarTheme.Light, CalendarTheme.Dark });
 

@@ -59,6 +59,7 @@ public sealed class TimeGridView : Control
 
     internal CalendarEngine Engine => _engine;
 
+    /// <inheritdoc/>
     protected override void OnKeyDown(global::Avalonia.Input.KeyEventArgs e)
     {
         base.OnKeyDown(e);
@@ -98,18 +99,21 @@ public sealed class TimeGridView : Control
         _body.InvalidateVisual();
     }
 
+    /// <inheritdoc/>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
         _nowTimer.Start();
     }
 
+    /// <inheritdoc/>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
         _nowTimer.Stop();
     }
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -120,6 +124,7 @@ public sealed class TimeGridView : Control
         }
     }
 
+    /// <inheritdoc/>
     protected override Size MeasureOverride(Size availableSize)
     {
         var width = double.IsInfinity(availableSize.Width) ? 800 : availableSize.Width;
@@ -131,6 +136,7 @@ public sealed class TimeGridView : Control
         return new Size(width, height);
     }
 
+    /// <inheritdoc/>
     protected override Size ArrangeOverride(Size finalSize)
     {
         EnsureLayout(finalSize.Width);

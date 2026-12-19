@@ -14,6 +14,7 @@ public sealed class ResourceInput
     /// <summary>String or number; turned into a string (an empty string when null).</summary>
     public object? Id { get; set; }
 
+    /// <summary>The text shown for the resource in headers and the timeline sidebar; an empty text when null.</summary>
     public string? Title { get; set; }
 
     /// <summary>The background color of the resource's events that have none of their own, as CSS text.</summary>
@@ -28,6 +29,7 @@ public sealed class ResourceInput
     /// <summary>Nested resources (shown as a tree in resource timeline views).</summary>
     public IEnumerable<ResourceInput>? Children { get; set; }
 
+    /// <summary>Custom data of the resource; copied into <see cref="CalendarResource.ExtendedProps"/>.</summary>
     public IDictionary<string, object?>? ExtendedProps { get; set; }
 }
 
@@ -77,6 +79,7 @@ public sealed class CalendarResource
     /// <summary>The direct children of the resource.</summary>
     public IReadOnlyList<CalendarResource> Children { get; private set; } = Array.Empty<CalendarResource>();
 
+    /// <summary>The title, or the id when the title is empty.</summary>
     public override string ToString() => Title.Length > 0 ? Title : Id;
 
     /// <summary>
@@ -107,4 +110,7 @@ public sealed class CalendarResource
 }
 
 /// <summary>What the resourceLabelContent option gets: the resource, and the date in views showing it under a date.</summary>
+/// <param name="Resource">The resource to give a label for.</param>
+/// <param name="Date">The day of the column the label is shown for, in views that show resources under dates; null otherwise.</param>
+/// <param name="View">The current view.</param>
 public sealed record ResourceLabelInfo(CalendarResource Resource, DateTime? Date, CalendarView View);

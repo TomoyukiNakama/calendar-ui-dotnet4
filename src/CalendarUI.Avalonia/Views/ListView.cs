@@ -42,6 +42,7 @@ public sealed class ListView : Control
     /// <summary>The current layout; null before the first measure.</summary>
     public ListLayout? Layout { get; private set; }
 
+    /// <summary>The vertical scroll offset of the list, in device-independent pixels.</summary>
     public double ScrollOffset
     {
         get => _scroll.Offset.Y;
@@ -70,6 +71,7 @@ public sealed class ListView : Control
         _body.InvalidateVisual();
     }
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -80,6 +82,7 @@ public sealed class ListView : Control
         }
     }
 
+    /// <inheritdoc/>
     protected override Size MeasureOverride(Size availableSize)
     {
         var width = double.IsInfinity(availableSize.Width) ? 800 : availableSize.Width;
@@ -89,6 +92,7 @@ public sealed class ListView : Control
         return new Size(width, height);
     }
 
+    /// <inheritdoc/>
     protected override Size ArrangeOverride(Size finalSize)
     {
         EnsureLayout(finalSize.Width);

@@ -12,6 +12,7 @@ namespace CalendarUI;
 /// </summary>
 public static class DateMath
 {
+    /// <summary>The number of seconds in a day (86400).</summary>
     public const int DayInSeconds = 86400;
 
     private static readonly Regex OffsetPattern = new(@"(?:Z|([+-])(\d{2}):?(\d{2}))$", RegexOptions.CultureInvariant);
@@ -24,8 +25,10 @@ public static class DateMath
     public static DateTime Wall(DateTime date) =>
         DateTime.SpecifyKind(date.Kind == DateTimeKind.Utc ? date.ToLocalTime() : date, DateTimeKind.Unspecified);
 
+    /// <summary>The start of the day of the date, as a wall time (see <see cref="Wall"/>).</summary>
     public static DateTime Midnight(DateTime date) => Wall(date).Date;
 
+    /// <summary>Add whole days (one by default) to the date.</summary>
     public static DateTime AddDays(DateTime date, int days = 1) => date.AddDays(days);
 
     /// <summary>
@@ -54,6 +57,7 @@ public static class DateMath
         return DateTime.SpecifyKind(date, kind);
     }
 
+    /// <summary>Subtract a duration <paramref name="x"/> times, with the semantics of <see cref="AddDuration"/>.</summary>
     public static DateTime SubtractDuration(DateTime date, CalendarDuration duration, int x = 1) =>
         AddDuration(date, duration, -x);
 
@@ -143,6 +147,7 @@ public static class DateMath
             : wall;
     }
 
+    /// <summary>Parse an ISO 8601 string into a wall time; see the overload that also reports whether the string is date-only.</summary>
     public static DateTime ParseIso(string text) => ParseIso(text, out _);
 
     /// <summary>JS setUTCFullYear/setUTCMonth semantics: month and day overflow roll over.</summary>

@@ -11,6 +11,7 @@ public class CalendarToolbar : Grid
 {
     private ToolbarModel? _shown;
 
+    /// <summary>Create an empty toolbar with the start, center and end columns; the calendar control fills it from its engine.</summary>
     public CalendarToolbar()
     {
         ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
@@ -127,9 +128,11 @@ public class CalendarToolbar : Grid
 /// <summary>A toolbar button: its item, its pressed state (a view button of the current view) and its corners in a group.</summary>
 public class ToolbarButton : Button
 {
+    /// <summary>Identifies the <see cref="IsActive"/> dependency property.</summary>
     public static readonly DependencyProperty IsActiveProperty =
         DependencyProperty.Register(nameof(IsActive), typeof(bool), typeof(ToolbarButton), new PropertyMetadata(false));
 
+    /// <summary>Identifies the <see cref="CornerRadius"/> dependency property.</summary>
     public static readonly DependencyProperty CornerRadiusProperty =
         DependencyProperty.Register(nameof(CornerRadius), typeof(CornerRadius), typeof(ToolbarButton), new PropertyMetadata(new CornerRadius(4)));
 
@@ -140,10 +143,13 @@ public class ToolbarButton : Button
 
     internal ToolbarButton(ToolbarItem item) => Item = item;
 
+    /// <summary>The toolbar item the button shows and invokes.</summary>
     public ToolbarItem Item { get; }
 
+    /// <summary>Whether the button is shown pressed: the view button of the current view.</summary>
     public bool IsActive { get => (bool)GetValue(IsActiveProperty); set => SetValue(IsActiveProperty, value); }
 
+    /// <summary>The radii of the button's corners, in device-independent pixels: 4 by default, 0 on the sides joined to a neighbor in a button group.</summary>
     public CornerRadius CornerRadius { get => (CornerRadius)GetValue(CornerRadiusProperty); set => SetValue(CornerRadiusProperty, value); }
 }
 

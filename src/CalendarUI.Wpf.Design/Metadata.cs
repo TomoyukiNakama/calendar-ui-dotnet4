@@ -20,9 +20,10 @@ public sealed class Metadata : IProvideAttributeTable
     internal static readonly Type[] InnerTypes =
     {
         typeof(CalendarToolbar), typeof(ToolbarButton), typeof(CompositeElement),
-        typeof(DayGridView), typeof(TimeGridView), typeof(ListView),
+        typeof(DayGridView), typeof(TimeGridView), typeof(ListView), typeof(TimelineView),
     };
 
+    /// <summary>The attributes added to the CalendarUI.Wpf types at design time: the context menu, toolbox entry and description of EventCalendar, and the inner types hidden from the toolbox.</summary>
     public AttributeTable AttributeTable
     {
         get
@@ -31,7 +32,7 @@ public sealed class Metadata : IProvideAttributeTable
             builder.AddCustomAttributes(typeof(EventCalendar),
                 new FeatureAttribute(typeof(EventCalendarContextMenu)),
                 new ToolboxBrowsableAttribute(true),
-                new DescriptionAttribute("An event calendar: month, week, day and list views (CalendarUI)."));
+                new DescriptionAttribute("An event calendar: month, week, day, list, timeline and resource views (CalendarUI)."));
             foreach (var type in InnerTypes)
             {
                 builder.AddCustomAttributes(type, ToolboxBrowsableAttribute.No);

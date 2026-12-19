@@ -11,7 +11,7 @@ description: Build, test and run the samples of this .NET Framework 4.8 calendar
 ## ビルド / テスト
 
 ```powershell
-./build.ps1                      # build + 全テスト（CI 相当）
+./build.ps1                      # build + 全テスト + ドキュメントのリンク検査（CI 相当）
 dotnet build CalendarUI.sln -c Debug
 dotnet test  CalendarUI.sln -c Debug --no-build
 # 一部だけ

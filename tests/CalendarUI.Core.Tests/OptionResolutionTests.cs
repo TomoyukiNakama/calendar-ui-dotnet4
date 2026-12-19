@@ -100,4 +100,17 @@ public class OptionResolutionTests
         Assert.True(options.ValidRange.IsOutside(D("2026-12-31")));
         Assert.False(options.ValidRange.IsOutside(D("2030-01-01")));
     }
+
+    [Fact]
+    public void SlotDurationMustGoForward()
+    {
+        var options = new CalendarOptions { SlotDuration = CalendarDuration.FromSeconds(-900) };
+        Assert.Equal(CalendarDuration.FromSeconds(1800), options.SlotDuration);
+        options.SlotDuration = CalendarDuration.Zero;
+        Assert.Equal(CalendarDuration.FromSeconds(1800), options.SlotDuration);
+        options.SlotDuration = CalendarDuration.FromDays(1);   // a slot of a day (timelineMonth)
+        Assert.Equal(CalendarDuration.FromDays(1), options.SlotDuration);
+        options.SlotDuration = CalendarDuration.FromSeconds(900);
+        Assert.Equal(CalendarDuration.FromSeconds(900), options.SlotDuration);
+    }
 }

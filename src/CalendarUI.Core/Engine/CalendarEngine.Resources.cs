@@ -125,5 +125,6 @@ public sealed class ResourceExpandEventArgs : EventArgs
     /// <summary>Whether its children are now shown.</summary>
     public bool Expanded { get; }
 
+    /// <summary>The view the resource was expanded or collapsed in.</summary>
     public CalendarView View { get; }
 }
