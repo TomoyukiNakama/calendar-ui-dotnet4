@@ -4,13 +4,17 @@
 #   - a relative link points to a file that exists, and its #anchor to a heading of that file
 #   - a link to this repository on GitHub (.../blob/master/<path>) points to a file that exists here
 #   - README.md has no relative links: it is packed into the NuGet packages, where they lead nowhere
+#   - the documentation site (docs/site) has every page in both languages: <path>.md and ja/<path>.md
+#   - in the site, a link that starts with / is a path of the site (docs/site/public/..., or a page)
 # Links to other sites are not fetched.
 $ErrorActionPreference = "Stop"
 $root = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 $repository = "https://github.com/TomoyukiNakama/calendar-ui-dotnet4"
 
 $files = @(Get-Item (Join-Path $root "README.md"))
-$files += Get-ChildItem (Join-Path $root "docs") -Recurse -Filter *.md
+$files += Get-ChildItem (Join-Path $root "docs") -Recurse -Filter *.md |
+    Where-Object { $_.FullName -notmatch '\\(node_modules|\.vitepress)\\' }
+$site = Join-Path $root "docs\site"
 
 # Markdown without code: fenced blocks and inline code are not links (line numbers are kept)
 function Get-ProseLines([string]$path) {
@@ -69,11 +73,33 @@ foreach ($file in $files) {
 
             $path, $anchor = $target -split '#', 2
             $full = if ($path) { Join-Path $file.DirectoryName ([Uri]::UnescapeDataString($path)) } else { $file.FullName }
+            if ($path.StartsWith("/") -and $file.FullName.StartsWith($site)) {
+                # A path of the site: a file of public/, a page, or the index page of a folder
+                $inSite = [Uri]::UnescapeDataString($path).TrimStart("/")
+                $full = @((Join-Path $site "public\$inSite"), (Join-Path $site "$inSite.md"), (Join-Path $site "$inSite\index.md"), (Join-Path $site $inSite)) |
+                    Where-Object { Test-Path $_ -PathType Leaf } | Select-Object -First 1
+                if (-not $full) { $problems.Add("$where  (not in docs/site)"); continue }
+            }
             if (-not (Test-Path $full)) { $problems.Add("$where  (file not found)"); continue }
             if ($anchor -and (Test-Path $full -PathType Leaf) -and $full -like "*.md") {
                 $anchors = Get-Anchors (Resolve-Path $full).Path
                 if (-not $anchors.Contains([Uri]::UnescapeDataString($anchor).ToLowerInvariant())) { $problems.Add("$where  (no heading for #$anchor)") }
             }
+        }
+    }
+}
+
+# Both languages of the site have the same pages
+if (Test-Path $site) {
+    $japanese = Join-Path $site "ja"
+    $pages = Get-ChildItem $site -Recurse -Filter *.md |
+        Where-Object { $_.FullName -notmatch '\\(node_modules|\.vitepress)\\' -and $_.FullName -ne (Join-Path $site "README.md") }
+    foreach ($page in $pages) {
+        $isJapanese = $page.FullName.StartsWith("$japanese\")
+        $other = if ($isJapanese) { Join-Path $site $page.FullName.Substring($japanese.Length + 1) }
+                 else { Join-Path $japanese $page.FullName.Substring($site.Length + 1) }
+        if (-not (Test-Path $other)) {
+            $problems.Add("docs/site: $($page.FullName.Substring($site.Length + 1).Replace('\', '/')) has no page in the other language")
         }
     }
 }

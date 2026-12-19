@@ -17,13 +17,13 @@ API と見た目は [EventCalendar](https://github.com/vkurko/calendar)（vkurko
 
 ## ドキュメント
 
-使い方の説明は [ガイド](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/guide/README.md) にあります。
+導入から順に学べるドキュメントが、日本語と英語（English）であります。
 
-| | |
-|---|---|
-| 導入 | [インストール](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/guide/install.md)、はじめかた（[Avalonia](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/guide/getting-started-avalonia.md) / [WinForms](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/guide/getting-started-winforms.md) / [WPF](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/guide/getting-started-wpf.md)） |
-| 使い方 | [イベント（予定）](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/guide/events.md)、[ビューとナビゲーション](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/guide/views.md)、[リソース](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/guide/resources.md)、[操作](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/guide/interaction.md)、[見た目のカスタマイズ](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/guide/appearance.md) |
-| 調べる | [オプション](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/guide/options.md)、[デザイナー](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/guide/designer.md)、[UI による違い](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/guide/ui-differences.md)、[困ったときは](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/guide/troubleshooting.md) |
+| | 日本語 | English |
+|---|---|---|
+| はじめに | [CalendarUI とは](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/site/ja/guide/index.md)、[インストール](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/site/ja/guide/installation.md)、クイック スタート（[Avalonia](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/site/ja/guide/avalonia.md) / [WinForms](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/site/ja/guide/winforms.md) / [WPF](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/site/ja/guide/wpf.md)） | [What is CalendarUI](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/site/guide/index.md), [Installation](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/site/guide/installation.md), quick start ([Avalonia](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/site/guide/avalonia.md) / [WinForms](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/site/guide/winforms.md) / [WPF](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/site/guide/wpf.md)) |
+| 学ぶ | [チュートリアル](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/site/ja/tutorial/index.md)（小さな例から 8 ステップ）、[例の一覧](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/site/ja/examples/index.md) | [Tutorial](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/site/tutorial/index.md) (eight steps from a small example), [Examples](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/site/examples/index.md) |
+| 調べる | [オプション](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/site/ja/options/index.md)、[メソッド](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/site/ja/reference/methods.md)、[通知](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/site/ja/reference/notifications.md)、[テーマと見た目](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/site/ja/more/theming.md)、[デザイナー](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/site/ja/more/designer.md)、[UI による違い](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/site/ja/more/ui-differences.md)、[困ったときは](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/site/ja/more/troubleshooting.md)、[変更履歴](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/site/ja/more/changelog.md) | [Options](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/site/options/index.md), [Methods](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/site/reference/methods.md), [Notifications](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/site/reference/notifications.md), [Theming](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/site/more/theming.md), [Designer](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/site/more/designer.md), [Differences between the UIs](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/site/more/ui-differences.md), [Troubleshooting](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/site/more/troubleshooting.md), [Changelog](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/site/more/changelog.md) |
 
 以下はその要約です。
 
@@ -123,7 +123,7 @@ Calendar.EventClick += (_, e) => MessageBox.Show(e.Event.Title);
 ## オプション
 
 よく使うものはコントロールのプロパティです（`View`, `FirstDay`, `Culture`, `HeaderToolbar`, `CalendarTheme`,
-`SlotMinTime`, `Editable`, `Selectable`, `EventColor` など）。全オプションの型・既定値・説明は [オプション](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/guide/options.md) にあります。
+`SlotMinTime`, `Editable`, `Selectable`, `EventColor` など）。全オプションの型・既定値・説明は [オプション](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/site/ja/options/index.md) にあります。
 それ以外はすべて `Engine` から型付きキーで設定します。
 
 ```csharp
