@@ -95,7 +95,8 @@ description: Workflow and conventions for writing the user-facing documentation 
 
 - **リンク**: サイトの中は同じ言語の中で `.md` 付きの相対パス（`[Events](../options/events.md)`）。節へのリンク（`#...`）は、見出しが
   オプション名・メンバー名のような識別子 1 つのときだけ（`../options/time-grid.md#slotduration`）。それ以外はページへリンクする。`README.md` は NuGet パッケージに同梱されるので、
-  リポジトリ内へのリンクは `https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/...` の絶対 URL にする。
+  リポジトリ内へのリンクは `https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/...`、
+  ドキュメントのページへのリンクは `https://tomoyukinakama.github.io/calendar-ui-dotnet4/...`（公開サイト、`.md` なし）の絶対 URL にする。
 - **見出し**: ページ先頭に `#` を 1 つ、以降は `##` / `###`。見出しを変えたらアンカーへのリンクも直す（検査で検出される）。
 - **コード**: 言語を付ける（`csharp` / `xml` / `powershell`）。Avalonia の XAML は `.axaml`、WPF は `.xaml` とファイル名をコメントで示す。
 - **用語**: 「イベント」はカレンダーの予定（`EventInput`）。.NET のイベントは「通知」または `EventClick` のように名前で呼ぶ。

@@ -3,6 +3,7 @@
 # Checked:
 #   - a relative link points to a file that exists, and its #anchor to a heading of that file
 #   - a link to this repository on GitHub (.../blob/master/<path>) points to a file that exists here
+#   - a link to the published site (GitHub Pages) has its page in docs/site
 #   - README.md has no relative links: it is packed into the NuGet packages, where they lead nowhere
 #   - the documentation site (docs/site) has every page in both languages: <path>.md and ja/<path>.md
 #   - in the site, a link that starts with / is a path of the site (docs/site/public/..., or a page)
@@ -10,6 +11,7 @@
 $ErrorActionPreference = "Stop"
 $root = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 $repository = "https://github.com/TomoyukiNakama/calendar-ui-dotnet4"
+$published = "https://tomoyukinakama.github.io/calendar-ui-dotnet4/"
 
 $files = @(Get-Item (Join-Path $root "README.md"))
 $files += Get-ChildItem (Join-Path $root "docs") -Recurse -Filter *.md |
@@ -62,6 +64,11 @@ foreach ($file in $files) {
             if ($target.StartsWith("$repository/blob/master/") -or $target.StartsWith("$repository/tree/master/")) {
                 $path = ($target.Substring($repository.Length) -replace '^/(blob|tree)/master/', '') -replace '#.*$', ''
                 if (-not (Test-Path (Join-Path $root ([Uri]::UnescapeDataString($path))))) { $problems.Add("$where  (no such file in the repository)") }
+                continue
+            }
+            if ($target.StartsWith($published)) {
+                $page = Join-Path $root ("docs/site/" + ($target.Substring($published.Length) -replace '#.*$', ''))
+                if (-not ((Test-Path "$page.md") -or (Test-Path (Join-Path $page "index.md")))) { $problems.Add("$where  (no such page in docs/site)") }
                 continue
             }
             if ($target -match '^[a-z][a-z0-9+.-]*:') { continue }                # other sites, mailto: ...
