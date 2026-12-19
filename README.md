@@ -227,8 +227,8 @@ calendar.View = BuiltInViews.ResourceTimeGridDay;
 
 ## 見た目のカスタマイズ
 
-- **テーマ**: `CalendarTheme = CalendarTheme.Dark`。色は `CalendarTheme` のプロパティ（`#RRGGBB`）を `with` で変えられます
-  （`with` は C# 9 以降の構文です。.NET Framework のプロジェクトは既定が C# 7.3 なので、csproj に `<LangVersion>latest</LangVersion>` を足します）。
+- **テーマ**: `CalendarTheme = CalendarTheme.Dark`。色は `CalendarTheme` のプロパティ（`#RRGGBB`）を
+  `CalendarTheme.Light.WithEventBackground("#2E7D32")` のように `With...` メソッドで変えられます（C# 9 以降なら `with` 式でも同じです）。
   Avalonia と WPF ではツールバーと枠の色が `EcBackgroundBrush` などのリソースとしても使えます。
 - **文言**: `ButtonText`、`AllDayContent`、`NoEventsContent`、`MoreLinkContent`、`Icons`（前後ボタンの文字）。en と ja を内蔵しています。
 - **書式**: `TitleFormat`、`DayHeaderFormat`、`EventTimeFormat`、`SlotLabelFormat` ほか。`DateFormat` は .NET の書式文字列か `Func<DateTime, string>` です。

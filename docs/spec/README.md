@@ -78,3 +78,4 @@ resourceTimeGrid / timeline / resourceTimeline とリソース関連オプショ
 | 2026-12-19 | `lazyFetching` が false のとき、イベントソースの再取得は表示範囲かソースの一覧が変わったときだけ（参照の effect の依存と同じ。以前はオプション変更のたびに取得していた）。 |
 | 2026-12-19 | `slotDuration` は負の値も既定（30 分）に戻す。Avalonia の `CalendarTheme` は WPF と同じく null を Light として扱う。WinForms の `Dispose` はリソースのコレクションの購読も解除する。 |
 | 2026-12-19 | `filterResourcesWithEvents` は参照と同じく、閉じたリソースの子も予定があれば表示する（閉じた親に予定がないと子を開く手段がなくなるため、変えない）。 |
+| 2026-12-19 | `CalendarTheme` にプロパティごとの `WithXxx` メソッドを足す。プロパティは init 専用のままにする（`Light` / `Dark` は共有の静的インスタンスなので書き換え可能にしない）。.NET Framework の既定の C# 7.3 では init 専用プロパティを設定できず、色を変える手段がなかった。 |
