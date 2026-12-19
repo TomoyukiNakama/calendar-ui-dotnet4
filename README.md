@@ -7,7 +7,7 @@ The API and the look are modeled on [EventCalendar](https://github.com/vkurko/ca
 
 | Package | Target | Contents |
 |---|---|---|
-| `CalendarUI.Core` | netstandard2.0 | The part that does not depend on a UI: date calculation, options, event layout, and the state machines of the interaction (dragging and so on) |
+| `CalendarUI.Core` | netstandard2.0 | No control; comes in automatically with the others. The part that does not depend on a UI: date calculation, options, event layout, and the state machines of the interaction (dragging and so on) |
 | `CalendarUI.Avalonia` | net48 / Avalonia 11.3.x | The `EventCalendar` control |
 | `CalendarUI.WinForms` | net48 | The `EventCalendarControl` control (owner-drawn) |
 | `CalendarUI.Wpf` | net48 | The `EventCalendar` control (since v1.2) |

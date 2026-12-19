@@ -1,0 +1,94 @@
+# CalendarUI.WinForms
+
+**日本語の説明: [クイック スタート](https://tomoyukinakama.github.io/calendar-ui-dotnet4/ja/guide/winforms)、[ドキュメント](https://tomoyukinakama.github.io/calendar-ui-dotnet4/ja/guide/)、[README](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/README.ja.md)**
+
+An event calendar (scheduler) control for **Windows Forms** on **.NET Framework 4.8**. The control is `EventCalendarControl`. The same calendar exists for [WPF](https://www.nuget.org/packages/CalendarUI.Wpf) and [Avalonia](https://www.nuget.org/packages/CalendarUI.Avalonia).
+
+- Month, week, day, list and timeline views, and views with a column or a row per resource (meeting room, person ...)
+- Moving and resizing events by dragging, and selecting a range of days or times
+- A light and a dark theme, and colors of your own
+- English and Japanese built in
+
+| Month (`dayGridMonth`) | Week (`timeGridWeek`) |
+|---|---|
+| ![Month](https://raw.githubusercontent.com/TomoyukiNakama/calendar-ui-dotnet4/master/docs/site/public/images/en/month-view.png) | ![Week](https://raw.githubusercontent.com/TomoyukiNakama/calendar-ui-dotnet4/master/docs/site/public/images/en/week-view.png) |
+| **A column per resource** (`resourceTimeGridDay`) | **List** (`listWeek`) |
+| ![A column per resource](https://raw.githubusercontent.com/TomoyukiNakama/calendar-ui-dotnet4/master/docs/site/public/images/en/resource-columns.png) | ![List](https://raw.githubusercontent.com/TomoyukiNakama/calendar-ui-dotnet4/master/docs/site/public/images/en/list-view.png) |
+| **A row per resource** (`resourceTimelineDay`) | **Timeline** (`timelineDay`) |
+| ![A row per resource](https://raw.githubusercontent.com/TomoyukiNakama/calendar-ui-dotnet4/master/docs/site/public/images/en/resource-timeline.png) | ![Timeline](https://raw.githubusercontent.com/TomoyukiNakama/calendar-ui-dotnet4/master/docs/site/public/images/en/timeline.png) |
+
+## Installation
+
+```
+dotnet add package CalendarUI.WinForms
+```
+
+Or search for `CalendarUI.WinForms` in "Manage NuGet Packages" in Visual Studio.
+
+- The project must target .NET Framework 4.8.
+- `CalendarUI.Core` comes in automatically. No other package is needed.
+
+## Getting started
+
+Put the calendar on a form:
+
+```csharp
+using System;
+using System.Windows.Forms;
+using CalendarUI;
+using CalendarUI.WinForms;
+
+public class MainForm : Form
+{
+    public MainForm()
+    {
+        Width = 1000;
+        Height = 700;
+
+        var calendar = new EventCalendarControl { Dock = DockStyle.Fill, View = "dayGridMonth" };
+        calendar.HeaderToolbar = new HeaderToolbar("prev,next today", "title", "dayGridMonth,timeGridWeek,timeGridDay");
+
+        DateTime today = DateTime.Today;
+        calendar.CalendarEvents = new[]
+        {
+            new EventInput { Id = "1", Title = "Meeting", Start = today.AddHours(10), End = today.AddHours(11) },
+            new EventInput { Id = "2", Title = "Business trip", Start = today.AddDays(2), End = today.AddDays(4), AllDay = true },
+        };
+        calendar.EventClick += (sender, e) => MessageBox.Show(e.Event.Title);
+
+        Controls.Add(calendar);
+    }
+}
+```
+
+Set `CalendarEvents` to an `ObservableCollection<EventInput>`, and the calendar follows the changes of the collection.
+
+The [quick start](https://tomoyukinakama.github.io/calendar-ui-dotnet4/guide/winforms) builds a complete application step by step.
+
+## Common settings
+
+| Property | Meaning |
+|---|---|
+| `View` | The view shown, such as `dayGridMonth`, `timeGridWeek`, `listWeek` or `timelineDay` |
+| `Editable` | Events can be moved and resized by dragging (`EventDrop`, `EventResize`) |
+| `Selectable` | A range can be selected by dragging (`DatesSelected`) |
+| `CalendarTheme` | The colors: `CalendarTheme.Light`, `CalendarTheme.Dark` or a theme of your own |
+| `CalendarResources` | The rooms, people ... of the resource views |
+
+All settings are in [Options](https://tomoyukinakama.github.io/calendar-ui-dotnet4/options/).
+
+## Designer
+
+After installing the package and building the project, `EventCalendarControl` is in the Toolbox. Drop it onto a form and set
+the options in the "Calendar ..." categories of the property grid. The smart tag (the small arrow at the top right) has the view, the
+theme and other settings. See [Designer support](https://tomoyukinakama.github.io/calendar-ui-dotnet4/more/designer).
+
+## Documentation
+
+[Tutorial](https://tomoyukinakama.github.io/calendar-ui-dotnet4/tutorial/), [Examples](https://tomoyukinakama.github.io/calendar-ui-dotnet4/examples/), [Options](https://tomoyukinakama.github.io/calendar-ui-dotnet4/options/), [Troubleshooting](https://tomoyukinakama.github.io/calendar-ui-dotnet4/more/troubleshooting),
+[Changelog](https://tomoyukinakama.github.io/calendar-ui-dotnet4/more/changelog)
+
+## License
+
+[MIT](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/LICENSE). The API and the look are modeled on [EventCalendar](https://github.com/vkurko/calendar) (MIT); its
+license notice is in [THIRD-PARTY-NOTICES.md](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/THIRD-PARTY-NOTICES.md), which is included in the package.

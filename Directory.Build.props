@@ -8,7 +8,7 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <Authors>calendar-ui-dotnet4 contributors</Authors>
     <Product>CalendarUI</Product>
-    <Version>1.4.3</Version>
+    <Version>1.4.4</Version>
     <!-- Only the libraries under src/ are packed (src/Directory.Build.props) -->
     <IsPackable>false</IsPackable>
   </PropertyGroup>

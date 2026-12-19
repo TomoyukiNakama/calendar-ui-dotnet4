@@ -7,7 +7,7 @@ API と見た目は [EventCalendar](https://github.com/vkurko/calendar)（vkurko
 
 | パッケージ | 対象 | 内容 |
 |---|---|---|
-| `CalendarUI.Core` | netstandard2.0 | UI に依存しない部分: 日付計算、オプション、イベントの配置、操作（ドラッグ等）の状態機械 |
+| `CalendarUI.Core` | netstandard2.0 | コントロールは入っていません（ほかの 3 つと一緒に自動で入ります）。UI に依存しない部分: 日付計算、オプション、イベントの配置、操作（ドラッグ等）の状態機械 |
 | `CalendarUI.Avalonia` | net48 / Avalonia 11.3.x | `EventCalendar` コントロール |
 | `CalendarUI.WinForms` | net48 | `EventCalendarControl` コントロール（オーナードロー） |
 | `CalendarUI.Wpf` | net48 | `EventCalendar` コントロール（v1.2 から） |
