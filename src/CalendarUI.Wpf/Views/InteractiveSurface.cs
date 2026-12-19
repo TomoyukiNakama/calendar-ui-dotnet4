@@ -28,6 +28,7 @@ public abstract class CompositeElement : FrameworkElement
 {
     private readonly List<UIElement> _children = new();
 
+    /// <summary>Add a child element as both a visual and a logical child.</summary>
     protected void AddChild(UIElement child)
     {
         _children.Add(child);
@@ -35,10 +36,13 @@ public abstract class CompositeElement : FrameworkElement
         AddLogicalChild(child);
     }
 
+    /// <inheritdoc/>
     protected override int VisualChildrenCount => _children.Count;
 
+    /// <inheritdoc/>
     protected override Visual GetVisualChild(int index) => _children[index];
 
+    /// <inheritdoc/>
     protected override System.Collections.IEnumerator LogicalChildren => _children.GetEnumerator();
 }
 

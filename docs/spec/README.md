@@ -73,3 +73,8 @@ resourceTimeGrid / timeline / resourceTimeline とリソース関連オプショ
 | 2026-12-19 | P10 完了: リソース（11 章）と resourceTimeGridDay / Week。コントロールのプロパティ名は `CalendarResources`（Avalonia / WPF の `Resources` と衝突するため、3 UI でそろえた）。リソース系ビューに `ResourceIds` のないイベントは出さない（参照と同じ）。P10〜P12 をまとめて v1.4 とする。 |
 | 2026-12-19 | P11 完了: timelineDay / Week / Month / Year（`TimelineLayout`、`SlotWidth` / `MonthHeaderFormat`）。タイムラインは縦横にスクロールし、ヘッダーとサイドバーが追従する。日数だけの `SlotDuration` を受け付ける（時間グリッドでは 30 分扱い）。 |
 | 2026-12-19 | P12 完了（v1.4）: resourceTimelineDay / Week / Month / Year、リソースの入れ子の字下げと開閉ボタン、`ResourceExpandChanged` を各コントロールにも追加。 |
+| 2026-12-19 | 公開の型とメンバーには XML ドキュメント コメントを必須とする（`CLAUDE.md`）。`CS1591` の抑止を外し、漏れはビルド エラー。コントロールのオプション プロパティは `[Description]` と `<summary>` を同じ文にし、3 UI で揃える。 |
+| 2026-12-19 | 利用者向けドキュメントは `docs/guide/`（日本語）に置き、仕様書（`docs/spec/`）と分ける。README は入口と要約で、パッケージに同梱するためリンクは絶対 URL。リンクは `tools/docs/check-docs.ps1`（`build.ps1` から実行）で検査する。 |
+| 2026-12-19 | `lazyFetching` が false のとき、イベントソースの再取得は表示範囲かソースの一覧が変わったときだけ（参照の effect の依存と同じ。以前はオプション変更のたびに取得していた）。 |
+| 2026-12-19 | `slotDuration` は負の値も既定（30 分）に戻す。Avalonia の `CalendarTheme` は WPF と同じく null を Light として扱う。WinForms の `Dispose` はリソースのコレクションの購読も解除する。 |
+| 2026-12-19 | `filterResourcesWithEvents` は参照と同じく、閉じたリソースの子も予定があれば表示する（閉じた親に予定がないと子を開く手段がなくなるため、変えない）。 |

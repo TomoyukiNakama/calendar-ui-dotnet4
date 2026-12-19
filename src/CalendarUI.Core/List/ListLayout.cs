@@ -4,7 +4,7 @@ using System.Linq;
 
 namespace CalendarUI;
 
-/// <summary>Sizes the list is laid out with, in DIP (both UIs derive them from their font).</summary>
+/// <summary>Sizes the list is laid out with, in DIP (the UIs derive them from their font).</summary>
 public sealed record ListMetrics
 {
     /// <summary>Height of a day heading (.5em padding above and below a line).</summary>
@@ -16,14 +16,21 @@ public sealed record ListMetrics
     /// <summary>Horizontal padding of headings and rows (1.5em).</summary>
     public double Padding { get; init; } = 24;
 
-    /// <summary>Width of the color tag and the space after it (4px + 8px).</summary>
+    /// <summary>Width of the color tag of an event row (4px).</summary>
     public double TagWidth { get; init; } = 4;
 
+    /// <summary>Space between the color tag and the text of an event row (8px).</summary>
     public double TagGap { get; init; } = 8;
 
     /// <summary>Height of the "no events" box (5em padding above and below a line).</summary>
     public double NoEventsHeight { get; init; } = 180;
 
+    /// <summary>
+    /// The sizes for a UI font: headings and rows are a line with .5em padding above and below, the horizontal padding is 1.5em.
+    /// The color tag keeps its fixed size.
+    /// </summary>
+    /// <param name="fontSize">The font size in DIP.</param>
+    /// <param name="lineHeight">The height of a line of text in that font.</param>
     public static ListMetrics FromFont(double fontSize, double lineHeight)
     {
         var row = Math.Ceiling(Math.Max(lineHeight, fontSize * 1.5) + fontSize);
@@ -38,9 +45,22 @@ public sealed record ListMetrics
 }
 
 /// <summary>A day heading of the list; bounds relative to the body.</summary>
+/// <param name="Bounds">The heading, in DIP.</param>
+/// <param name="Date">The day.</param>
+/// <param name="Text">The day formatted with listDayFormat, shown at the start.</param>
+/// <param name="SideText">The day formatted with listDaySideFormat, shown at the end.</param>
+/// <param name="IsToday">The day is today.</param>
+/// <param name="IsHighlighted">The day is in highlightedDates.</param>
 public sealed record ListDayHead(LayoutRect Bounds, DateTime Date, string Text, string SideText, bool IsToday, bool IsHighlighted);
 
 /// <summary>An event row of the list; bounds relative to the body.</summary>
+/// <param name="Bounds">The row, in DIP.</param>
+/// <param name="Date">The day the row is listed under.</param>
+/// <param name="Event">The event.</param>
+/// <param name="Start">The start of the part of the event in that day.</param>
+/// <param name="End">The end of the part of the event in that day.</param>
+/// <param name="TimeText">The time of the part, formatted with eventTimeFormat; empty for all-day events and when eventContent gives the text.</param>
+/// <param name="BackgroundColor">The color of the tag: the event's, its resource's, eventBackgroundColor or eventColor; null for the theme.</param>
 public sealed record ListEventRow(
     LayoutRect Bounds,
     DateTime Date,
@@ -70,19 +90,31 @@ public sealed class ListLayout
         Metrics = metrics;
     }
 
+    /// <summary>The engine laid out.</summary>
     public CalendarEngine Engine { get; }
+    /// <summary>The sizes the layout was made with.</summary>
     public ListMetrics Metrics { get; }
+    /// <summary>The width of the list, in DIP: every heading and row is this wide.</summary>
     public double Width { get; private set; }
+    /// <summary>The height of all headings and rows (or of the "no events" box), in DIP; the body scrolls when it is higher than the view.</summary>
     public double BodyHeight { get; private set; }
+    /// <summary>The headings of the days that have events, top to bottom.</summary>
     public IReadOnlyList<ListDayHead> Days { get; private set; } = Array.Empty<ListDayHead>();
+    /// <summary>The event rows, top to bottom; an event spanning several days has a row under each of them.</summary>
     public IReadOnlyList<ListEventRow> Events { get; private set; } = Array.Empty<ListEventRow>();
 
     /// <summary>No event is listed: show <see cref="NoEventsText"/> in <see cref="NoEventsBounds"/>.</summary>
     public bool IsEmpty { get; private set; }
 
+    /// <summary>The text shown when no event is listed (option noEventsContent, else the built-in text); empty when events are listed.</summary>
     public string NoEventsText { get; private set; } = "";
+    /// <summary>The "no events" box, relative to the body, in DIP; empty when events are listed.</summary>
     public LayoutRect NoEventsBounds { get; private set; }
 
+    /// <summary>Lay out the current view of the engine (which must be a list view).</summary>
+    /// <param name="engine">The engine.</param>
+    /// <param name="width">Width of the list, in DIP.</param>
+    /// <param name="metrics">Sizes derived from the UI font.</param>
     public static ListLayout Build(CalendarEngine engine, double width, ListMetrics metrics)
     {
         if (engine is null) throw new ArgumentNullException(nameof(engine));

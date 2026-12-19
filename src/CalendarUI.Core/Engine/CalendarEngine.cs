@@ -23,6 +23,7 @@ public sealed partial class CalendarEngine
     private List<CalendarEvent> _events = new();
     private IReadOnlyList<EventInput>? _appliedEventsInput;
     private DateRange? _fetchedRange;
+    private IReadOnlyList<IEventSource>? _fetchedSources;
     private CancellationTokenSource? _fetchCts;
     private int _loadingCounter;
     private bool _initialized;
@@ -33,6 +34,9 @@ public sealed partial class CalendarEngine
     private DateRange? _lastDatesSetRange;
     private string _viewName = "";
 
+    /// <summary>Create an engine. When the date option is not set it becomes today and stays that day.</summary>
+    /// <param name="options">The options to use and observe; a new empty set when null.</param>
+    /// <param name="clock">The source of the current time (replace it in tests); the system clock when null.</param>
     public CalendarEngine(CalendarOptions? options = null, ICalendarClock? clock = null)
     {
         _clock = clock ?? SystemCalendarClock.Instance;
@@ -52,19 +56,37 @@ public sealed partial class CalendarEngine
     /// <summary>Raised after any change of the derived state; the UI re-renders on it.</summary>
     public event EventHandler? StateChanged;
 
+    /// <summary>
+    /// Raised after <see cref="Initialize"/> and whenever the displayed range (<see cref="ActiveRange"/>) changes; the args carry
+    /// the new range and the view (callback datesSet).
+    /// </summary>
     public event EventHandler<DatesSetEventArgs>? DatesSet;
 
+    /// <summary>
+    /// Raised when fetching from the event sources starts (<see cref="LoadingEventArgs.IsLoading"/> true) and when all running
+    /// fetches have finished (false) (callback loading).
+    /// </summary>
     public event EventHandler<LoadingEventArgs>? Loading;
 
+    /// <summary>
+    /// Raised when an event source throws while fetching; the args carry the source and the exception. The events of the
+    /// other sources are still applied.
+    /// </summary>
     public event EventHandler<EventSourceFailedEventArgs>? EventSourceFailed;
 
+    /// <summary>Today at midnight, wall-clock time of the engine's clock.</summary>
     public DateTime Today => _clock.Now.Date;
 
+    /// <summary>The current wall-clock date and time of the engine's clock (used for the now indicator).</summary>
     public DateTime Now => _clock.Now;
 
     /// <summary>The definition of the current view (custom views resolve to their built-in type).</summary>
     public ViewDefinition ViewDefinition { get; private set; } = null!;
 
+    /// <summary>
+    /// The current view as given to callbacks: its name, title and its current and active ranges. A new instance after every
+    /// change of the view or the date.
+    /// </summary>
     public CalendarView View { get; private set; } = null!;
 
     /// <summary>The current date (the date option), at midnight.</summary>
@@ -82,6 +104,7 @@ public sealed partial class CalendarEngine
     /// <summary>The events after eventFilter, sorted by eventOrder (reference filteredEvents).</summary>
     public IReadOnlyList<CalendarEvent> FilteredEvents { get; private set; } = Array.Empty<CalendarEvent>();
 
+    /// <summary>Whether a fetch from the event sources is running (between the two <see cref="Loading"/> notifications).</summary>
     public bool IsLoading => _loadingCounter > 0;
 
     // ---------------------------------------------------------------------------------------------
@@ -163,11 +186,18 @@ public sealed partial class CalendarEngine
     /// <summary>Go to the date, today when null.</summary>
     public void GotoDate(DateTime? date = null) => SetOption(CalendarOptionKeys.Date, date ?? Today);
 
+    /// <summary>Go to today: sets the date option to <see cref="Today"/>.</summary>
     public void GotoToday() => GotoDate();
 
+    /// <summary>
+    /// Go forward by dateIncrement, or by the duration of the view when it is not set, skipping hidden days (method next).
+    /// </summary>
     public void Next() =>
         SetOption(CalendarOptionKeys.Date, DateMath.NextDate(Date, Increment, GetOption(CalendarOptionKeys.HiddenDays)));
 
+    /// <summary>
+    /// Go back by dateIncrement, or by the duration of the view when it is not set, skipping hidden days (method prev).
+    /// </summary>
     public void Prev() =>
         SetOption(CalendarOptionKeys.Date, DateMath.PrevDate(Date, Increment, GetOption(CalendarOptionKeys.HiddenDays)));
 
@@ -178,8 +208,15 @@ public sealed partial class CalendarEngine
     // Events
     // ---------------------------------------------------------------------------------------------
 
+    /// <summary>
+    /// A copy of the list of all events the calendar holds, before eventFilter and in the order they were added or loaded
+    /// (method getEvents).
+    /// </summary>
     public IReadOnlyList<CalendarEvent> GetEvents() => _events.ToArray();
 
+    /// <summary>The event with this id (method getEventById).</summary>
+    /// <param name="id">The id of the event.</param>
+    /// <returns>The first event with the id, null when there is none.</returns>
     public CalendarEvent? GetEventById(string id) => _events.FirstOrDefault(e => e.Id == id);
 
     /// <summary>Add an event; null when the input has no start.</summary>
@@ -209,6 +246,8 @@ public sealed partial class CalendarEngine
     /// <summary>Replace an event with a modified copy (e.g. made with a <c>with</c> expression).</summary>
     public CalendarEvent? UpdateEvent(CalendarEvent @event) => UpdateEvent(@event.ToInput());
 
+    /// <summary>Remove the first event with this id; does nothing when there is none (method removeEventById).</summary>
+    /// <param name="id">The id of the event.</param>
     public void RemoveEventById(string id)
     {
         var index = _events.FindIndex(e => e.Id == id);
@@ -587,11 +626,15 @@ public sealed partial class CalendarEngine
             return null;
         }
         var lazy = GetOption(CalendarOptionKeys.LazyFetching);
-        if (lazy && _fetchedRange is { } fetched && fetched.Contains(ActiveRange))
+        // Fetch when the range changes (the reference effect depends on activeRange), not on every recomputation:
+        // lazily only when it leaves the fetched range, else whenever it differs. A new list of sources is fetched too.
+        if (_fetchedRange is { } fetched && ReferenceEquals(sources, _fetchedSources)
+            && (lazy ? fetched.Contains(ActiveRange) : fetched == ActiveRange))
         {
             return null;
         }
         _fetchedRange = ActiveRange;
+        _fetchedSources = sources;
         return FetchAsync(sources, ActiveRange);
     }
 

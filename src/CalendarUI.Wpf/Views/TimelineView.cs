@@ -89,6 +89,7 @@ public sealed class TimelineView : CompositeElement
     /// <summary>Set by the EventCalendar: its CustomDrawEvent handlers.</summary>
     internal Func<EventDrawingEventArgs, bool>? CustomDraw { get; set; }
 
+    /// <inheritdoc/>
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
@@ -117,6 +118,7 @@ public sealed class TimelineView : CompositeElement
         _body.InvalidateVisual();
     }
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
@@ -127,6 +129,7 @@ public sealed class TimelineView : CompositeElement
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnDpiChanged(DpiScale oldDpi, DpiScale newDpi)
     {
         base.OnDpiChanged(oldDpi, newDpi);
@@ -134,6 +137,7 @@ public sealed class TimelineView : CompositeElement
         Refresh();
     }
 
+    /// <inheritdoc/>
     protected override Size MeasureOverride(Size availableSize)
     {
         var size = new Size(double.IsInfinity(availableSize.Width) ? 800 : availableSize.Width,
@@ -146,6 +150,7 @@ public sealed class TimelineView : CompositeElement
         return size;
     }
 
+    /// <inheritdoc/>
     protected override Size ArrangeOverride(Size finalSize)
     {
         EnsureLayout(finalSize);

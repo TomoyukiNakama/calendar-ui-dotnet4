@@ -3,7 +3,8 @@
 `refs/calendar`（Svelte 製 EventCalendar v5.23, MIT, vkurko/calendar）の API と UI を参考に、
 **.NET Framework 4.8 で動作するカレンダー UI コンポーネント**を **Avalonia UI**・**WinForms**・**WPF** の 3 系統で提供するプロジェクト。
 
-- 仕様書: `docs/spec/README.md` から辿る。実装前に該当章を読み、仕様と実装がずれたら仕様を先に直す。
+- 利用者向けドキュメント: `README.md`（入口。NuGet パッケージに同梱）と `docs/guide/`（導入・使い方）。書くときは `/write-docs` スキル。
+- 仕様書（開発者向け）: `docs/spec/README.md` から辿る。実装前に該当章を読み、仕様と実装がずれたら仕様を先に直す。
 - 参照実装: `refs/calendar/`（読み取り専用。編集しない）。
   - API 型定義: `refs/calendar/packages/core/types/index.d.ts`
   - オプション/メソッドの説明: `refs/calendar/docs/src/content/docs/{options,methods}/*.mdx`
@@ -20,10 +21,29 @@
   操作（ドラッグ等）の状態機械はすべて Core に置き、UI 層は「描画」と「入力→Core への橋渡し」だけを持つ。
 - 日時は **壁時計時刻（`DateTime`, `Kind=Unspecified`）** で扱う（参照実装が UTC フィールドを壁時計として使うのと同じ考え方）。
 
+## XML ドキュメント コメント（厳守）
+
+利用者が IntelliSense で読む説明なので、公開 API の一部として扱う。**漏れ（`CS1591`）と `cref` の誤りはビルド エラーになる。**
+`NoWarn` や `#pragma warning disable` で抑止しない。
+
+- `src/` の **公開（`public` / `protected`）の型とメンバーには必ず `/// <summary>` を書く**。新しく足すもの・シグネチャを変えるものは
+  同じ変更の中で書く。`internal` / `private` は任意。
+- 英語で 1〜2 文。何をするか、単位、既定値、対応するオプション名（例 `(option slotMinTime)`）を書く。名前の言い換えだけにしない。
+  挙動を変えたらコメントも同じ変更で直す。
+- コントロールのオプション プロパティは、`[Description("...")]`（プロパティ グリッド）と `<summary>`（IntelliSense）に **同じ文** を書き、
+  Avalonia・WinForms・WPF の 3 つで揃える（Avalonia は `[Description]` がないので WPF の文を使う）。型が違うために説明が変わるもの
+  （色: WinForms は `Color`、他は CSS 文字列）だけは別の文でよい。
+- コントロールの通知（.NET のイベント）は 3 つの UI で同じ文にし、`Raised when ... (callback eventClick).` の形で書く。
+- プロパティ識別子は `Identifies the <see cref="Xxx"/> styled property.`（Avalonia）/ `... dependency property.`（WPF）。
+- 位置指定レコードは型の宣言に `<param name="...">` を書く。`override` で基底の説明がそのまま当てはまるものは `/// <inheritdoc/>`。
+- 引数に意味の説明が要るメソッドは `<param>`、`null` や例外があり得るなら `<returns>` / `<exception>` も書く。
+- `CalendarUI.Wpf.Design` は XML を出力しないのでビルドでは検出されない。同じ決まりで書く。
+- 一覧の確認: `./tools/docs/api-surface.ps1 -Type <型名>`（公開 API とコメントの有無）、`-Summary`（充足率。100% を保つ）。
+
 ## ビルド / テスト
 
 ```
-./build.ps1        # = dotnet build + dotnet test（CalendarUI.sln）
+./build.ps1        # = dotnet build + dotnet test（CalendarUI.sln）+ ドキュメントのリンク検査
 ```
 Avalonia の UI テストは `[AvaloniaFact]` ではなく `[Fact]` + `Headless.Run(...)` で書く（net48 制約、`docs/spec/08-testing.md` §1.1）。
 詳細は `/build-test` スキル。
@@ -32,4 +52,6 @@ Avalonia の UI テストは `[AvaloniaFact]` ではなく `[Fact]` + `Headless.
 
 - 機能移植は `/port-feature` スキルの手順に従う（参照確認 → Core + テスト → Avalonia → WinForms → WPF → 仕様の対応表更新）。
 - 参照実装のどこを読めばよいか分からないときは `/ref-lookup` スキル。
+- ドキュメントは `/write-docs` スキルの手順と決まりに従う。公開 API の事実は `./tools/docs/api-surface.ps1`、
+  リンクは `./tools/docs/check-docs.ps1` で確かめる。公開 API・既定値・挙動を変えたら、同じ変更で README / `docs/guide/` / XML コメントも直す。
 - 進捗は `docs/spec/02-api.md` の「オプション対応表」と `docs/spec/README.md` のロードマップで管理する。

@@ -42,6 +42,7 @@ public sealed class ListView : CompositeElement
     /// <summary>The current layout; null before the first measure.</summary>
     public ListLayout? Layout { get; private set; }
 
+    /// <summary>The vertical scroll offset of the list, in device-independent pixels.</summary>
     public double ScrollOffset
     {
         get => _scroll.VerticalOffset;
@@ -77,6 +78,7 @@ public sealed class ListView : CompositeElement
         _body.InvalidateVisual();
     }
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
@@ -87,6 +89,7 @@ public sealed class ListView : CompositeElement
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnDpiChanged(DpiScale oldDpi, DpiScale newDpi)
     {
         base.OnDpiChanged(oldDpi, newDpi);
@@ -94,6 +97,7 @@ public sealed class ListView : CompositeElement
         Refresh();
     }
 
+    /// <inheritdoc/>
     protected override Size MeasureOverride(Size availableSize)
     {
         var width = double.IsInfinity(availableSize.Width) ? 800 : availableSize.Width;
@@ -103,6 +107,7 @@ public sealed class ListView : CompositeElement
         return new Size(width, height);
     }
 
+    /// <inheritdoc/>
     protected override Size ArrangeOverride(Size finalSize)
     {
         EnsureLayout(finalSize);

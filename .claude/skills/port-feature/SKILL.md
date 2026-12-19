@@ -39,6 +39,10 @@ description: Step-by-step workflow for porting one option, view or interaction f
 ## 6. 仕上げ
 - 3 つのサンプルアプリに確認用の設定/画面を追加。
 - `/build-test` でビルドと全テストを通す。
+- 追加・変更した公開の型とメンバーすべてに `/// <summary>` を書く（`CLAUDE.md`「XML ドキュメント コメント」。漏れはビルド エラーになる）。
+  オプション プロパティは `[Description]` と同じ文を 3 つの UI に書く。
+- 利用者向けドキュメントを更新（`/write-docs`）: `docs/guide/` の該当ページ（オプション表・UI 間の違い）、
+  必要なら README。
 - `docs/spec/02-api.md` §6 の「済」列にチェック、新たな決定は `docs/spec/README.md` の決定事項ログへ。
 - 報告には: 参照ファイル:行、追加した API、テスト結果、各 UI で手動確認した/していない事項を明記する。
 

@@ -23,11 +23,13 @@ public sealed class EventDrawingEventArgs : EventArgs
         IsTimed = timed;
     }
 
+    /// <summary>The drawing context of the view, to draw the event into.</summary>
     public DrawingContext Context { get; }
 
     /// <summary>The box of the event part in the coordinates of <see cref="Context"/>.</summary>
     public Rect Bounds { get; }
 
+    /// <summary>The event being drawn.</summary>
     public CalendarEvent Event { get; }
 
     /// <summary>The title, or the eventContent text.</summary>
@@ -39,6 +41,7 @@ public sealed class EventDrawingEventArgs : EventArgs
     /// <summary>The resolved event colors.</summary>
     public Brush Background { get; }
 
+    /// <summary>The resolved text color of the event.</summary>
     public Brush Foreground { get; }
 
     /// <summary>A box in the time grid (drawn top to bottom) rather than a bar in a grid of days or the all-day row.</summary>

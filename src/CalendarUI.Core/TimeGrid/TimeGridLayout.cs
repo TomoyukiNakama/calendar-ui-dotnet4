@@ -4,7 +4,7 @@ using System.Linq;
 
 namespace CalendarUI;
 
-/// <summary>Sizes the time grid is laid out with, in DIP (both UIs derive them from their font).</summary>
+/// <summary>Sizes the time grid is laid out with, in DIP (the UIs derive them from their font).</summary>
 public sealed record TimeGridMetrics
 {
     /// <summary>Height of the weekday header row.</summary>
@@ -22,6 +22,10 @@ public sealed record TimeGridMetrics
     /// <summary>Line height of the slot labels (they are centered on their line).</summary>
     public double LabelHeight { get; init; } = 20;
 
+    /// <summary>The sizes for a UI font: header and events like the day grid, the sidebar padding is .75em and labels are a line high.</summary>
+    /// <param name="fontSize">The font size in DIP.</param>
+    /// <param name="lineHeight">The height of a line of text in that font.</param>
+    /// <param name="smallLineHeight">The height of a line of the smaller (0.85) event font.</param>
     public static TimeGridMetrics FromFont(double fontSize, double lineHeight, double smallLineHeight)
     {
         var day = DayGridMetrics.FromFont(fontSize, lineHeight, smallLineHeight);
@@ -37,6 +41,15 @@ public sealed record TimeGridMetrics
 }
 
 /// <summary>A day column of the time grid. Bounds are relative to the body (X includes the sidebar).</summary>
+/// <param name="Bounds">The column over the whole body, in DIP.</param>
+/// <param name="Date">The day.</param>
+/// <param name="Column">The index of the column.</param>
+/// <param name="Start">The first time shown in the column: the day plus slotMinTime.</param>
+/// <param name="End">The end of the time shown in the column: the day plus slotMaxTime.</param>
+/// <param name="IsToday">The day is today.</param>
+/// <param name="IsDisabled">The day is outside validRange.</param>
+/// <param name="IsHighlighted">The day is in highlightedDates.</param>
+/// <param name="IsLastColumn">The column is the last one.</param>
 public sealed record TimeGridColumn(
     LayoutRect Bounds,
     DateTime Date,
@@ -56,12 +69,29 @@ public sealed record TimeGridColumn(
 }
 
 /// <summary>A horizontal line of the body: solid at a label, dotted between the slots of a label group.</summary>
+/// <param name="Y">Y of the line, relative to the body, in DIP.</param>
+/// <param name="IsMajor">The line is at a slot label (solid); otherwise it is between labels (dotted).</param>
 public readonly record struct TimeGridSlotLine(double Y, bool IsMajor);
 
 /// <summary>A time label of the sidebar, centered vertically on <see cref="Y"/>.</summary>
+/// <param name="Y">Y of the slot line the label belongs to, relative to the body, in DIP.</param>
+/// <param name="Time">The time of the slot, on today's date.</param>
+/// <param name="Text">The time formatted with slotLabelFormat.</param>
 public sealed record TimeGridSlotLabel(double Y, DateTime Time, string Text);
 
 /// <summary>A timed event (or its part in one day). Bounds are relative to the body.</summary>
+/// <param name="Event">The event.</param>
+/// <param name="Start">The start of the part shown in the column.</param>
+/// <param name="End">The end of the part shown in the column.</param>
+/// <param name="Column">The index of the column.</param>
+/// <param name="Bounds">The event box, in DIP.</param>
+/// <param name="TimeText">The time shown with the title; empty when eventContent gives the text.</param>
+/// <param name="StartClipped">The event starts before the part.</param>
+/// <param name="EndClipped">The event ends after the part.</param>
+/// <param name="BackgroundColor">The background color: the event's, its resource's, eventBackgroundColor or eventColor; null for the theme.</param>
+/// <param name="TextColor">The text color: the event's, its resource's or eventTextColor; null for the theme.</param>
+/// <param name="GroupColumn">The index of the event's column in its group of overlapping events (0 = leftmost).</param>
+/// <param name="GroupColumns">The number of columns of that group; 1 when the event overlaps no other.</param>
 public sealed record TimeGridEventBox(
     CalendarEvent Event,
     DateTime Start,
@@ -76,6 +106,7 @@ public sealed record TimeGridEventBox(
     int GroupColumn,
     int GroupColumns)
 {
+    /// <summary>A background event (display background), drawn behind the events over the whole column width.</summary>
     public bool IsBackground => Event.Display == EventDisplay.Background;
 
     /// <summary>The text of the eventContent option, shown instead of the time and the title.</summary>
@@ -107,11 +138,17 @@ public sealed class TimeGridLayout
         Metrics = metrics;
     }
 
+    /// <summary>The engine laid out.</summary>
     public CalendarEngine Engine { get; }
+    /// <summary>The sizes the layout was made with.</summary>
     public TimeGridMetrics Metrics { get; }
+    /// <summary>The width of the view, sidebar included, in DIP.</summary>
     public double Width { get; private set; }
+    /// <summary>The width of the sidebar with the time labels, in DIP: the widest label plus padding, at most half of <see cref="Width"/>.</summary>
     public double SidebarWidth { get; private set; }
+    /// <summary>The number of day columns: the days, in resource views multiplied by the shown resources.</summary>
     public int Columns { get; private set; }
+    /// <summary>The width of a day column, in DIP: what the sidebar leaves, shared equally; 0 without columns.</summary>
     public double ColumnWidth => Columns == 0 ? 0 : (Width - SidebarWidth) / Columns;
 
     // --- header (fixed): weekday row then the all-day row
@@ -148,9 +185,13 @@ public sealed class TimeGridLayout
 
     // --- body (scrolls)
 
+    /// <summary>The height of the scrolling body, in DIP: the slots between slotMinTime and slotMaxTime times slotHeight.</summary>
     public double BodyHeight { get; private set; }
+    /// <summary>The day columns, left to right (per resource and day in resource views).</summary>
     public IReadOnlyList<TimeGridColumn> DayColumns { get; private set; } = Array.Empty<TimeGridColumn>();
+    /// <summary>The horizontal lines between the slots, top to bottom; there is none at the top of the body.</summary>
     public IReadOnlyList<TimeGridSlotLine> SlotLines { get; private set; } = Array.Empty<TimeGridSlotLine>();
+    /// <summary>The time labels of the sidebar (options slotLabelFormat, slotLabelInterval); the first slot has none.</summary>
     public IReadOnlyList<TimeGridSlotLabel> SlotLabels { get; private set; } = Array.Empty<TimeGridSlotLabel>();
 
     /// <summary>Timed events in rendering order (later ones on top).</summary>
@@ -165,6 +206,7 @@ public sealed class TimeGridLayout
     /// <summary>The current all-day selection in the all-day row (relative to the top of the view).</summary>
     public IReadOnlyList<LayoutRect> AllDaySelection { get; private set; } = Array.Empty<LayoutRect>();
 
+    /// <summary>The color of the selection (option selectBackgroundColor); null means the theme's event color.</summary>
     public string? SelectionColor { get; private set; }
 
     /// <summary>The now indicator line (Y and column bounds), null when hidden or not today. The first of <see cref="NowIndicators"/>.</summary>
@@ -179,8 +221,9 @@ public sealed class TimeGridLayout
     /// <summary>The scroll offset showing scrollTime (View.svelte scrollToTime), clamped to zero.</summary>
     public double InitialScrollY { get; private set; }
 
-    /// <summary>slotMinTime / slotMaxTime after flexibleSlotTimeLimits.</summary>
+    /// <summary>The start of the time shown in a day: slotMinTime after flexibleSlotTimeLimits.</summary>
     public CalendarDuration SlotMin { get; private set; }
+    /// <summary>The end of the time shown in a day: slotMaxTime after flexibleSlotTimeLimits.</summary>
     public CalendarDuration SlotMax { get; private set; }
 
     /// <summary>

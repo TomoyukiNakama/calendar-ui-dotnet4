@@ -15,6 +15,18 @@ API と見た目は [EventCalendar](https://github.com/vkurko/calendar)（vkurko
 リソース（会議室・担当者など）ごとの `resourceTimeGridDay` / `resourceTimeGridWeek` と
 `resourceTimelineDay` / `resourceTimelineWeek` / `resourceTimelineMonth` / `resourceTimelineYear`。
 
+## ドキュメント
+
+使い方の説明は [ガイド](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/guide/README.md) にあります。
+
+| | |
+|---|---|
+| 導入 | [インストール](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/guide/install.md)、はじめかた（[Avalonia](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/guide/getting-started-avalonia.md) / [WinForms](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/guide/getting-started-winforms.md) / [WPF](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/guide/getting-started-wpf.md)） |
+| 使い方 | [イベント（予定）](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/guide/events.md)、[ビューとナビゲーション](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/guide/views.md)、[リソース](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/guide/resources.md)、[操作](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/guide/interaction.md)、[見た目のカスタマイズ](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/guide/appearance.md) |
+| 調べる | [オプション](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/guide/options.md)、[デザイナー](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/guide/designer.md)、[UI による違い](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/guide/ui-differences.md)、[困ったときは](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/guide/troubleshooting.md) |
+
+以下はその要約です。
+
 ## インストール
 
 パッケージは nuget.org には公開していません。
@@ -28,7 +40,7 @@ API と見た目は [EventCalendar](https://github.com/vkurko/calendar)（vkurko
 
    ```
    dotnet nuget add source C:\packages\CalendarUI --name CalendarUI
-   dotnet add package CalendarUI.WinForms --version 1.4.0     # CalendarUI.Avalonia / CalendarUI.Wpf
+   dotnet add package CalendarUI.WinForms     # または CalendarUI.Avalonia / CalendarUI.Wpf。フォルダーにある最新版が入ります
    ```
 
    **Visual Studio（packages.config を含む従来の .NET Framework プロジェクト）**
@@ -41,7 +53,7 @@ API と見た目は [EventCalendar](https://github.com/vkurko/calendar)（vkurko
    ```xml
    <configuration>
      <packageSources>
-       <add key="CalendarUI" value="packages/CalendarUI" />
+       <add key="CalendarUI" value="local-packages" />
      </packageSources>
    </configuration>
    ```
@@ -49,6 +61,7 @@ API と見た目は [EventCalendar](https://github.com/vkurko/calendar)（vkurko
 - 対象は .NET Framework 4.8 のプロジェクトです（Core は netstandard2.0）。
 - Avalonia 版は Avalonia **11.3.x** が必要です（12 以降は .NET Framework に対応していないため、依存範囲を 12 未満にしています）。
 - WinForms 版はインストール後にビルドすると、ツールボックスに `EventCalendarControl` が出ます（「UI デザイナー」節）。
+  出ない場合はツールボックスの「アイテムの選択」から `CalendarUI.WinForms.dll` を追加してください。
 
 ソースからビルドする場合は、リポジトリを clone して `./build.ps1 -Configuration Release -Pack` を実行します。
 `artifacts/` に同じパッケージができます（「ビルド」節）。
@@ -69,7 +82,7 @@ API と見た目は [EventCalendar](https://github.com/vkurko/calendar)（vkurko
 ```
 
 ```csharp
-Calendar.HeaderToolbar = new HeaderToolbar("prev,next today", "title", "dayGridMonth,timeGridWeek,listWeek");
+Calendar.HeaderToolbar = new HeaderToolbar("prev,next today", "title", "dayGridMonth,timeGridWeek,timeGridDay");
 Calendar.Events = new[]
 {
     new EventInput { Id = "1", Title = "Meeting", Start = new DateTime(2026, 12, 10, 9, 0, 0), End = new DateTime(2026, 12, 10, 10, 0, 0) },
@@ -84,7 +97,7 @@ Calendar.EventClick += (_, e) => Debug.WriteLine(e.Event.Title);
 
 ```csharp
 var calendar = new EventCalendarControl { Dock = DockStyle.Fill, View = "dayGridMonth" };
-calendar.HeaderToolbar = new HeaderToolbar("prev,next today", "title", "dayGridMonth,timeGridWeek,listWeek");
+calendar.HeaderToolbar = new HeaderToolbar("prev,next today", "title", "dayGridMonth,timeGridWeek,timeGridDay");
 calendar.CalendarEvents = events;          // Control.Events と衝突するため CalendarEvents
 calendar.DateClick += (_, e) => MessageBox.Show(e.Date.ToString());
 form.Controls.Add(calendar);
@@ -98,7 +111,7 @@ form.Controls.Add(calendar);
 <!-- MainWindow.xaml -->
 <Window xmlns:cal="urn:calendarui-wpf" ...>
   <cal:EventCalendar x:Name="Calendar" View="timeGridWeek"
-                     HeaderToolbar="prev,next today | title | dayGridMonth,timeGridWeek,listWeek" />
+                     HeaderToolbar="prev,next today | title | dayGridMonth,timeGridWeek,timeGridDay" />
 </Window>
 ```
 
@@ -110,7 +123,7 @@ Calendar.EventClick += (_, e) => MessageBox.Show(e.Event.Title);
 ## オプション
 
 よく使うものはコントロールのプロパティです（`View`, `FirstDay`, `Culture`, `HeaderToolbar`, `CalendarTheme`,
-`SlotMinTime`, `Editable`, `Selectable`, `EventColor` など。一覧は [docs/spec/09-designer.md](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/spec/09-designer.md)）。
+`SlotMinTime`, `Editable`, `Selectable`, `EventColor` など）。全オプションの型・既定値・説明は [オプション](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/guide/options.md) にあります。
 それ以外はすべて `Engine` から型付きキーで設定します。
 
 ```csharp
@@ -137,7 +150,7 @@ engine.SetOptions(o =>
 
 ```xml
 <cal:EventCalendar View="timeGridWeek" FirstDay="Monday" CalendarTheme="Dark" Culture="ja-JP"
-                   HeaderToolbar="prev,next today | title | dayGridMonth,timeGridWeek,listWeek"
+                   HeaderToolbar="prev,next today | title | dayGridMonth,timeGridWeek,timeGridDay"
                    SlotMinTime="08:00:00" SlotMaxTime="20:00:00" Editable="True" Selectable="True" />
 ```
 
@@ -145,7 +158,8 @@ engine.SetOptions(o =>
 
 参照実装のオプションとの対応は [docs/spec/02-api.md](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/docs/spec/02-api.md) の対応表にあります。
 
-日時は **壁時計時刻**（`DateTime`, `Kind=Unspecified`）として扱います。タイムゾーンの変換はしません。
+日時は **壁時計時刻**（`DateTime`, `Kind=Unspecified`）として扱い、渡した年月日・時分秒をそのまま表示します。
+例外として、`Kind=Utc` の `DateTime` と、`Z` やオフセットの付いた ISO 文字列（`EventInput.FromIso`）は PC のローカル時刻に変換します。
 
 ## タイムライン
 
@@ -213,7 +227,8 @@ calendar.View = BuiltInViews.ResourceTimeGridDay;
 
 ## 見た目のカスタマイズ
 
-- **テーマ**: `CalendarTheme = CalendarTheme.Dark`。色は `CalendarTheme` のプロパティ（`#RRGGBB`）を `with` で変えられます。
+- **テーマ**: `CalendarTheme = CalendarTheme.Dark`。色は `CalendarTheme` のプロパティ（`#RRGGBB`）を `with` で変えられます
+  （`with` は C# 9 以降の構文です。.NET Framework のプロジェクトは既定が C# 7.3 なので、csproj に `<LangVersion>latest</LangVersion>` を足します）。
   Avalonia と WPF ではツールバーと枠の色が `EcBackgroundBrush` などのリソースとしても使えます。
 - **文言**: `ButtonText`、`AllDayContent`、`NoEventsContent`、`MoreLinkContent`、`Icons`（前後ボタンの文字）。en と ja を内蔵しています。
 - **書式**: `TitleFormat`、`DayHeaderFormat`、`EventTimeFormat`、`SlotLabelFormat` ほか。`DateFormat` は .NET の書式文字列か `Func<DateTime, string>` です。

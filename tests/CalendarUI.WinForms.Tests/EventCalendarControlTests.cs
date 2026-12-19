@@ -404,5 +404,34 @@ namespace CalendarUI.WinForms.Tests
             Assert.True(control.ClickToolbarItem("add"));
             Assert.Equal(1, clicks);
         }
+
+        [Fact]
+        public void DisposeStopsFollowingTheEventAndResourceCollections()
+        {
+            var events = new System.Collections.ObjectModel.ObservableCollection<EventInput>();
+            var resources = new System.Collections.ObjectModel.ObservableCollection<ResourceInput>();
+            var handlers = 0;
+            events.CollectionChanged += (_, _) => handlers++;
+            resources.CollectionChanged += (_, _) => handlers++;
+            var control = Create(setup: c =>
+            {
+                c.CalendarEvents = events;
+                c.CalendarResources = resources;
+            });
+            Assert.Equal(2, Subscribers(events));
+            Assert.Equal(2, Subscribers(resources));
+
+            control.Dispose();
+            Assert.Equal(1, Subscribers(events));
+            Assert.Equal(1, Subscribers(resources));
+        }
+
+        /// <summary>How many handlers follow the collection.</summary>
+        private static int Subscribers<T>(System.Collections.ObjectModel.ObservableCollection<T> collection)
+        {
+            var field = typeof(System.Collections.ObjectModel.ObservableCollection<T>).GetField("CollectionChanged",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
+            return ((Delegate?)field.GetValue(collection))?.GetInvocationList().Length ?? 0;
+        }
     }
 }

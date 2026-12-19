@@ -158,6 +158,25 @@ public class EngineEventTests
         engine.Initialize();
         engine.SetOption(CalendarOptionKeys.View, BuiltInViews.TimeGridWeek);
         Assert.Equal(2, source.Calls.Count);
+
+        // Only a change of the range fetches: other options do not
+        engine.SetOption(CalendarOptionKeys.EventColor, "#ff0000");
+        engine.SetOption(CalendarOptionKeys.Editable, true);
+        Assert.Equal(2, source.Calls.Count);
+        engine.Next();
+        Assert.Equal(3, source.Calls.Count);
+    }
+
+    [Fact]
+    public void ANewListOfSourcesIsFetched()
+    {
+        var first = new CountingSource();
+        var second = new CountingSource();
+        var engine = Engine(o => { o.View = BuiltInViews.DayGridMonth; o.EventSources = new[] { first }; });
+        engine.Initialize();
+        engine.SetOption(CalendarOptionKeys.EventSources, new IEventSource[] { second });
+        Assert.Single(first.Calls);
+        Assert.Single(second.Calls);
     }
 
     [Fact]

@@ -26,8 +26,11 @@ internal sealed record DesignAction(string Group, string Text, Action<IDesignTar
 /// </summary>
 internal static class DesignActions
 {
+    /// <summary>The menu group of the actions that set the view (written to the XAML).</summary>
     public const string ViewGroup = "View";
+    /// <summary>The menu group of the actions that set the theme, Light or Dark (written to the XAML).</summary>
     public const string ThemeGroup = "Theme";
+    /// <summary>The menu group of Previous, Next and Today, which only move the dates shown on the design surface.</summary>
     public const string PreviewGroup = "Preview (not saved)";
 
     /// <summary>The views offered in the menu: the four basic views first, then the rest.</summary>
@@ -39,6 +42,7 @@ internal static class DesignActions
             or BuiltInViews.TimeGridDay or BuiltInViews.ListWeek)))
         .ToArray();
 
+    /// <summary>All menu actions in menu order: one per view, the two themes, then the preview navigation.</summary>
     public static IReadOnlyList<DesignAction> All { get; } = Create();
 
     private static IReadOnlyList<DesignAction> Create()

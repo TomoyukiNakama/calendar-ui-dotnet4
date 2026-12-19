@@ -27,12 +27,14 @@ public sealed class DateFormat
         return new DateFormat((d, c) => d.ToString(pattern, c));
     }
 
+    /// <summary>A format computed by a function of the date; the culture is ignored.</summary>
     public static DateFormat FromFunc(Func<DateTime, string> format)
     {
         if (format is null) throw new ArgumentNullException(nameof(format));
         return new DateFormat((d, _) => format(d));
     }
 
+    /// <summary>A format computed by a function of the date and the culture of the calendar.</summary>
     public static DateFormat FromFunc(Func<DateTime, CultureInfo, string> format) =>
         new(format ?? throw new ArgumentNullException(nameof(format)));
 
@@ -43,8 +45,10 @@ public sealed class DateFormat
         return new DateFormat((d, c) => formatRange(d, d, c), formatRange);
     }
 
+    /// <summary>A .NET date format string as a format, same as <see cref="FromPattern"/>.</summary>
     public static implicit operator DateFormat(string pattern) => FromPattern(pattern);
 
+    /// <summary>Formats one date in the culture.</summary>
     public string Format(DateTime date, CultureInfo culture) => _format(date, culture);
 
     /// <summary>Format a range. Without a range format the two dates are joined, or one is output when equal.</summary>

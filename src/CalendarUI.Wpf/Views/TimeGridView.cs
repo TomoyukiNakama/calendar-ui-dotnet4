@@ -62,6 +62,7 @@ public sealed class TimeGridView : CompositeElement
 
     internal CalendarEngine Engine => _engine;
 
+    /// <inheritdoc/>
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
@@ -106,6 +107,7 @@ public sealed class TimeGridView : CompositeElement
         _body.InvalidateVisual();
     }
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
@@ -116,6 +118,7 @@ public sealed class TimeGridView : CompositeElement
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnDpiChanged(DpiScale oldDpi, DpiScale newDpi)
     {
         base.OnDpiChanged(oldDpi, newDpi);
@@ -123,6 +126,7 @@ public sealed class TimeGridView : CompositeElement
         Refresh();
     }
 
+    /// <inheritdoc/>
     protected override Size MeasureOverride(Size availableSize)
     {
         var width = double.IsInfinity(availableSize.Width) ? 800 : availableSize.Width;
@@ -134,6 +138,7 @@ public sealed class TimeGridView : CompositeElement
         return new Size(width, height);
     }
 
+    /// <inheritdoc/>
     protected override Size ArrangeOverride(Size finalSize)
     {
         EnsureLayout(finalSize);

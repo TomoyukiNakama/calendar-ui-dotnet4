@@ -6,8 +6,11 @@ namespace CalendarUI;
 /// <summary>The kind of layout a view uses.</summary>
 public enum ViewFamily
 {
+    /// <summary>Days as cells with the events stacked in them (dayGridMonth, dayGridWeek, dayGridDay).</summary>
     DayGrid,
+    /// <summary>A column per day with the time running vertically (timeGridWeek, timeGridDay and the resource time grids).</summary>
     TimeGrid,
+    /// <summary>The events as a list under day headings (listDay, listWeek, listMonth, listYear).</summary>
     List,
 
     /// <summary>Time (or days) laid out horizontally, one row per resource (plugins/timeline, resource-timeline).</summary>
@@ -30,7 +33,9 @@ public sealed class ViewDefinition
         ActiveRange = activeRange;
     }
 
+    /// <summary>The view name, e.g. <c>dayGridMonth</c>.</summary>
     public string Name { get; }
+    /// <summary>The kind of layout the view uses.</summary>
     public ViewFamily Family { get; }
 
     /// <summary>The view shows resources (resourceTimeGrid…, resourceTimeline…).</summary>
@@ -39,16 +44,26 @@ public sealed class ViewDefinition
     internal Func<CalendarEngine, DateRange, DateRange>? ActiveRange { get; }
 }
 
+/// <summary>The names and definitions of the built-in views; the names are the values of the view option.</summary>
 public static class BuiltInViews
 {
+    /// <summary>A month as a grid of day cells, in whole weeks.</summary>
     public const string DayGridMonth = "dayGridMonth";
+    /// <summary>A week as a row of day cells.</summary>
     public const string DayGridWeek = "dayGridWeek";
+    /// <summary>One day as a single day cell.</summary>
     public const string DayGridDay = "dayGridDay";
+    /// <summary>A week with a column per day and the time running vertically.</summary>
     public const string TimeGridWeek = "timeGridWeek";
+    /// <summary>One day as a column with the time running vertically.</summary>
     public const string TimeGridDay = "timeGridDay";
+    /// <summary>The events of a day as a list.</summary>
     public const string ListDay = "listDay";
+    /// <summary>The events of a week as a list under day headings.</summary>
     public const string ListWeek = "listWeek";
+    /// <summary>The events of a month as a list under day headings.</summary>
     public const string ListMonth = "listMonth";
+    /// <summary>The events of a year as a list under day headings.</summary>
     public const string ListYear = "listYear";
     /// <summary>timeGridDay with a column per resource.</summary>
     public const string ResourceTimeGridDay = "resourceTimeGridDay";
@@ -73,8 +88,10 @@ public static class BuiltInViews
 
     private static readonly Dictionary<string, ViewDefinition> Definitions = Create();
 
+    /// <summary>The names of all built-in views.</summary>
     public static IEnumerable<string> Names => Definitions.Keys;
 
+    /// <summary>Gets the definition of a built-in view; false when the name is not one (names are case-sensitive).</summary>
     public static bool TryGet(string name, out ViewDefinition definition) =>
         Definitions.TryGetValue(name, out definition!);
 

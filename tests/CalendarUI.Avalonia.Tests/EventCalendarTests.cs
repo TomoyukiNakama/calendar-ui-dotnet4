@@ -416,5 +416,16 @@ namespace CalendarUI.Avalonia.Tests
             Assert.Equal(global::Avalonia.Media.Color.Parse("#171717"), ((global::Avalonia.Media.ISolidColorBrush)calendar.Background!).Color);
             window.Close();
         });
+
+        [Fact]
+        public void ANullThemeMeansTheLightTheme() => Headless.Run(() =>
+        {
+            var (window, calendar) = Show(c => c.CalendarTheme = CalendarTheme.Dark);
+            calendar.CalendarTheme = null!;
+            Assert.Same(CalendarTheme.Light, calendar.CalendarTheme);
+            var brush = (global::Avalonia.Media.ISolidColorBrush)calendar.Resources["EcBackgroundBrush"]!;
+            Assert.Equal(global::Avalonia.Media.Color.Parse(CalendarTheme.Light.Background), brush.Color);
+            window.Close();
+        });
     }
 }

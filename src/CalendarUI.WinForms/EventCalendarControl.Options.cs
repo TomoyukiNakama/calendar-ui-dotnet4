@@ -15,6 +15,7 @@ public partial class EventCalendarControl
 
     // --- time grid
 
+    /// <summary>Show the all-day row (option allDaySlot).</summary>
     [Category(TimeGridCategory), DefaultValue(true), Description("Show the all-day row (option allDaySlot).")]
     public bool AllDaySlot
     {
@@ -22,6 +23,7 @@ public partial class EventCalendarControl
         set => Engine.SetOption(CalendarOptionKeys.AllDaySlot, value);
     }
 
+    /// <summary>The length of a time slot (option slotDuration).</summary>
     [Category(TimeGridCategory), DefaultValue(typeof(TimeSpan), "00:30:00"), Description("The length of a time slot (option slotDuration).")]
     public TimeSpan SlotDuration
     {
@@ -29,6 +31,7 @@ public partial class EventCalendarControl
         set => Engine.SetOption(CalendarOptionKeys.SlotDuration, value);
     }
 
+    /// <summary>The height of a time slot in pixels at 96 DPI (option slotHeight).</summary>
     [Category(TimeGridCategory), DefaultValue(24d), Description("The height of a time slot in pixels at 96 DPI (option slotHeight).")]
     public double SlotHeight
     {
@@ -44,6 +47,7 @@ public partial class EventCalendarControl
         set => Engine.SetOption(CalendarOptionKeys.SlotWidth, value);
     }
 
+    /// <summary>The first time shown (option slotMinTime).</summary>
     [Category(TimeGridCategory), DefaultValue(typeof(TimeSpan), "00:00:00"), Description("The first time shown (option slotMinTime).")]
     public TimeSpan SlotMinTime
     {
@@ -51,6 +55,7 @@ public partial class EventCalendarControl
         set => Engine.SetOption(CalendarOptionKeys.SlotMinTime, value);
     }
 
+    /// <summary>The last time shown (option slotMaxTime); may exceed 24 hours.</summary>
     [Category(TimeGridCategory), DefaultValue(typeof(TimeSpan), "1.00:00:00"), Description("The last time shown (option slotMaxTime); may exceed 24 hours.")]
     public TimeSpan SlotMaxTime
     {
@@ -58,6 +63,7 @@ public partial class EventCalendarControl
         set => Engine.SetOption(CalendarOptionKeys.SlotMaxTime, value);
     }
 
+    /// <summary>The time scrolled to when a view opens (option scrollTime).</summary>
     [Category(TimeGridCategory), DefaultValue(typeof(TimeSpan), "06:00:00"), Description("The time scrolled to when a view opens (option scrollTime).")]
     public TimeSpan ScrollTime
     {
@@ -65,6 +71,7 @@ public partial class EventCalendarControl
         set => Engine.SetOption(CalendarOptionKeys.ScrollTime, value);
     }
 
+    /// <summary>Draw a line at the current time (option nowIndicator).</summary>
     [Category(TimeGridCategory), DefaultValue(false), Description("Draw a line at the current time (option nowIndicator).")]
     public bool NowIndicator
     {
@@ -72,6 +79,7 @@ public partial class EventCalendarControl
         set => Engine.SetOption(CalendarOptionKeys.NowIndicator, value);
     }
 
+    /// <summary>Let timed events overlap each other (option slotEventOverlap).</summary>
     [Category(TimeGridCategory), DefaultValue(true), Description("Let timed events overlap each other (option slotEventOverlap).")]
     public bool SlotEventOverlap
     {
@@ -79,6 +87,7 @@ public partial class EventCalendarControl
         set => Engine.SetOption(CalendarOptionKeys.SlotEventOverlap, value);
     }
 
+    /// <summary>The text of the all-day row label (option allDayContent); empty means the default.</summary>
     [Category(TimeGridCategory), DefaultValue(null), Description("The text of the all-day row label (option allDayContent); empty means the default.")]
     public string? AllDayContent
     {
@@ -88,6 +97,7 @@ public partial class EventCalendarControl
 
     // --- interaction
 
+    /// <summary>Events can be dragged and resized (option editable).</summary>
     [Category(InteractionCategory), DefaultValue(false), Description("Events can be dragged and resized (option editable).")]
     public bool Editable
     {
@@ -95,6 +105,7 @@ public partial class EventCalendarControl
         set => Engine.SetOption(CalendarOptionKeys.Editable, value);
     }
 
+    /// <summary>Events can be resized from their start too (option eventResizableFromStart).</summary>
     [Category(InteractionCategory), DefaultValue(false), Description("Events can be resized from their start too (option eventResizableFromStart).")]
     public bool EventResizableFromStart
     {
@@ -102,6 +113,7 @@ public partial class EventCalendarControl
         set => Engine.SetOption(CalendarOptionKeys.EventResizableFromStart, value);
     }
 
+    /// <summary>Days and times can be selected by dragging (option selectable).</summary>
     [Category(InteractionCategory), DefaultValue(false), Description("Days and times can be selected by dragging (option selectable).")]
     public bool Selectable
     {
@@ -109,6 +121,7 @@ public partial class EventCalendarControl
         set => Engine.SetOption(CalendarOptionKeys.Selectable, value);
     }
 
+    /// <summary>Clear the selection on a click elsewhere in the calendar (option unselectAuto).</summary>
     [Category(InteractionCategory), DefaultValue(true), Description("Clear the selection on a click elsewhere in the calendar (option unselectAuto).")]
     public bool UnselectAuto
     {
@@ -116,6 +129,7 @@ public partial class EventCalendarControl
         set => Engine.SetOption(CalendarOptionKeys.UnselectAuto, value);
     }
 
+    /// <summary>Scroll when dragging near the edge (option dragScroll).</summary>
     [Category(InteractionCategory), DefaultValue(true), Description("Scroll when dragging near the edge (option dragScroll).")]
     public bool DragScroll
     {
@@ -123,6 +137,7 @@ public partial class EventCalendarControl
         set => Engine.SetOption(CalendarOptionKeys.DragScroll, value);
     }
 
+    /// <summary>Show a pointer event under the mouse in time grids (option pointer).</summary>
     [Category(InteractionCategory), DefaultValue(false), Description("Show a pointer event under the mouse in time grids (option pointer).")]
     public bool Pointer
     {
@@ -164,6 +179,7 @@ public partial class EventCalendarControl
 
     // --- appearance
 
+    /// <summary>The default background and border color of events (option eventColor).</summary>
     [Category(AppearanceCategory), DefaultValue(typeof(Color), ""), Description("The default background and border color of events (option eventColor).")]
     public Color EventColor
     {
@@ -171,6 +187,7 @@ public partial class EventCalendarControl
         set => SetColorOption(CalendarOptionKeys.EventColor, value);
     }
 
+    /// <summary>The default text color of events (option eventTextColor).</summary>
     [Category(AppearanceCategory), DefaultValue(typeof(Color), ""), Description("The default text color of events (option eventTextColor).")]
     public Color EventTextColor
     {
@@ -178,6 +195,7 @@ public partial class EventCalendarControl
         set => SetColorOption(CalendarOptionKeys.EventTextColor, value);
     }
 
+    /// <summary>The color of the selected range (option selectBackgroundColor).</summary>
     [Category(AppearanceCategory), DefaultValue(typeof(Color), ""), Description("The color of the selected range (option selectBackgroundColor).")]
     public Color SelectBackgroundColor
     {
@@ -185,6 +203,7 @@ public partial class EventCalendarControl
         set => SetColorOption(CalendarOptionKeys.SelectBackgroundColor, value);
     }
 
+    /// <summary>The text of list views without events (option noEventsContent); empty means the default.</summary>
     [Category(AppearanceCategory), DefaultValue(null), Description("The text of list views without events (option noEventsContent); empty means the default.")]
     public string? NoEventsContent
     {

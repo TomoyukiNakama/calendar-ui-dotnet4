@@ -100,6 +100,7 @@ public sealed class DayGridView : CompositeElement
     internal DayGridCell? PopupCell =>
         PopupDate is { } date ? Layout?.Cells.FirstOrDefault(c => c.Date == date) : null;
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
@@ -110,6 +111,7 @@ public sealed class DayGridView : CompositeElement
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnDpiChanged(DpiScale oldDpi, DpiScale newDpi)
     {
         base.OnDpiChanged(oldDpi, newDpi);
@@ -117,6 +119,7 @@ public sealed class DayGridView : CompositeElement
         Refresh();
     }
 
+    /// <inheritdoc/>
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
@@ -133,6 +136,7 @@ public sealed class DayGridView : CompositeElement
         }
     }
 
+    /// <inheritdoc/>
     protected override Size MeasureOverride(Size availableSize)
     {
         var width = double.IsInfinity(availableSize.Width) ? 800 : availableSize.Width;
@@ -146,6 +150,7 @@ public sealed class DayGridView : CompositeElement
         return new Size(width, height);
     }
 
+    /// <inheritdoc/>
     protected override Size ArrangeOverride(Size finalSize)
     {
         EnsureLayout(finalSize);

@@ -9,11 +9,17 @@ namespace CalendarUI;
 /// </summary>
 public static class CalendarTexts
 {
+    /// <summary>The key of the text of the today button (buttonText.today).</summary>
     public const string Today = "today";
+    /// <summary>The key of the prev button (buttonText.prev); its text is the tooltip, the button itself shows an icon.</summary>
     public const string Prev = "prev";
+    /// <summary>The key of the next button (buttonText.next); its text is the tooltip, the button itself shows an icon.</summary>
     public const string Next = "next";
+    /// <summary>The key of the text of the close button (buttonText.close).</summary>
     public const string Close = "close";
+    /// <summary>The key of the label of the all-day row.</summary>
     public const string AllDay = "allDay";
+    /// <summary>The key of the text of a list view without events.</summary>
     public const string NoEvents = "noEvents";
 
     /// <summary>The key of the tooltip of a collapsed resource's expander (buttonText.expand).</summary>
@@ -68,12 +74,14 @@ public static class CalendarTexts
         ["more"] = "他 {0} 件",
     };
 
+    /// <summary>The built-in text of a key: Japanese when the language of the culture is ja, else English; the key itself when it is unknown.</summary>
     public static string Get(string key, CultureInfo culture)
     {
         var table = culture.TwoLetterISOLanguageName == "ja" ? Japanese : English;
         return table.TryGetValue(key, out var text) ? text : English.TryGetValue(key, out text) ? text : key;
     }
 
+    /// <summary>The built-in text of the "+N more" link for the number of hidden events.</summary>
     public static string MoreLink(int count, CultureInfo culture) =>
         string.Format(culture, Get("more", culture), count);
 

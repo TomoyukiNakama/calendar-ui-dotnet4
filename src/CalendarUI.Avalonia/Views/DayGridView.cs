@@ -95,6 +95,7 @@ public sealed class DayGridView : Control
     internal DayGridCell? PopupCell =>
         PopupDate is { } date ? Layout?.Cells.FirstOrDefault(c => c.Date == date) : null;
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -105,6 +106,7 @@ public sealed class DayGridView : Control
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
@@ -121,6 +123,7 @@ public sealed class DayGridView : Control
         }
     }
 
+    /// <inheritdoc/>
     protected override Size MeasureOverride(Size availableSize)
     {
         var width = double.IsInfinity(availableSize.Width) ? 800 : availableSize.Width;
@@ -134,6 +137,7 @@ public sealed class DayGridView : Control
         return new Size(width, height);
     }
 
+    /// <inheritdoc/>
     protected override Size ArrangeOverride(Size finalSize)
     {
         EnsureLayout(finalSize);
