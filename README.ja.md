@@ -1,16 +1,16 @@
-# CalendarUI for .NET Framework 4.8
+# CalendarUI for .NET Framework 4.8 and .NET 10
 
 [English](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/README.md)
 
-**.NET Framework 4.8** で動くイベントカレンダーのコントロールです。**Avalonia UI 11.3** 版、**WinForms** 版、**WPF** 版があります。
+**.NET Framework 4.8** と **.NET 10**（v1.5 から）で動くイベントカレンダーのコントロールです。**Avalonia UI 11.3** 版、**WinForms** 版、**WPF** 版があります。
 API と見た目は [EventCalendar](https://github.com/vkurko/calendar)（vkurko/calendar v5.23, MIT）を参考にしています。
 
 | パッケージ | 対象 | 内容 |
 |---|---|---|
 | `CalendarUI.Core` | netstandard2.0 | コントロールは入っていません（ほかの 3 つと一緒に自動で入ります）。UI に依存しない部分: 日付計算、オプション、イベントの配置、操作（ドラッグ等）の状態機械 |
-| `CalendarUI.Avalonia` | net48 / Avalonia 11.3.x | `EventCalendar` コントロール |
-| `CalendarUI.WinForms` | net48 | `EventCalendarControl` コントロール（オーナードロー） |
-| `CalendarUI.Wpf` | net48 | `EventCalendar` コントロール（v1.2 から） |
+| `CalendarUI.Avalonia` | net48、net10.0 / Avalonia 11.3.x | `EventCalendar` コントロール |
+| `CalendarUI.WinForms` | net48、net10.0-windows | `EventCalendarControl` コントロール（オーナードロー） |
+| `CalendarUI.Wpf` | net48、net10.0-windows | `EventCalendar` コントロール（v1.2 から） |
 
 ビュー: `dayGridMonth` / `dayGridWeek` / `dayGridDay`、`timeGridWeek` / `timeGridDay`、`listDay` / `listWeek` / `listMonth` / `listYear`、
 時間を横に並べる `timelineDay` / `timelineWeek` / `timelineMonth` / `timelineYear`、
@@ -50,13 +50,14 @@ WinForms 版の画面です。Avalonia 版と WPF 版にも同じビューがあ
 dotnet add package CalendarUI.WinForms     # または CalendarUI.Avalonia / CalendarUI.Wpf
 ```
 
-**Visual Studio（packages.config を含む従来の .NET Framework プロジェクト）**
+**Visual Studio（packages.config を使う従来の .NET Framework プロジェクトでも同じ）**
 
 「NuGet パッケージの管理」の「参照」タブで `CalendarUI` を検索し、`CalendarUI.WinForms`・`CalendarUI.Avalonia`・`CalendarUI.Wpf` の
 いずれかをインストールします。
 
-- 対象は .NET Framework 4.8 のプロジェクトです（Core は netstandard2.0）。
-- Avalonia 版は Avalonia **11.3.x** が必要です（12 以降は .NET Framework に対応していないため、依存範囲を 12 未満にしています）。
+- 対象は .NET Framework 4.8 または .NET 10 のプロジェクトです（.NET 10 では WinForms・WPF は `net10.0-windows`、Avalonia は `net10.0`）。
+  同じパッケージで両方に対応していて、NuGet が合うほうのアセンブリを選びます。.NET 8・9 には対応していません。
+- Avalonia 版は .NET 10 でも Avalonia **11.3.x** が必要です（12 以降は .NET Framework に対応していないため、依存範囲を 12 未満にしています）。
 - WinForms 版はインストール後にビルドすると、ツールボックスに `EventCalendarControl` が出ます（「UI デザイナー」節）。
   出ない場合はツールボックスの「アイテムの選択」から `CalendarUI.WinForms.dll` を追加してください。
 
@@ -139,11 +140,13 @@ engine.SetOptions(o =>
 
 - **WinForms**: ツールボックスから `EventCalendarControl` をフォームに置くと、プロパティ グリッドの「Calendar …」カテゴリで
   オプションを設定できます。スマートタグ（右上の ▸）からはビュー・テーマなどの設定と前後移動ができます。デザイン画面上の
-  ツールバーのビュー ボタンを押すと `View` が変わり、その値が保存されます。
+  ツールバーのビュー ボタンを押すと `View` が変わり、その値が保存されます。スマートタグは .NET Framework のプロジェクトで
+  確認しています。.NET 10 のプロジェクトでは出ないことがあります。
 - **Avalonia**: オプションを XAML 属性で書けます。プレビューアにもその設定で表示されます。
 - **WPF**: 同じオプションを XAML 属性で書け、Visual Studio の XAML デザイナーとプロパティ ウィンドウ（分類と説明付き）でも設定できます。
   デザイン画面でカレンダーを右クリックすると「Calendar」メニューが出て、ビュー・テーマの切り替え（XAML に保存）と、
-  前後の日付の確認（保存しない）ができます。ツールボックスにはカレンダーのアイコンで出ます。
+  前後の日付の確認（保存しない）ができます。ツールボックスにはカレンダーのアイコンで出ます。このメニューとアイコンは
+  .NET Framework のプロジェクトだけです。
 
 ```xml
 <cal:EventCalendar View="timeGridWeek" FirstDay="Monday" CalendarTheme="Dark" Culture="ja-JP"

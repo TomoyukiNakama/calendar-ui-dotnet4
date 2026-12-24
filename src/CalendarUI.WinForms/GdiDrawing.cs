@@ -42,8 +42,12 @@ internal sealed class GdiDrawing : IDisposable
 
     public int Px(double dip) => (int)Math.Round(dip * Scale);
 
+    /// <summary>
+    /// The size of the text with the default padding. Not NoPadding: .NET Framework ignores it when measuring but .NET does not,
+    /// and the layout is made for the padded width, so the same width comes out on both.
+    /// </summary>
     public static Size MeasureText(string text, Font font) =>
-        TextRenderer.MeasureText(text, font, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPadding | TextFormatFlags.SingleLine);
+        TextRenderer.MeasureText(text, font, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.SingleLine);
 
     /// <summary>A CSS-like color ("#RRGGBB", "#AARRGGBB", names); null when it cannot be read.</summary>
     public Color? TryColor(string? color)

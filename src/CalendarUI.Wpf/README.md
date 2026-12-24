@@ -2,7 +2,7 @@
 
 **日本語の説明: [クイック スタート](https://tomoyukinakama.github.io/calendar-ui-dotnet4/ja/guide/wpf)、[ドキュメント](https://tomoyukinakama.github.io/calendar-ui-dotnet4/ja/guide/)、[README](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/README.ja.md)**
 
-An event calendar (scheduler) control for **WPF** on **.NET Framework 4.8**. The control is `EventCalendar`. The same calendar exists for [WinForms](https://www.nuget.org/packages/CalendarUI.WinForms) and [Avalonia](https://www.nuget.org/packages/CalendarUI.Avalonia).
+An event calendar (scheduler) control for **WPF** on **.NET Framework 4.8** and **.NET 10**. The control is `EventCalendar`. The same calendar exists for [WinForms](https://www.nuget.org/packages/CalendarUI.WinForms) and [Avalonia](https://www.nuget.org/packages/CalendarUI.Avalonia).
 
 - Month, week, day, list and timeline views, and views with a column or a row per resource (meeting room, person ...)
 - Moving and resizing events by dragging, and selecting a range of days or times
@@ -27,7 +27,7 @@ dotnet add package CalendarUI.Wpf
 
 Or search for `CalendarUI.Wpf` in "Manage NuGet Packages" in Visual Studio.
 
-- The project must target .NET Framework 4.8.
+- The project must target .NET Framework 4.8 or .NET 10 (`net10.0-windows`). .NET 8 and 9 are not supported.
 - `CalendarUI.Core` comes in automatically. No other package is needed.
 
 ## Getting started
@@ -91,7 +91,7 @@ All settings are in [Options](https://tomoyukinakama.github.io/calendar-ui-dotne
 ## Designer
 
 The options can be written as XAML attributes or set in the Properties window of Visual Studio. Right-clicking the calendar in the
-XAML designer shows a "Calendar" menu with the view and the theme. See [Designer support](https://tomoyukinakama.github.io/calendar-ui-dotnet4/more/designer).
+XAML designer shows a "Calendar" menu with the view and the theme (in .NET Framework projects only). See [Designer support](https://tomoyukinakama.github.io/calendar-ui-dotnet4/more/designer).
 
 ## Documentation
 

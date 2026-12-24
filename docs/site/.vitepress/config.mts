@@ -188,7 +188,7 @@ export default defineConfig({
     root: {
       label: 'English',
       lang: 'en',
-      description: 'Event calendar controls for .NET Framework 4.8: Avalonia, WinForms and WPF.',
+      description: 'Event calendar controls for .NET Framework 4.8 and .NET 10: Avalonia, WinForms and WPF.',
       themeConfig: {
         nav: nav('en'),
         sidebar: sidebar('en'),
@@ -199,7 +199,7 @@ export default defineConfig({
     ja: {
       label: '日本語',
       lang: 'ja',
-      description: '.NET Framework 4.8 で動くイベント カレンダー コントロール（Avalonia・WinForms・WPF）。',
+      description: '.NET Framework 4.8 と .NET 10 で動くイベント カレンダー コントロール（Avalonia・WinForms・WPF）。',
       themeConfig: {
         nav: nav('ja'),
         sidebar: sidebar('ja'),

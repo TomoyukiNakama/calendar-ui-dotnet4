@@ -188,7 +188,8 @@ All differences are listed in [Differences between the UIs](../more/ui-differenc
 around it. Keep the namespace of your project. Types that do not depend on the UI (`EventInput`, `HeaderToolbar`,
 `BuiltInViews` ...) are in the namespace `CalendarUI`.
 
-**C# version.** All code compiles with C# 7.3, the default of .NET Framework projects.
+**C# version.** All code compiles with C# 7.3, the default of .NET Framework projects, and with the newer C# of
+.NET 10 projects.
 
 **Two words.** An *event* is always an item on the calendar (a meeting, a trip). What .NET calls an event of a
 control, such as `EventClick`, is called a *notification* in this documentation, to keep the two apart.

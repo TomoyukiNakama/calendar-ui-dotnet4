@@ -38,12 +38,12 @@ namespace CalendarUI.WinForms.Tests
             {
                 Design = new DesignSurface();
                 Design.BeginLoad(typeof(UserControl));
-                Host = (IDesignerHost)Design.GetService(typeof(IDesignerHost));
+                Host = (IDesignerHost)Design.GetService(typeof(IDesignerHost))!;
                 Calendar = (EventCalendarControl)Host.CreateComponent(typeof(EventCalendarControl), "calendar1");
                 Calendar.Size = new Size(900, 600);
                 Calendar.Culture = CultureInfo.GetCultureInfo("en-US");
                 ((Control)Host.RootComponent).Controls.Add(Calendar);
-                var changes = (IComponentChangeService)Design.GetService(typeof(IComponentChangeService));
+                var changes = (IComponentChangeService)Design.GetService(typeof(IComponentChangeService))!;
                 changes.ComponentChanged += (_, e) =>
                 {
                     if (e.Component == Calendar && e.Member != null) Changed.Add(e.Member.Name);
@@ -55,7 +55,7 @@ namespace CalendarUI.WinForms.Tests
             public EventCalendarControl Calendar { get; }
             public List<string> Changed { get; } = new();
 
-            public EventCalendarControlDesigner Designer => (EventCalendarControlDesigner)Host.GetDesigner(Calendar);
+            public EventCalendarControlDesigner Designer => (EventCalendarControlDesigner)Host.GetDesigner(Calendar)!;
 
             public void Dispose() => Design.Dispose();
         }

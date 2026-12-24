@@ -1,4 +1,4 @@
-# カレンダー UI コンポーネント仕様書（.NET Framework 4.8 / Avalonia + WinForms + WPF）
+# カレンダー UI コンポーネント仕様書（.NET Framework 4.8・.NET 10 / Avalonia + WinForms + WPF）
 
 | 章 | 内容 |
 |---|---|
@@ -83,3 +83,4 @@ resourceTimeGrid / timeline / resourceTimeline とリソース関連オプショ
 | 2026-12-19 | パッケージを v1.4.1 から nuget.org で公開する。GitHub Actions（`.github/workflows/publish.yml`、手動実行のみ）から Trusted Publishing で push し、API キーは保存しない。 |
 | 2026-12-19 | `README.md` は英語にし、日本語版を `README.ja.md` に分ける（v1.4.2 から）。nuget.org は言語別の README を持てず、パッケージに入れた 1 つを全員に表示するため。 |
 | 2026-12-19 | パッケージに入れる README をパッケージごとに分ける（`src/<パッケージ>/README.md`、v1.4.4 から）。同じ README では `CalendarUI.Core` だけでカレンダーが動くと誤解されるため。 |
+| 2026-12-24 | .NET 10 に対応する（v1.5 から）。別プロジェクトにせず、UI ライブラリ・サンプル・テストを `net48` と `net10.0`（WinForms・WPF は `net10.0-windows`）のマルチターゲットにする。Core は netstandard2.0 のまま。Avalonia は .NET 10 でも 11.3.x（12 への対応は必要になったら別パッケージで考える）。デザイナー拡張（WPF の `CalendarUI.Wpf.Design`）は .NET Framework 用だけ。.NET 8・9 はサポート終了済みのため対象外。 |

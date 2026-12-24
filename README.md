@@ -1,16 +1,16 @@
-# CalendarUI for .NET Framework 4.8
+# CalendarUI for .NET Framework 4.8 and .NET 10
 
 **日本語の説明は [README（日本語）](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/README.ja.md) と [日本語のドキュメント](https://tomoyukinakama.github.io/calendar-ui-dotnet4/ja/guide/) にあります。**
 
-Event calendar controls that run on **.NET Framework 4.8**, for **Avalonia UI 11.3**, **WinForms** and **WPF**.
+Event calendar controls that run on **.NET Framework 4.8** and **.NET 10** (since v1.5), for **Avalonia UI 11.3**, **WinForms** and **WPF**.
 The API and the look are modeled on [EventCalendar](https://github.com/vkurko/calendar) (vkurko/calendar v5.23, MIT).
 
 | Package | Target | Contents |
 |---|---|---|
 | `CalendarUI.Core` | netstandard2.0 | No control; comes in automatically with the others. The part that does not depend on a UI: date calculation, options, event layout, and the state machines of the interaction (dragging and so on) |
-| `CalendarUI.Avalonia` | net48 / Avalonia 11.3.x | The `EventCalendar` control |
-| `CalendarUI.WinForms` | net48 | The `EventCalendarControl` control (owner-drawn) |
-| `CalendarUI.Wpf` | net48 | The `EventCalendar` control (since v1.2) |
+| `CalendarUI.Avalonia` | net48, net10.0 / Avalonia 11.3.x | The `EventCalendar` control |
+| `CalendarUI.WinForms` | net48, net10.0-windows | The `EventCalendarControl` control (owner-drawn) |
+| `CalendarUI.Wpf` | net48, net10.0-windows | The `EventCalendar` control (since v1.2) |
 
 Views: `dayGridMonth` / `dayGridWeek` / `dayGridDay`, `timeGridWeek` / `timeGridDay`, `listDay` / `listWeek` / `listMonth` / `listYear`,
 `timelineDay` / `timelineWeek` / `timelineMonth` / `timelineYear` with the time running from left to right, and, for each
@@ -51,14 +51,15 @@ The packages are on [nuget.org](https://www.nuget.org/packages?q=CalendarUI) (si
 dotnet add package CalendarUI.WinForms     # or CalendarUI.Avalonia / CalendarUI.Wpf
 ```
 
-**Visual Studio (classic .NET Framework projects, including packages.config)**
+**Visual Studio (also classic .NET Framework projects with packages.config)**
 
 Search for `CalendarUI` on the "Browse" tab of "Manage NuGet Packages" and install `CalendarUI.WinForms`,
 `CalendarUI.Avalonia` or `CalendarUI.Wpf`.
 
-- The project must target .NET Framework 4.8 (Core is netstandard2.0).
-- The Avalonia package needs Avalonia **11.3.x**. Avalonia 12 and later do not support .NET Framework, so the package limits
-  its dependency to versions below 12.
+- The project must target .NET Framework 4.8 or .NET 10 (`net10.0-windows` for WinForms and WPF, `net10.0` for Avalonia).
+  The same package serves both: NuGet picks the right assembly. .NET 8 and 9 are not supported.
+- The Avalonia package needs Avalonia **11.3.x**, also on .NET 10. Avalonia 12 and later do not support .NET Framework, so the
+  package limits its dependency to versions below 12.
 - WinForms: after installing the package and building, `EventCalendarControl` appears in the Toolbox (see "UI designers").
   If it does not, add `CalendarUI.WinForms.dll` with "Choose Items" in the Toolbox.
 
@@ -142,11 +143,12 @@ engine.SetOptions(o =>
 - **WinForms**: drop `EventCalendarControl` from the Toolbox onto a form and set the options in the "Calendar ..." categories of
   the property grid. The smart tag (▸ at the top right) has the view, the theme and other settings, and moves to the previous
   and next period. Clicking a view button of the toolbar on the design surface changes `View`, and the value is saved.
+  The smart tag is confirmed in .NET Framework projects; in .NET 10 projects it may not appear.
 - **Avalonia**: the options can be written as XAML attributes, and the previewer shows the calendar with them.
 - **WPF**: the same options can be written as XAML attributes, or set in the XAML designer and the Properties window of
   Visual Studio (with categories and descriptions). Right-clicking the calendar on the design surface shows a "Calendar" menu
   that switches the view and the theme (saved in the XAML) and previews the previous and next dates (not saved). In the
-  Toolbox the control has a calendar icon.
+  Toolbox the control has a calendar icon. This menu and the icon are for .NET Framework projects only.
 
 ```xml
 <cal:EventCalendar View="timeGridWeek" FirstDay="Monday" CalendarTheme="Dark" Culture="en-US"

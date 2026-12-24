@@ -30,9 +30,12 @@ jobs:
       ContinuousIntegrationBuild: true
     steps:
       - uses: actions/checkout@v7
+      # The SDK, plus the .NET 10 runtime for the tests of the net10.0 builds
       - uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: 11.0.x
+          dotnet-version: |
+            10.0.x
+            11.0.x
       - run: ./build.ps1 -Configuration Release -Pack
         shell: pwsh
       # Without the designer assemblies of Visual Studio on the machine, CalendarUI.Wpf.Design.dll is built empty (WpfDesign.props)
@@ -48,6 +51,20 @@ jobs:
           try { $files = $zip.Entries.FullName } finally { $zip.Dispose() }
           if ($files -notcontains "lib/net48/Design/CalendarUI.Wpf.Design.dll") { throw "$package has no designer assembly" }
           "Designer support found in $($package.Name)"
+      - name: Check that the UI packages have both .NET Framework 4.8 and .NET 10
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $expected = @{ Avalonia = "net10.0"; WinForms = "net10.0-windows7.0"; Wpf = "net10.0-windows7.0" }
+          foreach ($ui in $expected.Keys) {
+            $package = Get-Item "artifacts/CalendarUI.$ui.*.nupkg" | Where-Object { $_.Name -notlike "*.symbols.*" }
+            $zip = [IO.Compression.ZipFile]::OpenRead($package.FullName)
+            try { $files = $zip.Entries.FullName } finally { $zip.Dispose() }
+            foreach ($tfm in "net48", $expected[$ui]) {
+              if ($files -notcontains "lib/$tfm/CalendarUI.$ui.dll") { throw "$($package.Name) has no lib/$tfm/CalendarUI.$ui.dll" }
+            }
+            "$($package.Name): net48 and $($expected[$ui])"
+          }
       - uses: actions/upload-artifact@v7
         with:
           name: packages

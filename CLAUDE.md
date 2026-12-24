@@ -1,7 +1,7 @@
 # calendar-ui-dotnet4
 
 `refs/calendar`（Svelte 製 EventCalendar v5.23, MIT, vkurko/calendar）の API と UI を参考に、
-**.NET Framework 4.8 で動作するカレンダー UI コンポーネント**を **Avalonia UI**・**WinForms**・**WPF** の 3 系統で提供するプロジェクト。
+**.NET Framework 4.8 と .NET 10 で動作するカレンダー UI コンポーネント**を **Avalonia UI**・**WinForms**・**WPF** の 3 系統で提供するプロジェクト。
 
 - 利用者向けドキュメント: `README.md`（GitHub の入口。英語）とその日本語版 `README.ja.md`、`src/<パッケージ>/README.md`（英語。各 NuGet パッケージに同梱）、 `docs/site/`（ドキュメント サイト。VitePress、**英語と日本語**、
   GitHub Pages で公開）。書くときは `/write-docs` スキル。
@@ -14,8 +14,11 @@
 
 ## 技術的制約（厳守）
 
-- 実行環境は **.NET Framework 4.8**。Core は `netstandard2.0`、UI ライブラリ・サンプル・テストは `net48`。
-- **Avalonia は 11.3.x に固定**。Avalonia 12 以降は net8.0+ 専用で .NET Framework 非対応（NuGet で確認済み 2026-12）。
+- 実行環境は **.NET Framework 4.8** と **.NET 10**（v1.5 から）。Core は `netstandard2.0`、UI ライブラリ・サンプル・テストは
+  `net48` と `net10.0`（WinForms・WPF は `net10.0-windows`）のマルチターゲット。**両方でビルドとテストを通す。**
+  公開 API と描画は両方で同じにし、.NET 10 専用の型（`DateOnly` 等）を公開 API に使わない。`#if` は避け、違いはプロジェクト ファイルに置く。
+  `CalendarUI.Wpf.Design` は net48 だけ。
+- **Avalonia は 11.3.x に固定**（.NET 10 でも）。Avalonia 12 以降は net8.0+ 専用で .NET Framework 非対応（NuGet で確認済み 2026-12）。
 - C# は SDK スタイル csproj + `LangVersion` latest + PolySharp。ランタイム機能が必要な構文
   （default interface members、`Span` 前提 API、`System.Text.Json` 前提コード等）は使わない。
 - Core は UI 非依存（Avalonia / WinForms / WPF / System.Drawing を参照しない）。日付計算・オプション解決・イベント配置・
