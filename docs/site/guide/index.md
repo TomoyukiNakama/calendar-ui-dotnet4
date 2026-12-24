@@ -1,6 +1,7 @@
 # What is CalendarUI
 
-CalendarUI is a set of controls that show an event calendar (a schedule) in a .NET Framework 4.8 desktop application.
+CalendarUI is a set of controls that show an event calendar (a schedule) in a .NET Framework 4.8 or .NET 10 desktop
+application.
 There is one control for each of three UI frameworks: Avalonia, WinForms and WPF. They share the same options,
 methods and data types, so most code is the same whichever UI you use.
 
@@ -22,9 +23,10 @@ not depend on a UI: the event and option types (`EventInput`, `HeaderToolbar`, `
 
 ## Requirements
 
-- A **.NET Framework 4.8** project on Windows.
-- For the Avalonia package: **Avalonia 11.3.x**. Avalonia 12 and later do not support .NET Framework, so they cannot
-  be used.
+- A **.NET Framework 4.8** or **.NET 10** project on Windows (.NET 10 since v1.5). The same packages serve both;
+  [Installation](installation.md#which-framework) shows which project to create. .NET 8 and .NET 9 are not supported.
+- For the Avalonia package: **Avalonia 11.3.x**, also on .NET 10. Avalonia 12 and later do not support .NET Framework,
+  and CalendarUI does not support them on .NET 10 yet.
 - The WinForms and WPF packages need nothing else.
 
 The packages are on [nuget.org](https://www.nuget.org/packages?q=CalendarUI). [Installation](installation.md) shows
@@ -110,7 +112,8 @@ stands for your control. When it differs, the three variants are shown in tabs, 
 A few names differ, for example the property that takes the events: `Events` in Avalonia and WPF, `CalendarEvents`
 in WinForms. [Differences between the UIs](../more/ui-differences.md) lists them all.
 
-**C# 7.3.** .NET Framework projects use C# 7.3 by default, so every C# example compiles with C# 7.3.
+**C# 7.3.** .NET Framework projects use C# 7.3 by default, so every C# example compiles with C# 7.3. They compile in
+.NET 10 projects too, which use a newer C#.
 Where a newer C# offers a shorter way, it is mentioned in one line.
 
 **Version notes.** A feature added after version 1.0 carries a note such as "since v1.4". Without a note, the

@@ -1,7 +1,8 @@
 # Quick start: WinForms
 
 Starting from an empty folder, you create a .NET Framework 4.8 Windows Forms application whose form shows a calendar
-in month view with three events, and that reacts when an event is clicked.
+in month view with three events, and that reacts when an event is clicked. A .NET 10 application (since v1.5) is
+made the same way; the notes marked ".NET 10" show what differs.
 
 Here you write every file by hand, so that nothing is hidden. If you prefer a Visual Studio template, see
 "Starting from a Visual Studio template" near the end of this page.
@@ -12,6 +13,7 @@ Here you write every file by hand, so that nothing is hidden. If you prefer a Vi
 
 - Windows with the .NET SDK and the .NET Framework 4.8 development tools. The ".NET desktop development" workload
   of Visual Studio 2022 installs both.
+- For a .NET 10 application (since v1.5): the .NET 10 SDK instead of the .NET Framework 4.8 development tools.
 - An internet connection, to get the packages from nuget.org. [Installation](installation.md) has the details.
 
 ## 1. Create the project
@@ -33,6 +35,23 @@ Here you write every file by hand, so that nothing is hidden. If you prefer a Vi
      </ItemGroup>
    </Project>
    ```
+
+::: tip .NET 10
+For a .NET 10 application, write the project file like this instead. `UseWindowsForms` takes the place of the two
+`Reference` lines. The rest of this page is the same.
+
+```xml
+<!-- CalendarSample.csproj (.NET 10) -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>CalendarSample</RootNamespace>
+  </PropertyGroup>
+</Project>
+```
+:::
 
 ## 2. Add the package
 
@@ -163,6 +182,13 @@ You now have three files: `CalendarSample.csproj`, `Program.cs` and `MainForm.cs
    in the all-day row on top.
 5. The previous and next buttons move the period; "Today" returns to the period that contains today.
 
+::: info .NET 10: the default font
+In a .NET 10 application the default font of forms is Segoe UI 9pt. A .NET Framework application on a Japanese PC
+uses an older default font (MS UI Gothic). The calendar draws its text with the `Font` of the control, so the same
+code looks slightly different on the two frameworks. To get the same look, set `Font` on the form or on the control,
+for example `Font = new Font("Segoe UI", 9f);` in the constructor of the form.
+:::
+
 If something else happens, see [Troubleshooting](../more/troubleshooting.md).
 
 ## What the code does
@@ -230,6 +256,13 @@ on the calendar.
 4. Below these lines, copy the rest of the `MainForm` constructor of step 4 above (from `calendar.CalendarEvents = ...`
    on), and copy the `CreateEvents` method into `Form1`.
 5. Run with "Debug" → "Start Debugging".
+
+::: tip .NET 10
+In step 1, select the template "Windows Forms App" (without "(.NET Framework)") and choose .NET 10 as the
+framework. From the command line, `dotnet new winforms -f net10.0` creates the same project, and
+`dotnet add package CalendarUI.WinForms` adds the package. The other steps are the same. Leave `Program.cs` as the
+template made it (it calls `ApplicationConfiguration.Initialize()`, which exists only in .NET, not in .NET Framework).
+:::
 
 Instead of creating the control in code you can drop it from the Toolbox onto the form and name it `calendar`;
 see [Designer support](../more/designer.md). The events (`CalendarEvents`) are set in code in that case too.

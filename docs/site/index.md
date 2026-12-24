@@ -3,7 +3,7 @@ layout: home
 
 hero:
   name: CalendarUI
-  text: Event calendar controls for .NET Framework 4.8
+  text: Event calendar controls for .NET Framework 4.8 and .NET 10
   tagline: Month, week, day, list, timeline and resource views for Avalonia, WinForms and WPF, with one API.
   actions:
     - theme: brand
@@ -27,8 +27,8 @@ features:
     details: Set options in the WinForms and WPF Properties window, or as XAML attributes in Avalonia and WPF.
   - title: Themes and languages
     details: Light and dark themes, your own colors, and built-in English and Japanese texts with culture-aware date formats.
-  - title: Runs on .NET Framework 4.8
-    details: Made for existing desktop applications. The examples in this documentation compile with C# 7.3, the default of .NET Framework projects.
+  - title: Runs on .NET Framework 4.8 and .NET 10
+    details: For existing desktop applications and new ones. The same package serves both frameworks (.NET 10 since v1.5). The examples in this documentation compile with C# 7.3, the default of .NET Framework projects, and with newer C#.
 ---
 
 ## The smallest example

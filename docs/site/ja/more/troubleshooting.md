@@ -23,7 +23,7 @@
 
 手順は [インストール](../guide/installation.md) にあります。
 
-### NU1202 が出る（Avalonia 12）
+### NU1202 または NU1608 が出る（Avalonia 12）
 
 **症状**: Avalonia のプロジェクトの復元で `NU1202`（パッケージ Avalonia 12.x は net48 と互換性がありません）が出る。
 
@@ -31,13 +31,25 @@
 起きます。
 
 **対処**: Avalonia のパッケージ（`Avalonia`、`Avalonia.Desktop`、`Avalonia.Themes.Fluent` など）を、すべて同じ 11.3.x に
-戻します。
+戻します。.NET 10 のプロジェクトでも同じです。こちらでは復元時に警告 `NU1608`（CalendarUI.Avalonia は 12 未満の Avalonia が
+必要）が出るだけですが、CalendarUI はまだ Avalonia 12 に対応していません。
 
 ```xml
 <PackageReference Include="Avalonia" Version="11.3.23" />
 <PackageReference Include="Avalonia.Desktop" Version="11.3.23" />
 <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.23" />
 ```
+
+### .NET 8 / .NET 9 のプロジェクトで NU1701 が出る
+
+**症状**: .NET 8 または .NET 9 のプロジェクトにパッケージを追加すると、警告 `NU1701`（プロジェクトの対象フレームワークではなく
+.NET Framework 4.8 を使ってパッケージを復元しました）が出る。
+
+**原因**: パッケージに入っているのは、.NET Framework 4.8 向けと .NET 10 向けのビルドだけです。.NET 8 と .NET 9 には
+対応していないため、NuGet が .NET Framework 向けのビルドで代用しています。
+
+**対処**: プロジェクトの対象フレームワークを .NET 10（WinForms と WPF は `net10.0-windows`、Avalonia は `net10.0`）か、
+.NET Framework 4.8（`net48`）にします。[インストール](../guide/installation.md#対象のフレームワーク) を見てください。
 
 ### 同じ版のパッケージを作り直したのに古いまま
 
@@ -182,6 +194,17 @@ calendar.Culture = CultureInfo.GetCultureInfo("ja-JP");
 
 XAML（Avalonia・WPF）では、`Culture="ja-JP"` と書けます。詳しくは [言語と地域](../examples/locale.md) にあります。
 
+### WinForms の見た目が .NET 10 と .NET Framework で違う
+
+**症状**: 同じ WinForms のコードなのに、.NET 10 のアプリと .NET Framework 4.8 のアプリで、カレンダーのフォントと、それに
+伴って大きさが少し違う。
+
+**原因**: カレンダーは文字をコントロールの `Font` で描き、これはフォームから引き継がれます。.NET 10 ではフォームの既定の
+フォントが Segoe UI 9pt で、日本語の PC の .NET Framework のアプリでは以前からの既定のフォント（MS UI Gothic）です。
+フォントが同じなら、カレンダーはどちらでも同じに描かれます。
+
+**対処**: フォームかコントロールの `Font` を設定します（例: フォームのコンストラクターで `Font = new Font("Segoe UI", 9f);`）。
+
 ## コード
 
 ### WinForms で Events に代入できない
@@ -281,6 +304,8 @@ calendar.Selectable = true;   // 日・時間帯の範囲の選択
 - **パッケージが 1.4.0 より前。** 「Calendar」メニューは v1.3 で入り、これを含む最初のパッケージは 1.4.0 です。
 - **「新しい WPF XAML デザイナー (.NET Framework 用)」を有効にしている。** この設定のデザイナーでは、「Calendar」メニューは
   出ません。プロパティ ウィンドウでの設定は使えます。
+- **プロジェクトの対象が .NET 10。** 「Calendar」メニューは .NET Framework のプロジェクトでだけ使えます。プロパティ ウィンドウ
+  での設定は使えます（[デザイナー](designer.md#net-10-のプロジェクト)）。
 
 メニューがなくても、XAML の属性（`View="timeGridWeek"` など）を自分で書けば、同じ設定ができます
 （[デザイナー](designer.md)）。

@@ -2,7 +2,7 @@
 
 **日本語の説明: [クイック スタート](https://tomoyukinakama.github.io/calendar-ui-dotnet4/ja/guide/winforms)、[ドキュメント](https://tomoyukinakama.github.io/calendar-ui-dotnet4/ja/guide/)、[README](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/README.ja.md)**
 
-An event calendar (scheduler) control for **Windows Forms** on **.NET Framework 4.8**. The control is `EventCalendarControl`. The same calendar exists for [WPF](https://www.nuget.org/packages/CalendarUI.Wpf) and [Avalonia](https://www.nuget.org/packages/CalendarUI.Avalonia).
+An event calendar (scheduler) control for **Windows Forms** on **.NET Framework 4.8** and **.NET 10**. The control is `EventCalendarControl`. The same calendar exists for [WPF](https://www.nuget.org/packages/CalendarUI.Wpf) and [Avalonia](https://www.nuget.org/packages/CalendarUI.Avalonia).
 
 - Month, week, day, list and timeline views, and views with a column or a row per resource (meeting room, person ...)
 - Moving and resizing events by dragging, and selecting a range of days or times
@@ -25,7 +25,7 @@ dotnet add package CalendarUI.WinForms
 
 Or search for `CalendarUI.WinForms` in "Manage NuGet Packages" in Visual Studio.
 
-- The project must target .NET Framework 4.8.
+- The project must target .NET Framework 4.8 or .NET 10 (`net10.0-windows`). .NET 8 and 9 are not supported.
 - `CalendarUI.Core` comes in automatically. No other package is needed.
 
 ## Getting started
@@ -81,7 +81,7 @@ All settings are in [Options](https://tomoyukinakama.github.io/calendar-ui-dotne
 
 After installing the package and building the project, `EventCalendarControl` is in the Toolbox. Drop it onto a form and set
 the options in the "Calendar ..." categories of the property grid. The smart tag (the small arrow at the top right) has the view, the
-theme and other settings. See [Designer support](https://tomoyukinakama.github.io/calendar-ui-dotnet4/more/designer).
+theme and other settings; it is confirmed in .NET Framework projects and may not appear in .NET 10 projects. See [Designer support](https://tomoyukinakama.github.io/calendar-ui-dotnet4/more/designer).
 
 ## Documentation
 

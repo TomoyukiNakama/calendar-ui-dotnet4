@@ -8,6 +8,7 @@ packages:
 
 | Version | Packages | Date | Main content |
 |---|---|---|---|
+| 1.5.0 | 1.5.0 | Not released yet | .NET 10 support |
 | 1.4.4 | 1.4.4 | 2026-12-19 | A README for each package |
 | 1.4.3 | 1.4.3 | 2026-12-19 | Screenshots in the README |
 | 1.4.2 | 1.4.2 | 2026-12-19 | README in English |
@@ -20,6 +21,26 @@ packages:
 
 All packages of one version belong together: use `CalendarUI.Core` and the UI package with the same version
 number. How to install or update is in [Installation](../guide/installation.md).
+
+## 1.5.0
+
+Not released yet.
+
+- .NET 10 support. `CalendarUI.Avalonia`, `CalendarUI.WinForms` and `CalendarUI.Wpf` contain a build for .NET 10
+  next to the one for .NET Framework 4.8, and NuGet picks the one that fits the project. The package names and the
+  install command are unchanged; `CalendarUI.Core` stays `netstandard2.0`. Applications on .NET 11 use the .NET 10
+  build. .NET 8 and .NET 9 are not supported.
+- The API and the drawing are the same on .NET Framework 4.8 and .NET 10.
+- Avalonia stays 11.3.x, also on .NET 10.
+- Designers: the extras of the WPF designer (the "Calendar" menu, the Toolbox icon) are for .NET Framework projects
+  only. In .NET 10 projects the WinForms smart tag may not appear.
+
+**Fixes**
+
+- Internal: text widths are measured in the same way on .NET Framework 4.8 and .NET 10, so the layout is the same on
+  both.
+
+See [Installation](../guide/installation.md#which-framework) and [Designer support](designer.md#net-10-projects).
 
 ## 1.4.4
 

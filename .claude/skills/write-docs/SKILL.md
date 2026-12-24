@@ -7,7 +7,7 @@ description: Workflow and conventions for writing the user-facing documentation 
 
 引数: 書く対象（例 `はじめかた WinForms`、`オプション一覧`、`EventCalendar の XML コメント`）。
 
-読者は **このライブラリを自分の .NET Framework 4.8 アプリに入れる人**。リポジトリの内部構造も参照実装（EventCalendar）も知らない前提で書く。
+読者は **このライブラリを自分の .NET Framework 4.8 か .NET 10 のアプリに入れる人**。リポジトリの内部構造も参照実装（EventCalendar）も知らない前提で書く。
 
 ## 1. どこに何を書くか
 
@@ -67,7 +67,7 @@ description: Workflow and conventions for writing the user-facing documentation 
 載せるコードは **コンパイルが通り、動くもの** だけにする。
 
 - 可能なら `samples/` や `tests/` の既存コードから取る（その場合もビルドが通っていることを確認）。
-- 新しく書いた例は、サンプル アプリに一時的に入れるかスクラッチの net48 プロジェクトでビルドして確かめ、確認用の変更は残さない。
+- 新しく書いた例は、サンプル アプリに一時的に入れるかスクラッチの net48 プロジェクト（.NET 10 の手順なら net10.0 のプロジェクトも）でビルドして確かめ、確認用の変更は残さない。
 - 確かめられなかった例は載せないか、未確認であることを報告に書く。
 - 例は貼ればそのまま動く形にする。`using`、XAML の `xmlns`、`...` で省いた箇所が何かを明示する。
 - パッケージのバージョンは実在するリリースの番号を書く（`gh release list` で確認）。
@@ -102,7 +102,9 @@ description: Workflow and conventions for writing the user-facing documentation 
 - **コード**: 言語を付ける（`csharp` / `xml` / `powershell`）。Avalonia の XAML は `.axaml`、WPF は `.xaml` とファイル名をコメントで示す。
 - **用語**: 「イベント」はカレンダーの予定（`EventInput`）。.NET のイベントは「通知」または `EventClick` のように名前で呼ぶ。
   ビュー名・オプション名はコードの表記（`timeGridWeek`、`SlotMinTime`）をそのまま `` ` `` で囲む。
-- **コード例は C# 7.3 で書く**（.NET Framework の既定）。`with` 式、レコード、`init`、`string?`、`new()` の型省略、switch 式などを使わない。
+- **コード例は C# 7.3 で書く**（.NET Framework の既定。同じ例が .NET 10 でもそのまま動く）。`with` 式、レコード、`init`、`string?`、`new()` の型省略、switch 式などを使わない。
+- **対象のフレームワーク**: 手順が .NET Framework と .NET 10 で違うところ（プロジェクトの作り方、`TargetFramework`、デザイナー拡張）は両方を書く。
+  .NET 8・9 は対象外。
 - **文体**: 日本語は です・ます、英語は二人称の平易な文。短い文で、何をすればどうなるかを書く。内部の事情（参照実装のファイル名、Core のクラス構成、フェーズ番号）は書かない。
 - **画像**: スクリーンショットは手で撮らず、`tools/docs/screenshots/Program.cs` に 1 枚足して `./tools/docs/screenshots.ps1` で作る
   （WinForms 版を固定の日時で描画し、`docs/site/public/images/{en,ja}/<名前>.png` に出力）。ページからは `![説明](/images/en/<名前>.png)`

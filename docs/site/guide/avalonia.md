@@ -1,7 +1,8 @@
 # Quick start: Avalonia
 
 Starting from an empty folder, you create a .NET Framework 4.8 Avalonia application whose window shows a calendar in
-month view with three events, and that reacts when an event is clicked.
+month view with three events, and that reacts when an event is clicked. A .NET 10 application (since v1.5) is
+made the same way; the note marked ".NET 10" shows what differs.
 
 ![The calendar of this quick start: month view with three events](/images/en/quick-start.png)
 
@@ -9,9 +10,11 @@ month view with three events, and that reacts when an event is clicked.
 
 - Windows with the .NET SDK and the .NET Framework 4.8 development tools. The ".NET desktop development" workload
   of Visual Studio 2022 installs both.
+- For a .NET 10 application (since v1.5): the .NET 10 SDK instead of the .NET Framework 4.8 development tools.
 - An internet connection, to get the packages from nuget.org. [Installation](installation.md) has the details.
 
-Use Avalonia **11.3.x**. Avalonia 12 and later do not support .NET Framework.
+Use Avalonia **11.3.x**, on .NET Framework and on .NET 10. Avalonia 12 and later do not support .NET Framework, and
+CalendarUI does not support them on .NET 10 yet.
 
 ## 1. Create the project
 
@@ -35,6 +38,27 @@ Use Avalonia **11.3.x**. Avalonia 12 and later do not support .NET Framework.
    ```
 
    The three Avalonia packages must have the same version (11.3.23 or a later 11.3.x).
+
+::: tip .NET 10
+For a .NET 10 application, write `net10.0` as the target framework. Avalonia stays 11.3.x on .NET 10 too. The rest
+of this page is the same.
+
+```xml
+<!-- CalendarSample.csproj (.NET 10) -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>CalendarSample</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.23" />
+  </ItemGroup>
+</Project>
+```
+:::
 
 ## 2. Add the package
 

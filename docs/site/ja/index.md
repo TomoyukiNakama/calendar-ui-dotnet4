@@ -3,7 +3,7 @@ layout: home
 
 hero:
   name: CalendarUI
-  text: .NET Framework 4.8 で動くイベント カレンダー
+  text: .NET Framework 4.8 と .NET 10 で動くイベント カレンダー
   tagline: 月・週・日・リスト・タイムライン・リソースのビューを、Avalonia・WinForms・WPF で同じ API から使えます。
   actions:
     - theme: brand
@@ -27,8 +27,8 @@ features:
     details: WinForms と WPF ではプロパティ ウィンドウで、Avalonia と WPF では XAML の属性でオプションを設定できます。
   - title: テーマと言語
     details: ライトとダークのテーマ、独自の配色に対応しています。英語と日本語の文言を内蔵し、日付の書式はカルチャに合わせて変わります。
-  - title: .NET Framework 4.8 で動作
-    details: 既存のデスクトップ アプリに組み込むためのライブラリです。このドキュメントの例は、.NET Framework のプロジェクトの既定である C# 7.3 でコンパイルできます。
+  - title: .NET Framework 4.8 と .NET 10 で動作
+    details: 既存のデスクトップ アプリにも、新しく作るアプリにも組み込めます。同じパッケージが両方のフレームワークに対応しています（.NET 10 は v1.5 から）。このドキュメントの例は、.NET Framework のプロジェクトの既定である C# 7.3 でも、新しい C# でもコンパイルできます。
 ---
 
 ## いちばん小さな例

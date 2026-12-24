@@ -1,7 +1,8 @@
 # クイック スタート: Avalonia
 
 空のフォルダーから始めて、.NET Framework 4.8 の Avalonia アプリを作ります。ウィンドウに月ビューのカレンダーを出し、
-イベントを 3 件表示して、イベントのクリックに反応するところまで進めます。
+イベントを 3 件表示して、イベントのクリックに反応するところまで進めます。.NET 10 のアプリ（v1.5 から）も同じ手順で作れます。
+違うところは「.NET 10」の注記に書いてあります。
 
 ![このクイック スタートで表示されるカレンダー（月ビューと 3 つのイベント）](/images/ja/quick-start.png)
 
@@ -9,9 +10,11 @@
 
 - Windows と、.NET SDK および .NET Framework 4.8 の開発環境。Visual Studio 2022 の「.NET デスクトップ開発」ワークロードを
   入れると両方そろいます。
+- .NET 10 のアプリにする場合（v1.5 から）は、.NET Framework 4.8 の開発環境の代わりに .NET 10 SDK。
 - インターネット接続。パッケージを nuget.org から取得します。詳しくは [インストール](installation.md) にあります。
 
-Avalonia は **11.3.x** を使います。Avalonia 12 以降は .NET Framework に対応していません。
+Avalonia は、.NET Framework でも .NET 10 でも **11.3.x** を使います。Avalonia 12 以降は .NET Framework に対応しておらず、
+.NET 10 でも CalendarUI はまだ対応していません。
 
 ## 1. プロジェクトを作る
 
@@ -35,6 +38,27 @@ Avalonia は **11.3.x** を使います。Avalonia 12 以降は .NET Framework �
    ```
 
    Avalonia の 3 つのパッケージは同じバージョンにそろえます（11.3.23 か、それより新しい 11.3.x）。
+
+::: tip .NET 10
+.NET 10 のアプリにするときは、対象のフレームワークを `net10.0` にします。.NET 10 でも Avalonia は 11.3.x を使います。
+このページのほかの手順は同じです。
+
+```xml
+<!-- CalendarSample.csproj (.NET 10) -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>CalendarSample</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.23" />
+  </ItemGroup>
+</Project>
+```
+:::
 
 ## 2. パッケージを追加する
 

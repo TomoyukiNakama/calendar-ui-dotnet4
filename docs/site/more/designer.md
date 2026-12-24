@@ -17,6 +17,9 @@ The smallest example, as XAML for Avalonia and WPF (in WinForms you set the same
 | Where you set things | XAML attributes (shown in the previewer) | Property grid, smart tag (the small arrow at the top right of the control) | Properties window, XAML attributes, context menu |
 | Switching the view at design time | The `View` attribute | Click the toolbar on the design surface, or the smart tag | The `View` attribute, the Properties window, the context menu |
 
+This page describes .NET Framework projects. In .NET 10 projects (since v1.5) some WinForms and WPF extras are
+missing; see [.NET 10 projects](#net-10-projects).
+
 ## Properties you can set in a designer
 
 The three controls have properties with the same names. The WinForms property grid and the WPF Properties window
@@ -213,6 +216,22 @@ as the toolbar, are not listed. If it is missing, add `CalendarUI.Wpf.dll` on th
   `CalendarUI.Wpf` package 1.4.0 or later there is nothing more to install.
 - With the Visual Studio option "New WPF XAML Designer for .NET Framework" switched on, the "Calendar" menu does not
   appear. The categories, descriptions and value lists of the Properties window work in that designer too.
+- The design-time part is used in .NET Framework projects only; see [.NET 10 projects](#net-10-projects).
+
+## .NET 10 projects
+
+Since v1.5 the controls can be used in .NET 10 projects. The properties, their categories and descriptions are the
+same, but the designers of Visual Studio offer less there:
+
+- **WinForms**: you can drop the control on a form and set its properties in the property grid. The smart tag and
+  the Previous / Next / Today commands are confirmed in .NET Framework projects; in .NET 10 projects they may not
+  appear. Set the properties in the property grid instead.
+- **WPF**: the control is shown in the XAML designer, and its properties can be set in the Properties window and as
+  XAML attributes. The design-time part (`CalendarUI.Wpf.Design.dll`) is included for .NET Framework only, so the
+  "Calendar" context menu and the Toolbox entry with the calendar icon are not available. Set `View` and
+  `CalendarTheme` in the Properties window or in XAML instead.
+
+The controls themselves behave the same at run time on both frameworks.
 
 ## Related pages
 

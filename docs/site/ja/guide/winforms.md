@@ -1,7 +1,8 @@
 # クイック スタート: WinForms
 
 空のフォルダーから始めて、.NET Framework 4.8 の Windows フォーム アプリを作ります。フォームに月ビューのカレンダーを出し、
-イベントを 3 件表示して、イベントのクリックに反応するところまで進めます。
+イベントを 3 件表示して、イベントのクリックに反応するところまで進めます。.NET 10 のアプリ（v1.5 から）も同じ手順で作れます。
+違うところは「.NET 10」の注記に書いてあります。
 
 ここでは、隠れた部分がないように、すべてのファイルを手で書きます。Visual Studio のテンプレートを使いたい場合は、
 このページの終わり近くの「Visual Studio のテンプレートから始める」を見てください。
@@ -12,6 +13,7 @@
 
 - Windows と、.NET SDK および .NET Framework 4.8 の開発環境。Visual Studio 2022 の「.NET デスクトップ開発」ワークロードを
   入れると両方そろいます。
+- .NET 10 のアプリにする場合（v1.5 から）は、.NET Framework 4.8 の開発環境の代わりに .NET 10 SDK。
 - インターネット接続。パッケージを nuget.org から取得します。詳しくは [インストール](installation.md) にあります。
 
 ## 1. プロジェクトを作る
@@ -33,6 +35,23 @@
      </ItemGroup>
    </Project>
    ```
+
+::: tip .NET 10
+.NET 10 のアプリにするときは、プロジェクト ファイルを次のように書きます。2 つの `Reference` の行の代わりに `UseWindowsForms` を
+書きます。このページのほかの手順は同じです。
+
+```xml
+<!-- CalendarSample.csproj (.NET 10) -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>CalendarSample</RootNamespace>
+  </PropertyGroup>
+</Project>
+```
+:::
 
 ## 2. パッケージを追加する
 
@@ -162,6 +181,13 @@ namespace CalendarSample
 4. 「週」ボタンを押します。時刻の軸が付いた週の表示に変わり、「会議」は 10:00～11:00 の位置に、「出張」は上の終日の段に出ます。
 5. 前へ・次へのボタンで表示する期間が動き、「今日」ボタンで今日を含む期間に戻ります。
 
+::: info .NET 10: 既定のフォント
+.NET 10 のアプリでは、フォームの既定のフォントは Segoe UI 9pt です。日本語の PC の .NET Framework のアプリでは、以前からの
+既定のフォント（MS UI Gothic）になります。カレンダーは文字をコントロールの `Font` で描くので、同じコードでも 2 つの
+フレームワークで少し見た目が違います。同じ見た目にしたいときは、フォームの `Font` かコントロールの `Font` を設定します
+（例: フォームのコンストラクターで `Font = new Font("Segoe UI", 9f);`）。
+:::
+
 このとおりにならないときは、[困ったときは](../more/troubleshooting.md) を見てください。
 
 ## コードの説明
@@ -228,6 +254,13 @@ Avalonia 版と WPF 版のコントロールでは、このプロパティの名
 4. その下に、上の手順 4 の `MainForm` のコンストラクターの残り（`calendar.CalendarEvents = ...` から後ろ）を写し、
    `CreateEvents` メソッドも `Form1` に写します。
 5. 「デバッグ」→「デバッグの開始」で実行します。
+
+::: tip .NET 10
+手順 1 で、「(.NET Framework)」の付かない「Windows フォーム アプリ」のテンプレートを選び、フレームワークは .NET 10 にします。
+コマンド ラインでは、`dotnet new winforms -f net10.0` で同じプロジェクトができ、`dotnet add package CalendarUI.WinForms`
+でパッケージを追加できます。ほかの手順は同じです。`Program.cs` はテンプレートが作ったままにします（.NET にだけあり
+.NET Framework にはない `ApplicationConfiguration.Initialize()` を呼んでいます）。
+:::
 
 コードで作る代わりに、ツールボックスからフォームに置いて、名前を `calendar` にすることもできます
 （[デザイナー](../more/designer.md)）。その場合も、イベント（`CalendarEvents`）はコードで設定します。

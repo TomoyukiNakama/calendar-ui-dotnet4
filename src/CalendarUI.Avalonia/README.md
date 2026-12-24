@@ -2,7 +2,7 @@
 
 **日本語の説明: [クイック スタート](https://tomoyukinakama.github.io/calendar-ui-dotnet4/ja/guide/avalonia)、[ドキュメント](https://tomoyukinakama.github.io/calendar-ui-dotnet4/ja/guide/)、[README](https://github.com/TomoyukiNakama/calendar-ui-dotnet4/blob/master/README.ja.md)**
 
-An event calendar (scheduler) control for **Avalonia UI 11.3** on **.NET Framework 4.8**. The control is `EventCalendar`. The same calendar exists for [WinForms](https://www.nuget.org/packages/CalendarUI.WinForms) and [WPF](https://www.nuget.org/packages/CalendarUI.Wpf).
+An event calendar (scheduler) control for **Avalonia UI 11.3** on **.NET Framework 4.8** and **.NET 10**. The control is `EventCalendar`. The same calendar exists for [WinForms](https://www.nuget.org/packages/CalendarUI.WinForms) and [WPF](https://www.nuget.org/packages/CalendarUI.Wpf).
 
 - Month, week, day, list and timeline views, and views with a column or a row per resource (meeting room, person ...)
 - Moving and resizing events by dragging, and selecting a range of days or times
@@ -27,7 +27,8 @@ dotnet add package CalendarUI.Avalonia
 
 Or search for `CalendarUI.Avalonia` in "Manage NuGet Packages" in Visual Studio.
 
-- The project must target .NET Framework 4.8 and use Avalonia **11.3.x**. Avalonia 12 and later do not support .NET Framework.
+- The project must target .NET Framework 4.8 or .NET 10 (`net10.0`), and use Avalonia **11.3.x** on both. Avalonia 12 and later
+  are not supported. .NET 8 and 9 are not supported.
 - `CalendarUI.Core` comes in automatically.
 
 ## Getting started

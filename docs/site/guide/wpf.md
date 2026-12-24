@@ -2,7 +2,7 @@
 
 Starting from an empty folder, you create a .NET Framework 4.8 WPF application whose window shows a calendar in
 month view with three events, and that reacts when an event is clicked. The WPF package (`CalendarUI.Wpf`) exists
-since v1.2.
+since v1.2. A .NET 10 application (since v1.5) is made the same way; the notes marked ".NET 10" show what differs.
 
 Here you write every file by hand, so that nothing is hidden. If you prefer a Visual Studio template, see
 "Starting from a Visual Studio template" near the end of this page.
@@ -13,6 +13,7 @@ Here you write every file by hand, so that nothing is hidden. If you prefer a Vi
 
 - Windows with the .NET SDK and the .NET Framework 4.8 development tools. The ".NET desktop development" workload
   of Visual Studio 2022 installs both.
+- For a .NET 10 application (since v1.5): the .NET 10 SDK instead of the .NET Framework 4.8 development tools.
 - An internet connection, to get the packages from nuget.org. [Installation](installation.md) has the details.
 
 ## 1. Create the project
@@ -31,6 +32,22 @@ Here you write every file by hand, so that nothing is hidden. If you prefer a Vi
      </PropertyGroup>
    </Project>
    ```
+
+::: tip .NET 10
+For a .NET 10 application, write `net10.0-windows` as the target framework. The rest of this page is the same.
+
+```xml
+<!-- CalendarSample.csproj (.NET 10) -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>CalendarSample</RootNamespace>
+  </PropertyGroup>
+</Project>
+```
+:::
 
 ## 2. Add the package
 
@@ -209,6 +226,12 @@ on the calendar.
 4. In `MainWindow.xaml.cs`, add `using CalendarUI;`, copy the rest of the constructor of step 4 above after
    `InitializeComponent();`, and copy the `CreateEvents` method.
 5. Run with "Debug" → "Start Debugging".
+
+::: tip .NET 10
+In step 1, select the template "WPF Application" (without "(.NET Framework)") and choose .NET 10 as the framework.
+From the command line, `dotnet new wpf -f net10.0` creates the same project, and `dotnet add package CalendarUI.Wpf`
+adds the package. The other steps are the same.
+:::
 
 ## Where you are now
 

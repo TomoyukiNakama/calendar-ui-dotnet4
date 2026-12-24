@@ -24,7 +24,7 @@ designers.
 
 The steps are in [Installation](../guide/installation.md).
 
-### NU1202 is reported (Avalonia 12)
+### NU1202 or NU1608 is reported (Avalonia 12)
 
 **Symptom**: Restoring an Avalonia project reports `NU1202` (the package Avalonia 12.x is not compatible with
 net48).
@@ -33,13 +33,25 @@ net48).
 goes up to 12 or later.
 
 **Fix**: Put all Avalonia packages (`Avalonia`, `Avalonia.Desktop`, `Avalonia.Themes.Fluent` ...) back to the same
-11.3.x version.
+11.3.x version. Do the same in a .NET 10 project: there the restore only warns with `NU1608` (CalendarUI.Avalonia
+requires Avalonia below 12), but CalendarUI does not support Avalonia 12 yet.
 
 ```xml
 <PackageReference Include="Avalonia" Version="11.3.23" />
 <PackageReference Include="Avalonia.Desktop" Version="11.3.23" />
 <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.23" />
 ```
+
+### NU1701 in a .NET 8 or .NET 9 project
+
+**Symptom**: Adding the package to a .NET 8 or .NET 9 project reports the warning `NU1701` (the package was restored
+using .NET Framework 4.8 instead of the target framework of the project).
+
+**Cause**: The packages contain builds for .NET Framework 4.8 and .NET 10 only. .NET 8 and .NET 9 are not supported,
+so NuGet falls back to the .NET Framework build.
+
+**Fix**: Change the target framework of the project to .NET 10 (`net10.0-windows` for WinForms and WPF, `net10.0` for
+Avalonia) or to .NET Framework 4.8 (`net48`). See [Installation](../guide/installation.md#which-framework).
 
 ### A package rebuilt with the same version stays old
 
@@ -190,6 +202,18 @@ calendar.Culture = CultureInfo.GetCultureInfo("en-US");
 
 In XAML (Avalonia, WPF) you can write `Culture="en-US"`. More in [Locale](../examples/locale.md).
 
+### WinForms looks different on .NET 10 and .NET Framework
+
+**Symptom**: The same WinForms code shows the calendar with a slightly different font, and so slightly different
+sizes, in a .NET 10 application and in a .NET Framework 4.8 application.
+
+**Cause**: The calendar draws its text with the `Font` of the control, which comes from the form. In .NET 10 the
+default font of forms is Segoe UI 9pt; a .NET Framework application on a Japanese PC uses an older default font
+(MS UI Gothic). With the same font the calendar draws the same on both.
+
+**Fix**: Set `Font` on the form or on the control, for example `Font = new Font("Segoe UI", 9f);` in the constructor
+of the form.
+
 ## Code
 
 ### Events cannot be assigned in WinForms
@@ -291,6 +315,8 @@ You can also do without the Toolbox: create a `new EventCalendarControl()` in co
   it is 1.4.0.
 - **"New WPF XAML Designer for .NET Framework" is switched on.** The designer of that setting does not show the
   "Calendar" menu. Setting things in the Properties window works.
+- **The project targets .NET 10.** The "Calendar" menu is available in .NET Framework projects only. Setting things
+  in the Properties window works ([Designer support](designer.md#net-10-projects)).
 
 Without the menu you can make the same settings by writing the XAML attributes (`View="timeGridWeek"` ...)
 yourself ([Designer support](designer.md)).

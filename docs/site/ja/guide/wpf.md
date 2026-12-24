@@ -2,7 +2,7 @@
 
 空のフォルダーから始めて、.NET Framework 4.8 の WPF アプリを作ります。ウィンドウに月ビューのカレンダーを出し、
 イベントを 3 件表示して、イベントのクリックに反応するところまで進めます。WPF 版のパッケージ（`CalendarUI.Wpf`）は
-v1.2 からあります。
+v1.2 からあります。.NET 10 のアプリ（v1.5 から）も同じ手順で作れます。違うところは「.NET 10」の注記に書いてあります。
 
 ここでは、隠れた部分がないように、すべてのファイルを手で書きます。Visual Studio のテンプレートを使いたい場合は、
 このページの終わり近くの「Visual Studio のテンプレートから始める」を見てください。
@@ -13,6 +13,7 @@ v1.2 からあります。
 
 - Windows と、.NET SDK および .NET Framework 4.8 の開発環境。Visual Studio 2022 の「.NET デスクトップ開発」ワークロードを
   入れると両方そろいます。
+- .NET 10 のアプリにする場合（v1.5 から）は、.NET Framework 4.8 の開発環境の代わりに .NET 10 SDK。
 - インターネット接続。パッケージを nuget.org から取得します。詳しくは [インストール](installation.md) にあります。
 
 ## 1. プロジェクトを作る
@@ -31,6 +32,22 @@ v1.2 からあります。
      </PropertyGroup>
    </Project>
    ```
+
+::: tip .NET 10
+.NET 10 のアプリにするときは、対象のフレームワークを `net10.0-windows` にします。このページのほかの手順は同じです。
+
+```xml
+<!-- CalendarSample.csproj (.NET 10) -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>CalendarSample</RootNamespace>
+  </PropertyGroup>
+</Project>
+```
+:::
 
 ## 2. パッケージを追加する
 
@@ -204,6 +221,12 @@ WPF 版のコントロールのスタイルはライブラリの中にあり、�
 4. `MainWindow.xaml.cs` に `using CalendarUI;` を足し、`InitializeComponent();` の後ろに上の手順 4 のコンストラクターの残りを写し、
    `CreateEvents` メソッドも写します。
 5. 「デバッグ」→「デバッグの開始」で実行します。
+
+::: tip .NET 10
+手順 1 で、「(.NET Framework)」の付かない「WPF アプリケーション」のテンプレートを選び、フレームワークは .NET 10 にします。
+コマンド ラインでは、`dotnet new wpf -f net10.0` で同じプロジェクトができ、`dotnet add package CalendarUI.Wpf` で
+パッケージを追加できます。ほかの手順は同じです。
+:::
 
 ## ここまでの状態
 

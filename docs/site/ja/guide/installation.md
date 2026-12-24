@@ -19,10 +19,32 @@ dotnet add package CalendarUI.WinForms     # または CalendarUI.Avalonia、Cal
 
 - どの UI のパッケージも `CalendarUI.Core` に依存しています。追加するのは UI のパッケージだけでよく、
   `CalendarUI.Core` は自動で一緒に入ります。
-- プロジェクトの対象は .NET Framework 4.8 です。
-- Avalonia 版は Avalonia **11.3.x** で使います。Avalonia 12 以降は .NET Framework に対応していないため、
+- プロジェクトの対象は .NET Framework 4.8 または .NET 10 です（.NET 10 は v1.5 から）。下の [対象のフレームワーク](#対象のフレームワーク)
+  を見てください。
+- Avalonia 版は Avalonia **11.3.x** で使います（.NET 10 でも同じです）。Avalonia 12 以降は .NET Framework に対応していないため、
   `CalendarUI.Avalonia` は Avalonia の依存範囲を 12 未満にしています。
 - WinForms 版と WPF 版には、ほかに必要なパッケージはありません。
+
+## 対象のフレームワーク
+
+v1.5 から、パッケージは **.NET Framework 4.8** と **.NET 10** のどちらのアプリでも使えます。1 つのパッケージに両方のフレームワーク
+向けのビルドが入っていて、NuGet がプロジェクトに合うほうを選びます。パッケージ名もインストールのコマンドも同じです。
+
+| 使う UI | .NET Framework 4.8 | .NET 10（v1.5 から） |
+|---|---|---|
+| Avalonia | `<TargetFramework>net48</TargetFramework>` | `<TargetFramework>net10.0</TargetFramework>` |
+| WinForms | `net48`。Visual Studio のテンプレートは「Windows フォーム アプリ (.NET Framework)」 | `net10.0-windows` と `<UseWindowsForms>true</UseWindowsForms>`。テンプレートは「Windows フォーム アプリ」 |
+| WPF | `net48` と `<UseWPF>true</UseWPF>`。テンプレートは「WPF アプリ (.NET Framework)」 | `net10.0-windows` と `<UseWPF>true</UseWPF>`。テンプレートは「WPF アプリケーション」 |
+
+- API も描画も、両方のフレームワークで同じです。一方のために書いたコードは、もう一方でもそのまま動きます。
+- .NET 11 のアプリでは、.NET 10 向けのビルドが使われます。
+- .NET 8 と .NET 9 には対応していません。.NET 10 か .NET Framework 4.8 を使ってください。
+- .NET 10 のプロジェクト テンプレートでは、null 許容参照型と暗黙的な `using` が有効です。このドキュメントの例はそのまま
+  コンパイルできますが、例によっては null 許容の警告が出ることがあります。
+- Visual Studio のデザイナーには、.NET Framework のプロジェクトでだけ使える機能がいくつかあります。
+  [デザイナー](../more/designer.md#net-10-のプロジェクト) を見てください。
+
+クイック スタート（[Avalonia](avalonia.md)、[WinForms](winforms.md)、[WPF](wpf.md)）に、両方のプロジェクト ファイルを載せています。
 
 ## パッケージを追加する
 
@@ -32,6 +54,8 @@ dotnet add package CalendarUI.WinForms     # または CalendarUI.Avalonia、Cal
   dotnet CLI を使います。
 - Visual Studio の「(.NET Framework)」と付いたテンプレートで作った、`packages.config` を使うプロジェクト:
   Visual Studio を使います。
+
+.NET 10 のプロジェクトは、すべて前者です。Visual Studio の「NuGet パッケージの管理」も使えます。
 
 ### dotnet CLI を使う（PackageReference のプロジェクト）
 
@@ -88,7 +112,7 @@ PC のフォルダーに置いて使っていた場合は、そのパッケー�
 ## ソースからパッケージを作る
 
 まだリリースされていないものを使いたいときは、リポジトリからパッケージを作り、フォルダーからインストールします。
-.NET SDK と .NET Framework 4.8 の開発環境（Visual Studio の「.NET デスクトップ開発」ワークロード）が必要です。
+.NET 10 SDK と .NET Framework 4.8 の開発環境（Visual Studio の「.NET デスクトップ開発」ワークロード）が必要です。
 
 1. リポジトリを取得します。
 

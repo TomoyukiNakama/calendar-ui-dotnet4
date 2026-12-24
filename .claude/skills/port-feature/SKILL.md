@@ -1,6 +1,6 @@
 ---
 name: port-feature
-description: Step-by-step workflow for porting one option, view or interaction from the Svelte reference (refs/calendar) into this .NET Framework 4.8 calendar - Core logic with tests first, then the Avalonia, WinForms and WPF layers, then updating the spec tables. Use whenever implementing a feature listed in docs/spec/02-api.md or a roadmap phase.
+description: Step-by-step workflow for porting one option, view or interaction from the Svelte reference (refs/calendar) into this .NET Framework 4.8 / .NET 10 calendar - Core logic with tests first, then the Avalonia, WinForms and WPF layers, then updating the spec tables. Use whenever implementing a feature listed in docs/spec/02-api.md or a roadmap phase.
 ---
 
 # 機能移植ワークフロー

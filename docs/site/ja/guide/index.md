@@ -1,6 +1,6 @@
 # CalendarUI とは
 
-CalendarUI は、.NET Framework 4.8 のデスクトップ アプリに予定表（イベント カレンダー）を表示するコントロールです。
+CalendarUI は、.NET Framework 4.8 または .NET 10 のデスクトップ アプリに予定表（イベント カレンダー）を表示するコントロールです。
 Avalonia・WinForms・WPF の 3 つの UI フレームワークそれぞれにコントロールがあります。オプション、メソッド、データの型は
 共通なので、どの UI でもほとんど同じコードで使えます。
 
@@ -22,8 +22,10 @@ Avalonia・WinForms・WPF の 3 つの UI フレームワークそれぞれに�
 
 ## 必要なもの
 
-- Windows 上の **.NET Framework 4.8** のプロジェクト。
-- Avalonia 版では **Avalonia 11.3.x**。Avalonia 12 以降は .NET Framework に対応していないため、使えません。
+- Windows 上の **.NET Framework 4.8** または **.NET 10** のプロジェクト（.NET 10 は v1.5 から）。同じパッケージで両方に対応しています。
+  どのプロジェクトを作ればよいかは [インストール](installation.md#対象のフレームワーク) にあります。.NET 8 と .NET 9 には対応していません。
+- Avalonia 版では **Avalonia 11.3.x**（.NET 10 でも同じ）。Avalonia 12 以降は .NET Framework に対応しておらず、.NET 10 でも
+  CalendarUI はまだ対応していないため、使えません。
 - WinForms 版と WPF 版には、ほかに必要なものはありません。
 
 パッケージは [nuget.org](https://www.nuget.org/packages?q=CalendarUI) にあります。プロジェクトへの入れ方は
@@ -107,6 +109,7 @@ CalendarUI にあるものだけを書いています。
 [UI による違い](../more/ui-differences.md) にまとめてあります。
 
 **C# 7.3。** .NET Framework のプロジェクトは既定で C# 7.3 なので、C# の例はすべて C# 7.3 でコンパイルできるように書いてあります。
+新しい C# を使う .NET 10 のプロジェクトでも、そのままコンパイルできます。
 新しい C# でもっと短く書けるところでは、1 行で触れています。
 
 **バージョンの注記。** v1.0 より後に入った機能には「v1.4 から」のような注記があります。注記のないものは v1.0 から使えます。

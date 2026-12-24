@@ -883,6 +883,7 @@ public partial class EventCalendarControl : Control
     }
 
     /// <summary>Set by the designer to take over toolbar clicks (a view button there changes the View property); true when handled.</summary>
+    [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     internal Func<ToolbarItem, bool>? ToolbarItemInvoking { get; set; }
 
     private void InvokeToolbarItem(ToolbarItem item)
