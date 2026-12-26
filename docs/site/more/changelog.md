@@ -8,7 +8,7 @@ packages:
 
 | Version | Packages | Date | Main content |
 |---|---|---|---|
-| 1.5.0 | 1.5.0 | Not released yet | .NET 10 support |
+| 1.5.0 | 1.5.0 | 2026-12-24 | .NET 10 support |
 | 1.4.4 | 1.4.4 | 2026-12-19 | A README for each package |
 | 1.4.3 | 1.4.3 | 2026-12-19 | Screenshots in the README |
 | 1.4.2 | 1.4.2 | 2026-12-19 | README in English |
@@ -23,8 +23,6 @@ All packages of one version belong together: use `CalendarUI.Core` and the UI pa
 number. How to install or update is in [Installation](../guide/installation.md).
 
 ## 1.5.0
-
-Not released yet.
 
 - .NET 10 support. `CalendarUI.Avalonia`, `CalendarUI.WinForms` and `CalendarUI.Wpf` contain a build for .NET 10
   next to the one for .NET Framework 4.8, and NuGet picks the one that fits the project. The package names and the
